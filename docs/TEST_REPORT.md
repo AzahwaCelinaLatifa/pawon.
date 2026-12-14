@@ -1,4 +1,130 @@
-# Hasil pengujian PAWON · 13 Desember 2026
+# Hasil pengujian PAWON · 14 Desember 2026
+
+## Transaksi dan sinkronisasi di Supabase staging
+
+**Alur inti yang diuji LULUS di staging. Uji laptop dan HP fisik BELUM DIUJI. Produksi masih ditahan.** Bagian ini memperbarui status tes pengguna, transaksi dan media pada laporan koneksi sebelumnya.
+
+Pengujian pascamigrasi memakai Vite dan Express sementara di loopback laptop, dengan Supabase Auth, PostgreSQL, Storage privat dan Realtime yang benar-benar berada di proyek staging. Basis Git `3df90fb` termasuk perubahan lokal. API melaporkan `202612140001_member_text_size`. Tidak ada perubahan kode aplikasi atau skema pada tahap ini.
+
+### Lingkungan dan batas pengujian
+
+- Dua akun uji Auth baru dengan alamat sintetis dibuat atas persetujuan pemilik. Email ditandai terkonfirmasi saat penyediaan akun. Tidak ada pengiriman email atau perpindahan uang. Pemilik dan Admin masuk lewat formulir PAWON. Keduanya awalnya tidak memiliki keanggotaan. Pemilik membuat usaha dan Admin bergabung lewat undangan API.
+- Pemilik menggunakan Edge 159 pada 1440 × 900. Admin menggunakan Chrome 158 dengan emulasi sentuh 390 × 844. Kedua proses browser berjalan di satu laptop. Pengujian belum mencakup perangkat fisik kedua, perpindahan jaringan atau dua jaringan berbeda.
+- Dua akun, ruang `Dapur QA 4194700791`, transaksi dan dua berkas uji tetap ada di staging. Izin finance Admin sudah dicabut. Sandi acak untuk kedua akun uji diganti saat pengukuran ulang. Sesi uji diakhiri dan sandi tidak disimpan di laporan. Jangan jadikan proyek uji ini sebagai database produksi kosong.
+- [Catatan transaksi dan media](qa/2026-12-14-staging/4194700791.json) dan [pengukuran ulang Realtime](qa/2026-12-14-staging/04928a04a2.json) menyimpan hasil yang disaring. Tidak ada sandi, token, URL bertanda tangan atau isi lampiran pembayaran di bukti.
+
+### Transaksi
+
+Pengujian memadukan formulir UI dan permintaan terautentikasi ke Express. Pemilik membuat menu melalui UI. Admin memasukkan DP melalui UI. Pembuatan usaha, pelanggan, bahan, pesanan, simulasi, penawaran, konfirmasi, transaksi lanjutan, produksi dan serah terima menggunakan API aplikasi. Kolom kas di bawah adalah arus kas bersih dari transaksi tanggal uji, tanpa saldo awal.
+
+| Tahap | Tagihan | Kas bersih | Piutang |
+|---|---:|---:|---:|
+| DP yang diterima saat draf | Rp0 | Rp100.000 | Rp0 |
+| Konfirmasi 10 porsi × Rp25.000 | Rp250.000 | Rp100.000 | Rp150.000 |
+| Cicilan | Rp250.000 | Rp150.000 | Rp100.000 |
+| Pelunasan pertama | Rp250.000 | Rp250.000 | Rp0 |
+| Refund sebagian | Rp250.000 | Rp235.000 | Rp15.000 |
+| Pelunasan kembali | Rp250.000 | Rp250.000 | Rp0 |
+
+Hasil `GET /api/businesses/:id/reports` sesuai pada keenam tahap. Setelah muat ulang, kedua browser menunjukkan [tagihan lunas](qa/2026-12-14-staging/invoice.png). Cek baca PostgreSQL khusus ruang ini menunjukkan satu konfirmasi, satu tagihan, lima entri uang, satu reservasi bahan terpakai, satu tugas selesai, satu serah terima dan dua catatan media aktif. Konfirmasi, cicilan, pelunasan, refund dan hasil produksi dikirim ulang memakai requestId yang sama. Tidak ada penggandaan efek pada skenario ini. Stok awal 10.000 g berkurang menjadi 9.000 g untuk 10 porsi, masing-masing 100 g.
+
+### Media dan hak akses
+
+| Pemeriksaan | Hasil aktual |
+|---|---|
+| Foto menu | LULUS. Unggah lewat formulir Pemilik menghasilkan HTTP 201. [Menu pada layar Admin](qa/2026-12-14-staging/admin-menu.png) muncul tanpa muat ulang. Kedua browser memuat gambar selebar 712 piksel asli. Dua akses terotorisasi menghasilkan WebP dengan hash sama. Durasi URL yang dilaporkan 300 detik. Kedaluwarsa aktual URL foto menu belum diuji. |
+| Lampiran pembayaran sintetis | LULUS. Admin dengan finance mengunggah melalui API dan Pemilik dapat membaca. URL untuk 60 detik ditolak dengan HTTP 400 setelah 68 detik. URL baru yang diterbitkan untuk Pemilik menghasilkan berkas dengan hash sama. |
+| Izin | LULUS untuk dua peran ini. Laporan Admin sebelum izin memberi 403. Setelah izin dicabut, permintaan laporan dan lampiran berikutnya memberi 403. Daftar pembayaran Admin kembali kosong. |
+
+### Sinkronisasi dua arah
+
+Foto dan DP tampil di browser lawan tanpa muat ulang. Dua klien SDK masing-masing menerima 14 sinyal dalam rangkaian pertama. Pengukuran langsung event browser untuk foto dan DP gagal karena alat uji hanya membaca format objek, sedangkan SDK menggunakan format array. Karena itu kedua kasus tersebut tidak memiliki bukti waktu WebSocket khusus per aksi. Pengukuran ulang menggunakan dua perubahan stok yang dapat dipulihkan. Alat uji membaca kedua format, mencocokkan revisi sinyal dengan respons API browser penerima, lalu memeriksa angka di halaman tanpa refresh manual.
+
+| Pengirim → penerima | Revisi | Stok terlihat | Event WebSocket | Respons GET | Tampilan berubah |
+|---|---:|---:|---:|---:|---:|
+| Pemilik → Admin | 20 | 8.900 g | 5,42 dtk | 11,07 dtk | 11,38 dtk |
+| Admin → Pemilik | 21 | 9.000 g | 2,81 dtk | 5,46 dtk | 5,64 dtk |
+
+Keduanya memperbarui layar sebelum interval polling 30 detik. Dua pengamatan ini belum cukup untuk menyimpulkan performa normal. Kedua sesi berakhir pada revisi 21, stok 9.000 g dan lima entri uang. Uji perangkat fisik menunggu alamat HTTPS staging yang dapat dibuka dari HP. Ulangi perubahan dua arah, periksa revisi dan nilai akhir, lalu ulangi setelah HP terputus dari jaringan dan tersambung kembali.
+
+## Koneksi Supabase staging
+
+Pembaruan setelah pemilik mengizinkan dua migrasi pada proyek uji. Hasil bagian ini menggantikan status koneksi yang masih tertunda dalam catatan lokal sebelumnya. Tidak ada deploy web atau migrasi produksi.
+
+| Pemeriksaan | Hasil aktual |
+|---|---|
+| Tujuan dan konfigurasi | LULUS. Origin Auth dan publishable key frontend serta backend cocok. Pooler PostgreSQL merujuk proyek yang sama. Git mengabaikan kedua berkas lingkungan dan kunci server tidak ditemukan di konfigurasi frontend. |
+| Pemeriksaan sebelum migrasi | LULUS. Empat checksum sesuai. Nilai preferensi dan format referensi foto lama kompatibel. Tidak ada isi foto yang dibaca. |
+| Migrasi Prisma pada staging | LULUS. `202612130005_security` dan `202612140001_member_text_size` diterapkan. Enam migrasi selesai, tidak ada yang tertunda. |
+| Auth dan Realtime | LULUS untuk konektivitas. GET /auth/v1/settings dengan publishable key memberi 200 dan WebSocket tersambung. Publikasi WorkspaceSignal tersedia. |
+| Storage | LULUS untuk metadata layanan. SDK dengan konfigurasi server berhasil membaca pengaturan pawon-menu dan pawon-proofs. Keduanya privat dan menerima WebP dengan batas 1.000.000 byte. |
+| Jalur aplikasi | LULUS. Vite dan Express dijalankan pada port loopback sementara. Target proxy diarahkan ke port API uji. Prisma memakai transaksi baca saja pada Supabase. GET /masuk memberi 200, GET /api/health memberi 200 dengan database supabase dan schema 202612140001_member_text_size. GET /api/businesses tanpa login memberi 401. |
+| Stabilitas koneksi | Koneksi awal CLI sempat gagal dan satu transaksi pengujian memberi P2028. Setelah penyesuaian batas waktu untuk pooler, jalur aplikasi dan `npm.cmd run db:check` dari root LULUS. 34 tabel dengan RLS aktif dan dua bucket privat terverifikasi. Uji beban jangka panjang belum dilakukan. |
+| Regresi lokal setelah perubahan | LULUS. 19/19 backend dalam 48,83 detik, tanpa kegagalan atau tes yang dilewati. Pemeriksaan statis lokal juga lulus. |
+
+**BELUM DIUJI pada layanan nyata dalam tahap ini** meliputi login pengguna, verifikasi email di HP, transaksi pengguna, unggah dan pengambilan gambar melalui akun, kedaluwarsa URL, penerimaan event Realtime terisolasi di dua perangkat serta domain Vercel. Tidak ada akun atau transaksi bisnis baru yang dibuat untuk uji koneksi. Hasil ini tidak memberi persetujuan rilis publik.
+
+## Hasil setelah perbaikan lokal
+
+**BACKEND SIAP UNTUK STAGING. Produksi ditahan.** Kandidat lokal berbasis `3df90fb`, termasuk berkas baru dan modifikasi yang belum di-commit. Rincian versi, matriks layanan, kasus yang belum bisa diuji dan penanggung jawab tercantum di [handoff backend](backend-handoff.md).
+
+| Langkah pada Windows | Status dan bukti | Waktu |
+|---|---|---|
+| Baseline sebelum perbaikan | LULUS. Prisma generate, tes backend 16/16, tes root 16 backend dan 45 frontend | 10,06 dtk, 33,06 dtk dan 39,22 dtk |
+| `npm.cmd run generate --prefix backend` dan Prisma validate | LULUS. Prisma Client 6.19.3, skema valid setelah pembaruan dependensi | 4,94 dan 5,49 dtk |
+| `npm.cmd ci --prefix backend --dry-run --ignore-scripts --no-audit --no-fund --offline` | LULUS. Konsistensi lockfile lokal, instalasi bersih runner GitHub BELUM DIUJI | npm melaporkan 7 dtk |
+| `npm.cmd audit --prefix backend --audit-level=high` dan padanannya di frontend | LULUS. Kedua perintah melaporkan 0 saat diperiksa. Override percobaan deepmerge-ts 7.1.6 gagal. Kandidat final memakai 8.0.2 dan effect 3.22.6 | 5,88 dtk backend akhir. Waktu terpisah frontend tidak dicatat |
+| `npm.cmd test --prefix backend` | LULUS 18/18 setelah perubahan. Tes tambahan izin DP dijalankan dalam suite root terakhir | 86,45 dtk |
+| `npm.cmd test` terakhir | LULUS 19/19 backend, 45/45 Vitest dari 15 berkas, 0 gagal dan 0 dilewati | 80,51 dtk total, Node test 51,14 dtk dan Vitest 5,54 dtk |
+| `node backend/checks/local-postgres.mjs` | LULUS PostgreSQL 17.12. Enam migrasi dari kosong, 34 tabel ber-RLS, versi terbaru, dua koneksi, pemeriksaan proyek kosong. Auth, bucket dan publikasi memakai pengganti lokal | 75,89 dtk |
+| `npm.cmd run lint --prefix frontend` | LULUS | 31,77 dtk |
+| `npm.cmd run build` | LULUS. Aplikasi frontend dibangun secara lokal | 93,88 dtk |
+| `node scripts/release-check.mjs` | LULUS. Pola dan integritas yang diperiksa skrip pada sumber dan build lokal. Riwayat Git dan dashboard tidak tercakup | 4,96 dtk sebelum pembaruan laporan |
+| `node scripts/prepare-hosting.mjs` lalu `--write` dan `npm.cmd run build:release --prefix frontend` dalam salinan terpisah | LULUS dengan origin sintetis. Peringatan anotasi Zod dan bundel JS 805,62 kB sebelum gzip. Host staging sebenarnya MENUNGGU KONFIGURASI | Pemeriksaan tanpa penulisan 0,25 dtk, build 40,79 dtk |
+| [GitHub Actions](../.github/workflows/security.yml) | BELUM DIUJI di GitHub. Checkout dan setup-node disesuaikan ke v6. Tidak ada push atau pemicu run. Hasil lokal tidak mengubah status run lama | — |
+
+### Playwright di Edge
+
+Sebanyak **42 skenario unik** selesai lulus setelah pengulangan terarah. Empat skenario sempat gagal. Jangan menganggap seluruh suite telah lulus sekaligus. Percobaan awal di sandbox gagal membuka Edge sebelum pengujian UI dan dihentikan. Hasil di bawah menggunakan profil Edge sementara, Vite lokal serta satu worker.
+
+| Kelompok | Percobaan pertama yang bisa membuka browser | Pengulangan |
+|---|---|---|
+| `first-launch.spec.js responsive.spec.js workspace.spec.js production.spec.js` | 30 lulus, 3 gagal dari 33 dalam 510,73 dtk. Eksekusi halaman 1440 px terputus saat navigasi, 1920 px melampaui waktu dan kontrol radio Kecil diperiksa sebelum status berubah | LULUS 3/3 dalam 138,33 dtk. Tes Kecil sekarang menunggu status checked dan memeriksa ulang sesudah reload. Waktu muat dua resolusi perlu dipantau di CI |
+| `account.fixture.spec.js` dengan PAWON_AUTH_FIXTURE dan PAWON_CLOUD_FIXTURE bernilai 1, filter akun dari workflow | 7 lulus, 1 gagal dari 8 dalam 208,35 dtk. Skenario demo melewati batas waktu 30 detik | LULUS 1/1 dalam 55,48 dtk termasuk startup dan penutupan. Waktu kasus 13,2 dtk, tanpa memperlonggar batas |
+| Fixture akun dengan PAWON_CAPTCHA_FIXTURE bernilai 1 dan filter CAPTCHA sintetis | LULUS 1/1 dalam 75,25 dtk termasuk startup dan penutupan | Tidak diulang |
+
+Jalankan `npm.cmd run test:e2e --prefix frontend -- first-launch.spec.js responsive.spec.js workspace.spec.js production.spec.js --workers=1` dari root. Untuk dua kelompok fixture gunakan variabel dan filter persis seperti workflow, masing-masing pada proses terpisah. Ini pengujian alur dan responsivitas terpilih. Kesamaan seluruh frame Figma belum diperiksa.
+
+### Bukti transaksi dan pemisahan lingkungan
+
+- PostgreSQL dijalankan dengan [skrip lokal](../backend/checks/local-postgres.mjs) dan PAWON_PG_BIN menuju folder bin instalasi uji. Percobaan pertama tertahan pada pipe pg_ctl di Windows. Sesudah perbaikan, proses berakhir dengan kode 0 dan klaster uji dihentikan. Prisma menerapkan keenam migrasi pada klaster baru. Pemeriksaan cloud dan first-launch memakai tabel Auth dan Storage serta publikasi sintetis. Tidak ada koneksi ke Supabase tujuan.
+- Dua sesi PostgreSQL dengan PID berbeda menjalankan dua konfirmasi 40 porsi, slot terpisah di hari yang sama, batas 60, stok awal 10.000 g dan kebutuhan 100 g/porsi. Hasil 200 dan 409. Pengulangan pemenang dengan requestId sama memberi 200 tanpa perubahan tambahan. Permintaan yang kalah setelah baca ulang mendapat 422. Sisa 20 porsi, stok 6.000 g, satu reservasi stok, satu reservasi kapasitas, satu tugas, satu invoice dan satu audit konfirmasi.
+- [Tes DP](../backend/test/api.test.js) mencatat Rp100.000 pada draf dua kali memakai requestId yang sama. Kas menjadi Rp100.000, invoice masih kosong dan piutang nol. Saat pesanan 10 × Rp25.000 dikonfirmasi, piutang Rp150.000. Cicilan Rp50.000 dan pelunasan Rp100.000 menutup tagihan. Refund Rp15.000 menyisakan kas bersih Rp235.000 dan piutang Rp15.000. Browser juga memeriksa DP sebelum konfirmasi, reload dan refund.
+- [Tes peran](../backend/test/security.test.js) memeriksa dua usaha dan enam identitas, perubahan hak Admin, undangan sekali pakai, media sintetis, serta DP saat penawaran. Refund penuh diikuti pembatalan draf menyisakan kas dan piutang nol. [Tes tabel lokal](../backend/test/rls.test.js) memeriksa pemisahan sinyal, bucket, pemeriksaan Realtime dan penolakan proyek berisi data pada first-launch.
+- BELUM DIUJI di layanan terkelola mencakup verifikasi lewat HP, reset email, CAPTCHA nyata, file privat dan kedaluwarsa URL, Realtime lintas perangkat, proxy HTTPS, CSP, alarm, pemulihan database beserta file dan penerapan CI dari commit kandidat. Persetujuan rilis publik menunggu bukti ini.
+
+## Arsip sebelum perbaikan
+
+Seluruh hasil berikut berasal dari tahap sebelumnya. Gunakan hasil terbaru di atas untuk mengambil keputusan.
+
+
+
+## Audit backend dan integrasi · 14 Desember 2026
+
+Keputusan audit sebelumnya adalah **BACKEND TERTUNDA**. Rincian layanan, status kontrol, temuan dan langkah verifikasi ada di [handoff backend](backend-handoff.md). Hasil ini mencakup worktree lokal yang kotor pada Git `3df90fb1f711733782fe8d136c8b3731e5b46a02`; bukan hanya commit tersebut.
+
+| Pemeriksaan saat audit | Hasil |
+|---|---|
+| Prisma generate | Lulus, Prisma Client 6.19.3. Tidak terhubung ke database. |
+| Backend tests | 16 lulus, 0 gagal, 0 dilewati menggunakan PGlite/Supertest. |
+| `npm test` dari root | Backend 16/16 dan Vitest frontend 45/45 lulus. |
+| ESLint frontend dan build | Lulus. Build memberi peringatan chunk JavaScript terbesar 802,56 kB dan anotasi dependency Zod. |
+| Playwright | 22/22 lulus setelah assertion tes akses awal diperbarui agar mencari judul UI aktual “Terima undangan”: 6 akses awal, 7 responsif, 8 akun/cloud fixture, 1 CAPTCHA fixture. Layanan Auth, Storage, Realtime dan CAPTCHA di suite fixture adalah simulasi. |
+| `scripts/release-check.mjs` | Lulus pada pola lokal yang diperiksa. |
+| Audit dependency | Frontend 0 high; backend gagal dengan 4 high. Workflow CI yang menjalankan audit backend belum hijau. |
+| PostgreSQL/Supabase staging, migrasi, Auth/email, Storage/Realtime nyata, backup/restore | Belum diuji; tidak ada target staging terotorisasi dan `.env` lama tidak digunakan untuk memilih koneksi. |
+
+Audit tidak menjalankan migrasi, deploy, atau perubahan implementasi/schema. Satu assertion Playwright yang usang diselaraskan dengan judul yang sekarang dipakai aplikasi; tidak ada perubahan UI/aturan bisnis pada tindak lanjut itu. **Arsip pengujian di bawah tetap dipertahankan sebagai riwayat dan bukan bukti baru untuk versi audit ini.**
 
 ## Persiapan rilis pertama dan keamanan
 

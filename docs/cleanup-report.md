@@ -4,15 +4,17 @@
 
 ## Ukuran aset lokal
 
+Revisi setelah inventaris: favicon [frontend/public/favicon.svg](../frontend/public/favicon.svg) memakai simbol P dari Figma Page 2 node `297:18630`; hak penggunaan belum diverifikasi terpisah untuk publikasi. [dropdown-chevron.svg](../frontend/src/assets/dropdown-chevron.svg) adalah SVG lokal untuk panah select. Slider masuk/daftar menggunakan ulang foto Page 2 yang sudah ada, tanpa menambah salinan.
+
 Ukuran berkas di [src/assets](../frontend/src/assets), sebelum kompresi HTTP. Hasil build dan unggahan pengguna tidak dihitung.
 
 | Tahap | Berkas | Byte |
 | --- | ---: | ---: |
 | Awal | 253 | 8282137 |
 | Simulasi awal ditambah semua aset Page 2 | 399 | 13309798 |
-| Akhir | 330 | 5565721 |
+| Akhir | 331 | 5565937 |
 
-Berkurang 2716416 byte (32,8%) dari kondisi awal. Salinan awal berada di luar proyek. Tidak ada penghapusan file Supabase Storage.
+Berkurang 2716200 byte (32,8%) dari kondisi awal. Salinan awal berada di luar proyek. Tidak ada penghapusan file Supabase Storage.
 
 ## Kode dan dependensi
 

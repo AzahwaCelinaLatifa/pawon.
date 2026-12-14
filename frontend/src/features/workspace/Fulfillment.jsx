@@ -3,18 +3,20 @@ import { useState } from 'react';
 import { useSession } from '../../stores/session.js';
 import { useWorkspace, useWorkspaceUpdate } from './useWorkspace.js';
 import { advanceFulfillment, deliveryGroups } from './fulfillment.js';
+import { ChoiceField } from '../../components/ui/ChoiceField.jsx';
 
 function Shipment({ workspace, order, profile }) {
   const update = useWorkspaceUpdate();
   const [rows, setRows] = useState([]);
   const [draftPacked, setDraftPacked] = useState(0);
+  const [deliveryAction, setDeliveryAction] = useState(null);
   const shipment = order.fulfillment ?? { stage: 'Persiapan' };
   const preparing = shipment.stage === 'Persiapan';
   const teamPacking = profile.role === 'admin' && preparing;
   const count = preparing ? draftPacked : shipment.packed;
   const validCount = Number.isSafeInteger(count) && count >= 0 && count <= order.portions;
   const percent = validCount && order.portions > 0 ? Math.round(count / order.portions * 100) : 0;
-  const apply = (change) => update.command('fulfillment', { id:order.id, change }, (current) => advanceFulfillment(current, order.id, profile, change));
+  const apply = (change, options) => update.command('fulfillment', { id:order.id, change }, (current) => advanceFulfillment(current, order.id, profile, change), options);
   return <section id={'kiriman-' + order.id} className="workspace-card">
     <h2>{order.name}</h2>
     <p>{workspace.customers.find(({ id }) => id === order.customerId)?.name} · {order.portions} porsi · {order.due}</p>
@@ -41,7 +43,10 @@ function Shipment({ workspace, order, profile }) {
     }}>
       <label className="form-field">Jumlah kemasan siap<input name="packed" type="number" min="1" required
         onChange={event => setDraftPacked(Number(event.target.value))} /></label>
-      <label className="form-field">Pemenuhan<select name="method"><option>Antar</option><option>Ambil sendiri</option></select></label>
+      <ChoiceField label="Pemenuhan" name="method" defaultValue="Antar" options={[
+        { value:'Antar', label:'Antar' },
+        { value:'Ambil sendiri', label:'Ambil sendiri' },
+      ]} required />
       <label className="form-field">Lokasi serah terima<input name="destination" required /></label>
       <details className="workspace-card"><summary>Checklist kemasan per penerima</summary>
         {rows.map((id, index) => <fieldset className="workspace-form" key={id}><legend>Kemasan {index + 1}</legend>
@@ -57,20 +62,46 @@ function Shipment({ workspace, order, profile }) {
     </form>}
     {shipment.destination && <p>{shipment.method} · {shipment.destination}</p>}{shipment.entries?.map((line) => <p key={line.id}>{line.name} · {line.quantity} porsi {line.notes && '· ' + line.notes}</p>)}
     {shipment.stage === 'Dikemas' && shipment.method === 'Antar' && <button className="action action--primary" onClick={() => apply({ action: 'depart' })} disabled={update.isPending}>Catat keberangkatan</button>}
-    {shipment.stage === 'Dikirim' && <details className="workspace-card" key={shipment.openIssue ? 'open' : 'closed'}>
-      <summary>{shipment.openIssue ? 'Masalah pengiriman · perlu tindak lanjut' : 'Catat masalah pengiriman'}</summary>
+    {shipment.stage === 'Dikirim' && !shipment.openIssue && <section className="workspace-card">
+      <h3>Konfirmasi pengiriman</h3>
+      <div className="workspace-grid" role="group" aria-label="Kondisi penerimaan">
+        <button type="button" className="action action--outline" aria-pressed={deliveryAction === 'receive'}
+          onClick={() => setDeliveryAction('receive')}>Diterima lengkap</button>
+        <button type="button" className="action action--outline" aria-pressed={deliveryAction === 'issue'}
+          onClick={() => setDeliveryAction('issue')}>Terlambat atau ada kotak kurang</button>
+      </div>
+      {deliveryAction === 'issue' && <form className="workspace-form" onSubmit={(event) => {
+        event.preventDefault();
+        apply({ action: 'issue', ...Object.fromEntries(new FormData(event.currentTarget)) }, {
+          onSuccess: () => setDeliveryAction(null),
+        });
+      }}>
+        <label className="form-field">Masalah<input name="detail" required /></label>
+        <label className="form-field">Tindak lanjut<input name="followUp" required /></label>
+        <button disabled={update.isPending} className="action action--outline">Simpan masalah</button>
+      </form>}
+      {deliveryAction === 'receive' && <form className="workspace-form" onSubmit={(event) => {
+        event.preventDefault();
+        apply({ action: 'receive', recipient: new FormData(event.currentTarget).get('recipient') }, {
+          onSuccess: () => setDeliveryAction(null),
+        });
+      }}>
+        <label className="form-field">Nama penerima<input required name="recipient" /></label>
+        <button className="action action--primary" disabled={update.isPending}>Catat serah terima</button>
+      </form>}
+    </section>}
+    {shipment.stage === 'Dikirim' && shipment.openIssue && <details className="workspace-card">
+      <summary>Masalah pengiriman · perlu tindak lanjut</summary>
       <form className="workspace-form" onSubmit={(event) => {
         event.preventDefault();
         apply({ action: shipment.openIssue ? 'resolve' : 'issue', ...Object.fromEntries(new FormData(event.currentTarget)) });
       }}>
-        {shipment.openIssue ? <><p>{shipment.openIssue.detail} · {shipment.openIssue.followUp}</p>
-          <label className="form-field">Hasil tindak lanjut<input name="resolution" required /></label></>
-          : <><label className="form-field">Masalah<input name="detail" required /></label>
-            <label className="form-field">Tindak lanjut<input name="followUp" required /></label></>}
-        <button disabled={update.isPending} className="action action--outline">{shipment.openIssue ? 'Selesaikan masalah' : 'Simpan masalah'}</button>
+        <p>{shipment.openIssue.detail} · {shipment.openIssue.followUp}</p>
+        <label className="form-field">Hasil tindak lanjut<input name="resolution" required /></label>
+        <button disabled={update.isPending} className="action action--outline">Selesaikan masalah</button>
       </form>
     </details>}
-    {!shipment.openIssue && (shipment.stage === 'Dikirim' || (shipment.stage === 'Dikemas' && shipment.method === 'Ambil sendiri')) && <form className="workspace-form" onSubmit={(event) => {
+    {!shipment.openIssue && shipment.stage === 'Dikemas' && shipment.method === 'Ambil sendiri' && <form className="workspace-form" onSubmit={(event) => {
       event.preventDefault();
       apply({ action: 'receive', recipient: new FormData(event.currentTarget).get('recipient') });
     }}>

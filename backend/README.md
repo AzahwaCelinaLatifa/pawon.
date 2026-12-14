@@ -8,6 +8,10 @@ Dari folder PAWON jalankan `npm run dev` untuk menjalankan aplikasi dan API seka
 
 Node.js memuat `backend/.env`. Untuk pengembangan lokal, server juga bisa membaca URL dan publishable key dari `frontend/.env.local`. Daftarkan URL callback aplikasi di Supabase Auth termasuk `http://127.0.0.1:5173/akun/verifikasi` beserta parameter alur pendaftaran dan pemulihan. Pengguna perlu memverifikasi email. Server memeriksa pengguna melalui endpoint Auth untuk setiap permintaan bisnis.
 
+## Pemeriksaan lokal untuk kandidat rilis
+
+Dengan PostgreSQL lokal yang sudah tersedia, atur `PAWON_PG_BIN` ke folder bin. Dari root jalankan `node backend/checks/local-postgres.mjs`. Skrip menyiapkan klaster baru di direktori sementara, terikat pada 127.0.0.1 dan ditutup setelah tes. Data uji sintetis tetap di direktori sementara. Tidak memakai alamat database proyek. Migrasi, simulasi katalog Supabase dan dua koneksi independen diuji bersama.
+
 ## Pilihan database
 
 Tanpa DATABASE_URL, proses pengembangan menyimpan data di `backend/.postgres` dengan PGlite. Database ini menggunakan PostgreSQL lokal dan bertahan setelah aplikasi ditutup. Foto WebP lokal tersimpan bersama data menu. Jangan masukkan direktori database ke Git. Sebelum menyalin cadangan direktori lokal, hentikan server.
@@ -21,7 +25,7 @@ npm run db:deploy
 npm run dev
 ```
 
-Jalankan `npm run db:deploy` pada database tujuan yang kosong atau sudah dikelola migrasi Prisma PAWON. Cadangkan database tujuan lebih dulu. Skrip menjalankan migrasi tertunda lalu memeriksa 34 tabel, RLS, dua fungsi utama, data lama dan ketersediaan fitur tambahan Supabase. Gunakan `npm run db:check` untuk pemeriksaan ulang tanpa menulis. Hentikan API versi lama sebelum konversi. Jangan menjalankan migrasi ketiga dua kali secara manual.
+Jalankan `npm run db:deploy` pada database tujuan yang kosong atau sudah dikelola migrasi Prisma PAWON. Cadangkan database tujuan lebih dulu. Skrip menjalankan migrasi tertunda lalu memeriksa 34 tabel, RLS, dua fungsi utama, data lama dan dua bucket privat, constraint member_preference_size_valid serta publikasi WorkspaceSignal (opsional hanya jika PAWON_REQUIRE_REALTIME=false). Gunakan `npm run db:check` untuk pemeriksaan ulang tanpa menulis. Hentikan API versi lama sebelum konversi. Jangan menjalankan migrasi ketiga dua kali secara manual.
 
 Migrasi pertama membuat Business, Member, Invite dan Change. Migrasi kedua membuat sinyal revisi. Jika skema Supabase tersedia, migrasi juga menambahkan kebijakan untuk anggota aktif, bucket privat pawon-menu dan publikasi WorkspaceSignal bila publikasi supabase_realtime tersedia. Akun migrasi memerlukan akses membuat kebijakan pada storage.objects. Verifikasi migrasi pada proyek tujuan sebelum mengaktifkan VITE_SUPABASE_STORAGE dan VITE_SUPABASE_REALTIME di frontend/.env.local. Mulai ulang Vite setelah mengubah konfigurasi. Data lama di PGlite tetap terpisah dan tidak disalin otomatis ke cloud.
 

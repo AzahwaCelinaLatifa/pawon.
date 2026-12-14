@@ -27,7 +27,7 @@ test('produksi dengan selisih hasil, pengemasan dan masalah saat serah terima', 
   await expect(page.getByText('Total 3 kotak')).toBeVisible();
   await expect(page.locator('.packing-progress')).toContainText('3 dari 3 kotak siap');
   await page.getByRole('button', { name: 'Catat keberangkatan' }).click();
-  await page.getByText('Catat masalah pengiriman').click();
+  await page.getByRole('button', { name: 'Terlambat atau ada kotak kurang' }).click();
   await page.getByLabel('Masalah', { exact: true }).fill('Satu kotak tertinggal');
   await page.getByLabel('Tindak lanjut', { exact: true }).fill('Hubungi pengantar');
   await page.getByRole('button', { name: 'Simpan masalah' }).click();
@@ -35,6 +35,7 @@ test('produksi dengan selisih hasil, pengemasan dan masalah saat serah terima', 
   await page.getByText('Masalah pengiriman · perlu tindak lanjut').click();
   await page.getByLabel('Hasil tindak lanjut').fill('Kotak sudah lengkap');
   await page.getByRole('button', { name: 'Selesaikan masalah' }).click();
+  await page.getByRole('button', { name: 'Diterima lengkap' }).click();
   await page.getByLabel('Nama penerima', { exact: true }).fill('Ratih');
   await page.getByRole('button', { name: 'Catat serah terima' }).click();
   await expect(page.getByText('Diterima oleh Ratih')).toBeVisible();

@@ -11,6 +11,7 @@ import { DemoInvitations } from './DemoInvitations.jsx';
 import { MemberInvites } from './MemberInvites.jsx';
 import { AccessSettings } from './AccessSettings.jsx';
 import { Invoices } from './Invoices.jsx';
+import { netPaid } from './invoices.js';
 import { Link } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -19,6 +20,8 @@ import { useWorkspace, useWorkspaceUpdate } from './useWorkspace.js';
 import { useSession } from '../../stores/session.js';
 import { dateInJakarta } from '../../services/workspace.js';
 import { rupiah } from './calculations.js';
+import { cashProjection } from './cashProjection.js';
+import { ChoiceField } from '../../components/ui/ChoiceField.jsx';
 
 const ProductionCalendar = lazy(() => import('./ProductionCalendar.jsx'));
 
@@ -45,12 +48,48 @@ function RecordForm({ description, data, save, pending, initialKind }) {
     <form className="workspace-form" onSubmit={handleSubmit((values) => save(values, () => reset()))}>
       {fields.map(([name, label, , type]) => {
         const options = Array.isArray(type) ? type.map((item) => ({ id: item, name: item })) : data[type];
+        if (Array.isArray(type)) return <ChoiceField key={name} label={label} name={name}
+          options={options.map((item) => ({ value:item.id, label:item.name }))}
+          registration={register(name)} defaultValue={defaults[name]} error={errors[name]?.message} />;
         return <label className="form-field" key={name}>{label}
           {options ? <select aria-label={label} {...register(name)}>{!Array.isArray(type) && <option value="">Pilih {label.toLowerCase()}</option>}{options.map((item) => <option key={item.id} value={name === 'assignee' ? item.name : item.id}>{item.name}</option>)}</select> : <input aria-label={label} type={type || 'text'} step={type === 'number' ? 'any' : undefined} {...register(name)} />}
           {errors[name] && <span className="form-error" role="alert">{errors[name].message}</span>}
         </label>;
       })}
       <button type="submit" className="action action--primary" disabled={pending}>Simpan</button>
+    </form>
+  );
+}
+
+const expenseSchema = z.object({
+  category: required,
+  amount: z.coerce.number().int().positive('Nominal harus lebih dari nol.'),
+  due: required,
+});
+
+function ExpenseForm({ save, pending }) {
+  const { register, handleSubmit, reset, formState: { errors } } = useForm({
+    resolver: zodResolver(expenseSchema),
+    defaultValues: { category: 'Operasional', amount: '', due: dateInJakarta() },
+  });
+
+  return (
+    <form className="workspace-form" onSubmit={handleSubmit(({ category, amount, due }) => (
+      save({ name: category.trim(), type: 'Pengeluaran', amount, due }, () => reset())
+    ))}>
+      <label className="form-field">Kategori
+        <input aria-label="Kategori" {...register('category')} />
+        {errors.category && <span className="form-error" role="alert">{errors.category.message}</span>}
+      </label>
+      <label className="form-field">Jumlah
+        <input aria-label="Jumlah" type="number" min="1" step="1" {...register('amount')} />
+        {errors.amount && <span className="form-error" role="alert">{errors.amount.message}</span>}
+      </label>
+      <label className="form-field">Tanggal
+        <input aria-label="Tanggal" type="date" {...register('due')} />
+        {errors.due && <span className="form-error" role="alert">{errors.due.message}</span>}
+      </label>
+      <button type="submit" className="action action--primary" disabled={pending}>Simpan pengeluaran</button>
     </form>
   );
 }
@@ -76,7 +115,7 @@ function RecordList({ collection, data, rows, profile, changeStatus }) {
     if (tasks && filter !== 'Semua') return row.status === filter;
     return !search || row.name.toLowerCase().includes(search.trim().toLowerCase());
   });
-  return <section className="record-list workspace-card">
+  return <section id={collection === 'payments' ? 'cash-history' : undefined} className="record-list workspace-card">
     {(stock || collection === 'customers') && <input type="search" className="record-search"
       placeholder={stock ? 'Cari bahan atau kemasan' : 'Cari pelanggan…'}
       aria-label={stock ? 'Cari bahan atau kemasan' : 'Cari pelanggan'}
@@ -120,6 +159,7 @@ export function Records({ collection }) {
   const { data, isPending, isError } = useWorkspace();
   const profile = useSession((state) => state.profile);
   const update = useWorkspaceUpdate();
+  const [expenseOpen, setExpenseOpen] = useState(false);
   const description = descriptions[collection];
   if (isPending) return <p role="status">Memuat…</p>;
   if (isError) return <p role="alert">Data gagal dimuat.</p>;
@@ -137,6 +177,7 @@ export function Records({ collection }) {
     update.command(collection === 'tasks' ? 'task' : 'orderStatus', { id:row.id, status }, (workspace) => {
       const current = workspace[collection].find((item) => item.id === row.id);
       if (current?.status !== row.status) throw new Error('Status berubah. Periksa data terbaru.');
+      if (collection === 'orders' && status === 'Dibatalkan' && netPaid(workspace,current) > 0) throw new Error('Selesaikan refund DP dahulu.');
       return { ...workspace, [collection]: workspace[collection].map((item) => item.id === row.id ? { ...item, status } : item) };
     });
   }
@@ -145,6 +186,7 @@ export function Records({ collection }) {
     createForm={initialKind => <RecordForm initialKind={initialKind} description={description} data={data} save={save} pending={update.isPending} />}
     cancel={(order) => { if (window.confirm('Batalkan pesanan ini?')) changeStatus(order, 'Dibatalkan'); }} />;
   let subtitle = subtitles[collection];
+  const projection = collection === 'payments' ? cashProjection(data, dateInJakarta()) : null;
   const personalTasks = collection === 'tasks' && worker;
   if (personalTasks) {
     const today = new Date().toLocaleDateString('id-ID', {
@@ -159,10 +201,49 @@ export function Records({ collection }) {
     <div className={'record-columns records-' + collection}>
       <div className="record-column">
         {collection === 'payments' && <>
-          {Number.isFinite(data.setup.cash) && <section className="cash-total">
-            <span>Kas operasional awal</span><strong>{rupiah(data.setup.cash)}</strong>
+          {projection && <section className="cash-total">
+            <span>Kas operasional</span><strong>{rupiah(projection.availableCash)}</strong>
+            <details className="cash-projection">
+              <summary className="action">Lihat proyeksi kas</summary>
+              <div className="cash-projection-panel">
+                <h2>Kas dan rencana pembayaran</h2>
+                <p>Saldo awal usaha · {rupiah(projection.openingCash)} sebelum transaksi baru</p>
+                <strong>{rupiah(projection.availableCash)} tersedia</strong>
+                <p>Uang yang belum diterima tidak menambah saldo ini.</p>
+                <div className="cash-projection-receipts">
+                  <span>Perkiraan penerimaan</span>
+                  <strong>{rupiah(projection.expectedReceipts)}</strong>
+                </div>
+                <p>Uang muka masuk ke kas saat diterima. Alokasi ke tagihan tidak menambah saldo lagi.</p>
+                {profile.permissions.includes('finance') && <Link className="action action--soft" to="/usaha/analisis">Lihat analisis arus kas</Link>}
+              </div>
+            </details>
             {profile.permissions.includes('finance') && <Link className="action" to="/usaha/analisis">Lihat analisis usaha</Link>}
           </section>}
+          {projection && <section className="workspace-card finance-notes">
+            <h2>Catatan keuangan</h2>
+            <a href="#invoice-list" className="finance-note finance-note--receivable">
+              <span><strong>Piutang · {rupiah(projection.receivables)}</strong><small>Periksa tagihan yang belum lunas.</small></span>
+              <span className="finance-note-arrow" aria-hidden="true">›</span>
+            </a>
+            <a href="#cash-history" className="finance-note finance-note--expense">
+              <span><strong>Pengeluaran · {rupiah(projection.expenses)}</strong><small>Lihat biaya usaha.</small></span>
+              <span className="finance-note-arrow" aria-hidden="true">›</span>
+            </a>
+            <a href="#cash-history" className="finance-note finance-note--history">
+              <span><strong>Riwayat kas</strong><small>Telusuri transaksi.</small></span>
+              <span className="finance-note-arrow" aria-hidden="true">›</span>
+            </a>
+          </section>}
+          <section className="workspace-card finance-actions">
+            <h2>Transaksi</h2>
+            <a href="#invoice-list" className="action action--primary">Catat pembayaran</a>
+            <div className="finance-action-links">
+              <a className="action action--soft" href="#advance-list">Uang muka <span aria-hidden="true">›</span></a>
+              <a className="action action--soft" href="#expense-entry" onClick={() => setExpenseOpen(true)}>Pengeluaran <span aria-hidden="true">›</span></a>
+            </div>
+            <p>Catat DP yang sudah diterima sebelum atau sesudah konfirmasi pesanan.</p>
+          </section>
           <Invoices workspace={data} /><CollectivePayments workspace={data} />
         </>}
         <RecordList key={collection} collection={collection} data={data} profile={profile} rows={rows} changeStatus={changeStatus} />
@@ -177,6 +258,13 @@ export function Records({ collection }) {
         {allowed && <details key={collection} className="workspace-card">
           <summary className="record-entry">{collection === 'payments' ? 'Catat transaksi' : 'Tambah data'}</summary>
           <RecordForm key={collection} description={description} data={data} save={save} pending={update.isPending} />
+        </details>}
+        {collection === 'payments' && allowed && <details id="expense-entry" className="workspace-card expense-entry"
+          open={expenseOpen} onToggle={(event) => setExpenseOpen(event.currentTarget.open)}>
+          <summary className="record-entry">Catat pengeluaran</summary>
+          <p className="expense-caption">Biaya usaha</p>
+          <p className="expense-guidance">Pastikan isian sudah benar.</p>
+          <ExpenseForm save={save} pending={update.isPending} />
         </details>}
         {update.isError && <p className="form-error" role="alert">Perubahan belum tersimpan.</p>}
         {!personalTasks && <FeatureStory topic={collection} />}
@@ -193,6 +281,10 @@ export function Schedule() {
   if (isError) return <p role="alert">Jadwal gagal dimuat.</p>;
   if (!data) return <p role="status">Memuat jadwal…</p>;
   const tasks = data.tasks.filter((task) => profile.role !== 'worker' || task.assignee === profile.name);
+  const calendarTasks = tasks.filter((task) => {
+    const reservation = data.orders.find((order) => order.id === task.orderId)?.reservation;
+    return reservation?.start && reservation?.end;
+  });
   const selected = new Date(date + 'T12:00:00+07:00');
   const monday = new Date(selected);
   monday.setUTCDate(selected.getUTCDate() - (selected.getUTCDay() + 6) % 7);
@@ -259,7 +351,7 @@ export function Schedule() {
       </details>
     </aside>
     <Suspense fallback={<p role="status">Memuat kalender…</p>}>
-      <ProductionCalendar tasks={tasks} onSelectDay={selectDay} />
+      <ProductionCalendar tasks={calendarTasks} onSelectDay={selectDay} />
     </Suspense>
   </>;
 }

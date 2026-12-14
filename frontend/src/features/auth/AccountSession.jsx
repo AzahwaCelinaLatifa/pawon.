@@ -89,8 +89,10 @@ export function AccountSession({ reset = false }) {
   }
   if (user && !reset) return <Picker description={user.email}>
     <BusinessPicker user={user} joining={joining} />
-    <Link className="picker-link" to="/akun/sandi">Atur kata sandi baru</Link>
-    <button className="picker-link" onClick={signOut}>Keluar</button>
+    <div className="picker-actions">
+      <Link className="picker-link" to="/akun/sandi">Atur kata sandi baru</Link>
+      <button type="button" className="picker-link" onClick={signOut}>Keluar</button>
+    </div>
     {message && <p role="alert">{message}</p>}
   </Picker>;
   if (!user) return <main className="auth-panel"><p role="status">Memeriksa akun…</p></main>;

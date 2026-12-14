@@ -3,6 +3,7 @@
   "private":true,
   "scripts":{
     "dev":"node dev.mjs",
+    "dev:local":"node dev.mjs --local",
     "db:deploy":"npm run db:deploy --prefix backend",
     "db:check":"npm run db:check --prefix backend",
     "setup":"npm ci --prefix backend && npm run generate --prefix backend && npm ci --prefix frontend",

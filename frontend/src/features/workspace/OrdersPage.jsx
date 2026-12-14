@@ -31,8 +31,10 @@ export function OrdersPage({ data, profile, createForm, cancel, error }) {
   const rows = data.orders.filter((row) => (kind === 'Semua' || (row.kind || 'Khusus') === kind) &&
     (customer(row) + ' ' + row.name).toLocaleLowerCase('id').includes(search.trim().toLocaleLowerCase('id')));
   return <div className="orders-page">
-    <Link className="orders-calendar" to="/usaha/jadwal">Kalender pesanan</Link>
-    <h1>Pesanan</h1><p>Pesanan harian dan acara di {data.setup.name}.</p>
+    <div className="orders-header">
+      <div><h1>Pesanan</h1><p>Pesanan harian dan acara di {data.setup.name}.</p></div>
+      <Link className="orders-calendar" to="/usaha/jadwal">Kalender pesanan</Link>
+    </div>
     <div className="orders-columns"><section className="orders-index">
       <label className="orders-search">
         <input type="search" aria-label="Cari pesanan berdasarkan pelanggan" placeholder=" " value={search} onChange={(e) => setSearch(e.target.value)} />

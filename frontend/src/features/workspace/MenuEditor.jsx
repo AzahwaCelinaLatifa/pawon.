@@ -98,7 +98,7 @@ export function MenuEditor() {
         {finance && <label>Harga<input name="price" aria-label="Harga per porsi (Rp)" type="number" min="0" placeholder="Rp15.000" required /></label>}
         <section className="workspace-form menu-recipe">
           <h2>Bahan dan takaran</h2>
-          {!data.ingredients.length && <Link to="/usaha/stok">Tambahkan bahan di persediaan</Link>}
+          {!data.ingredients.length && <Link className="action action--soft" to="/usaha/stok">Tambahkan bahan di persediaan</Link>}
           <label className="form-field">Porsi per batch<input name="batchSize" type="number" min="1" defaultValue="1" required /></label>
           <label><input type="checkbox" name="wholeBatch" /> Bulatkan produksi ke batch penuh</label>
           <label className="form-field">Buffer bahan (%)<input name="buffer" type="number" min="0" max="100" step="any" defaultValue="0" required /></label>

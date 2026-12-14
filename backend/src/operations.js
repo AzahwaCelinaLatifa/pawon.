@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { ApiError } from './identity.js';
 import { evaluateOrder, recordOffer, confirmOffers, cancelReservation, reopenConfirmedOrder } from '../../frontend/src/features/workspace/orderReview.js';
 import { reviseDraft } from '../../frontend/src/features/workspace/orderRecipe.js';
-import { addPayment, refundPayment, allocatePayment } from '../../frontend/src/features/workspace/invoices.js';
+import { addPayment, refundPayment, allocatePayment, netPaid } from '../../frontend/src/features/workspace/invoices.js';
 import { correctStock, receivePurchase, settlePurchase } from '../../frontend/src/features/workspace/purchases.js';
 import { recordRecipeVersion } from '../../frontend/src/features/workspace/recipeVersions.js';
 import { recordProduction } from '../../frontend/src/features/workspace/production.js';
@@ -115,7 +115,7 @@ export function execute(data, actor, action, input) {
     const read = new Set([...(data.readAlerts?.[actor.userId] || []),...ids]);
     return { ...data, readAlerts:{ ...data.readAlerts,[actor.userId]:[...read] } };
   }
-  if (action === 'textSize') return { ...data,textSize:{ ...data.textSize,[actor.userId]:z.enum(['normal','large']).parse(input.size) } };
+  if (action === 'textSize') return { ...data,textSize:{ ...data.textSize,[actor.userId]:z.enum(['small','normal','large']).parse(input.size) } };
   if (action === 'daily') {
     requirePermission(actor,'kitchen');
     const items = z.array(z.object({id,name,menuId:id.optional()})).parse(input.items);
@@ -140,6 +140,7 @@ export function execute(data, actor, action, input) {
     requirePermission(actor,'orders');
     const order = find(data.orders,key);
     const draft = input.status === 'Draf' && order.status === 'Ditawarkan';
+    if (input.status === 'Dibatalkan' && netPaid(data,order) > 0) throw new ApiError(422,'Selesaikan refund DP sebelum membatalkan pesanan.');
     if (!draft && !(order.status === 'Draf' && input.status === 'Dibatalkan')) throw new ApiError(409,'Status pesanan berubah.');
     return { ...data, orders:data.orders.map(item => item.id === key ? { ...item,status:input.status,offer:null } : item) };
   }

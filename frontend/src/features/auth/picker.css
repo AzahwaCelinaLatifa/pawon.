@@ -1,48 +1,54 @@
 .picker {
-  min-height:100svh; display:flex; align-items:center; justify-content:center;
-  background:url('../../assets/picker-0-HeritageKonturTepi.svg') top right / 39.74% auto no-repeat,
-             url('../../assets/picker-0-PawonLatarOrganik.svg') center / 100% 100% no-repeat white;
-  padding:30px 24px; color:#69716b; line-height:normal;
+  min-height: 100svh; display: flex; align-items: center; justify-content: center;
+  background: url('../../assets/picker-0-HeritageKonturTepi.svg') top right / 180px auto no-repeat,
+             url('../../assets/picker-0-PawonLatarOrganik.svg') center bottom / 100% auto no-repeat white;
+  padding: 28px 20px; color: #69716b; line-height: normal;
 }
-.picker-art {display:none}
-.picker-body {display:flex; align-items:flex-start; flex-direction:column; gap:16px; width:min(100%,480px); min-width:0}
-.picker-body .brand {width:144px}
-.picker-back,.picker-link {display:flex; align-items:center; min-height:44px; border-radius:12px; font-weight:700; color:#3b5c3d}
-.picker-back {background:#f5f1e7; border:1px solid #e1d8c6; color:#514b36; padding-inline:0}
-.picker:not(.picker-demo) .picker-back { width: 44px; justify-content: center; color: #3b5c3d; font-size: 25px; border: 0; }
+.picker-art { display: none; }
+.picker-body { display: flex; align-items: flex-start; flex-direction: column; gap: 14px; width: min(100%, 460px); min-width: 0; }
+.picker-body .brand { width: 132px; }
+.picker-back, .picker-link { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; border-radius: 10px; font-weight: 700; font-size: 14px; color: #3b5c3d; }
+.picker-back { width: 42px; height: 42px; padding: 0; background: #f5f1e7; border: 1px solid #e1d8c6; color: #3b5c3d; }
+.picker-back img { width: 20px; height: 20px; }
+.picker-actions { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; }
+.picker-link { padding: 0 16px; background: white; border: 1px solid var(--line); text-decoration: none; transition: background-color .16s, border-color .16s; }
+.picker-link:hover { background: #f5f1e7; border-color: #c8c0ac; }
 .picker:not(.picker-demo) .picker-list { flex-shrink: 0; }
-.picker-label {font-size:14px; color:#a05231}
-.picker h1 {font-size:28px; line-height:normal; color:#29472f}
-.picker-list {width:100%; background:white; border:1px solid #e5e7e1; border-radius:16px; overflow:hidden}
-.picker-row {text-align:left; width:100%; display:flex; gap:14px; align-items:center; padding:16px; min-height:80px; transition:background-color .16s}
-.picker-row + .picker-row {border-top:1px solid #e5e7e1}
-.picker-row:hover {background:#f8faf6}
-.picker-row:focus-visible {outline-offset:-4px}
-.picker-row b:first-child {display:grid; place-items:center; font-size:20px; width:48px; height:48px; border-radius:50%; color:#29472f; background:#e8eee2}
-.picker-row:nth-child(2) b:first-child {background:#f5f1e7}
-.picker-row:nth-child(3) b:first-child {background:#f7e5dc}
-.picker-row b:last-child {font-size:24px; color:#3b5c3d}
-.picker-row span {display:grid; gap:3px; flex:1; min-width:0; overflow-wrap:anywhere}
-.picker-row strong {font-size:17px; color:#202822}
-.picker small {font-size:14px}
-.picker-row small {font-size:16px}
-.picker-demo {background-image:url('../../assets/picker-0-HeritageKonturTepi.svg'),url('../../assets/demo-m-PawonLatarOrganik.svg')}
-@media (prefers-reduced-motion:no-preference) {
-  .picker {animation:picker-in .2s ease-out}
-  @keyframes picker-in {from {opacity:0}}
+.picker h1 { font-size: 26px; line-height: 1.22; color: #29472f; }
+.picker-list { width: 100%; background: white; border: 1px solid #e5e7e1; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 16px #203b3008; }
+.picker-row { text-align: left; width: 100%; display: flex; gap: 14px; align-items: center; padding: 14px 16px; min-height: 72px; transition: background-color .16s; }
+.picker-row + .picker-row { border-top: 1px solid #e5e7e1; }
+.picker-row:hover { background: #f8faf6; }
+.picker-row:focus-visible { outline-offset: -4px; }
+.picker-row b:first-child { display: grid; place-items: center; font-size: 18px; width: 44px; height: 44px; border-radius: 50%; color: #29472f; background: #e8eee2; flex: none; }
+.picker-row:nth-child(2) b:first-child { background: #f5f1e7; }
+.picker-row:nth-child(3) b:first-child { background: #f7e5dc; }
+.picker-row b:last-child { font-size: 22px; color: #3b5c3d; transition: transform .2s var(--ease-out-pawon); }
+.picker-row:hover b:last-child { transform: translateX(3px); }
+.picker-row span { display: grid; gap: 2px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.picker-row strong { font-size: 16px; color: #202822; }
+.picker small { font-size: 14px; }
+.picker-row small { font-size: 14px; color: var(--muted); }
+.picker-demo { background-image: url('../../assets/picker-0-HeritageKonturTepi.svg'), url('../../assets/demo-m-PawonLatarOrganik.svg'); }
+@media (prefers-reduced-motion: no-preference) {
+  .picker { animation: picker-in .24s var(--ease-out-pawon); }
+  @keyframes picker-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 }
-.picker-body form,.picker-body details {width:100%}
-.picker-body form {display:grid; gap:12px}
-.picker summary {cursor:pointer; font-weight:700; color:#3b5c3d; padding-block:10px}
-.picker-body > p {overflow-wrap:anywhere;max-width:100%}
-@media (min-width:960px) {
-  .picker {padding:48px; gap:64px; background-image:url('../../assets/picker-1-HeritageKonturTepi.svg'),url('../../assets/picker-1-PawonLatarOrganik.svg'); background-size:20.83% auto,100% 100%}
-  .picker-art {display:block; width:min(40vw,520px); aspect-ratio:520 / 449; border-radius:40px 40px 28px 28px; position:relative; overflow:hidden}
-  .picker-art img {width:100%; height:100%; object-fit:cover}
-  .picker-body {flex:1; max-width:560px}
-  .picker h1 {font-size:36px}
-  .picker .picker-row small {font-size:14px}
-  .picker-demo .picker-body > p:last-child {font-size:14px}
-  .picker .picker-label {font-size:12px}
-  .picker.picker-demo {background-image:url('../../assets/picker-1-HeritageKonturTepi.svg'),url('../../assets/demo-d-PawonLatarOrganik.svg')}
+.picker-body form, .picker-body details { width: 100%; }
+.picker-body form { display: grid; gap: 10px; }
+.picker summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; list-style: none; cursor: pointer; font-weight: 700; color: #3b5c3d; padding: 10px 14px; background: white; border: 1px solid var(--edge); border-radius: 12px; }
+.picker summary::-webkit-details-marker { display: none; }
+.picker summary::after { content: ''; width: 20px; height: 20px; flex: none; background: url('../../assets/dropdown-chevron.svg') center / contain no-repeat; transition: transform .2s var(--ease-out-pawon); }
+.picker details[open] summary::after { transform: rotate(180deg); }
+.picker-body > p { overflow-wrap: anywhere; max-width: 100%; font-size: 15px; }
+@media (min-width: 960px) {
+  .picker { padding: 36px 32px; gap: clamp(28px, 4vw, 56px); background-image: url('../../assets/picker-1-HeritageKonturTepi.svg'), url('../../assets/picker-1-PawonLatarOrganik.svg'); background-size: 260px auto, 100% auto; background-position: top right, center bottom; }
+  .picker-art { display: block; width: min(38vw, 440px); aspect-ratio: 520 / 449; border-radius: 28px; position: relative; overflow: hidden; box-shadow: 0 12px 32px #203b3014; }
+  .picker-art img { width: 100%; height: 100%; object-fit: cover; }
+  .picker-body { flex: 1; max-width: 480px; }
+  .picker h1 { font-size: 32px; }
+  .picker .picker-row small { font-size: 14px; }
+  .picker-demo .picker-body > p:last-child { font-size: 14px; }
+  .picker .picker-label { font-size: 12px; }
+  .picker.picker-demo { background-image: url('../../assets/picker-1-HeritageKonturTepi.svg'), url('../../assets/demo-d-PawonLatarOrganik.svg'); }
 }

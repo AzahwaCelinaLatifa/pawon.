@@ -37,7 +37,10 @@ test('undangan bisa dicabut, preferensi per anggota dan izin admin berubah langs
   assert.ok(next.profile.permissions.includes('finance'));
   const [signal] = await db.run(query => query('SELECT revision FROM "WorkspaceSignal" WHERE id=$1',[initial.id]));
   assert.equal(signal.revision,updated.revision);
-  const assigned = await write('owner',updated.revision,'create',{table:'tasks',row:{id:'t1',name:'Kemas',assignee:'a',due:'2027-01-10'}}).expect(200);
+  const smallText = await write('a',updated.revision,'textSize',{size:'small'}).expect(200);
+  assert.equal(smallText.body.data.textSize.admin,'small');
+  await write('a',smallText.body.revision,'textSize',{size:'compact'}).expect(400);
+  const assigned = await write('owner',smallText.body.revision,'create',{table:'tasks',row:{id:'t1',name:'Kemas',assignee:'a',due:'2027-01-10'}}).expect(200);
   await write('owner',assigned.body.revision,'mode',{mode:'solo'}).expect(422);
   const solo = await write('owner',assigned.body.revision,'mode',{mode:'solo',reviewed:true}).expect(200);
   assert.equal(solo.body.data.team.length,1);
@@ -62,7 +65,8 @@ test('migrasi tambahan berjalan dua kali dan membuat kebijakan pada skema Supaba
     CREATE TABLE storage.objects(bucket_id text,name text);
     ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
   `);
-  for (const version of ['202612120001_pawon','202612120002_signals','202612120002_signals','202612120003_operational']) {
+  for (const version of ['202612120001_pawon','202612120002_signals','202612120002_signals','202612120003_operational',
+    '202612140001_member_text_size','202612140001_member_text_size']) {
     await db.exec(await readFile(new URL('../prisma/migrations/'+version+'/migration.sql',import.meta.url),'utf8'));
   }
   const bucket = await db.query("SELECT public FROM storage.buckets WHERE id='pawon-menu'");

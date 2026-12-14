@@ -15,22 +15,52 @@ import loginArt from '../../assets/page2/masuk-mobile.webp';
 import loginArtWide from '../../assets/page2/masuk-desktop.webp';
 import registerArt from '../../assets/page2/daftar-mobile.webp';
 import registerArtWide from '../../assets/page2/daftar-desktop.webp';
+import overviewArt from '../../assets/page2/landing-mobile.webp';
+import overviewArtWide from '../../assets/page2/landing-desktop.webp';
+import ownerArt from '../../assets/page2/pemilik-mobile.webp';
+import ownerArtWide from '../../assets/page2/pemilik-desktop.webp';
+import passwordArt from '../../assets/page2/sandi-mobile.webp';
+import passwordArtWide from '../../assets/page2/sandi-desktop.webp';
 import arrow from '../../assets/arrow-light.svg';
 
 const forms = {
   login: {
     schema: loginSchema,
-    eyebrow: 'Akses akun', title: 'Selamat datang kembali.',
+    title: 'Selamat datang kembali.',
     description: 'Masuk untuk melanjutkan aktivitas dapurmu.',
-    image: loginArt, wide: loginArtWide, button: 'Masuk',
+    photos: [
+      { mobile:loginArt, wide:loginArtWide },
+      { mobile:overviewArt, wide:overviewArtWide },
+      { mobile:passwordArt, wide:passwordArtWide },
+    ],
+    button: 'Masuk',
   },
   register: {
     schema: registrationSchema,
-    eyebrow: 'Usaha baru', title: 'Mulai usaha dapurmu.',
+    title: 'Mulai usaha dapurmu.',
     description: 'Buat akun pemilik untuk menata usaha katering.',
-    image: registerArt, wide: registerArtWide, button: 'Buat akun',
+    photos: [
+      { mobile:registerArt, wide:registerArtWide },
+      { mobile:ownerArt, wide:ownerArtWide },
+      { mobile:overviewArt, wide:overviewArtWide },
+    ],
+    button: 'Buat akun',
   },
 };
+
+function AuthPhotoSlider({ photos, activePhoto, setActivePhoto }) {
+  return <div className="auth-photo-slider" aria-label="Foto PAWON">
+    {photos.map((photo, index) => <picture key={photo.mobile}
+      className={'auth-photo-slide' + (index === activePhoto ? ' is-active' : '')} aria-hidden={index !== activePhoto}>
+      <source media="(min-width: 1024px)" srcSet={photo.wide} />
+      <img className="auth-image" src={photo.mobile} alt="" />
+    </picture>)}
+    <div className="auth-photo-indicators" role="group" aria-label="Pilih foto">
+      {photos.map((photo, index) => <button key={photo.mobile} type="button" aria-label={'Foto ' + (index + 1)}
+        aria-pressed={index === activePhoto} onClick={() => setActivePhoto(index)} />)}
+    </div>
+  </div>;
+}
 
 function Field({ name, label, error, ...input }) {
   return (
@@ -46,7 +76,7 @@ export function AuthPage({ mode }) {
   const [params] = useSearchParams();
   const joining = params.get('undangan') === '1';
   const form = joining && mode === 'register'
-    ? { ...forms.register, eyebrow:'Undangan tim', title:'Buat akun untuk bergabung.', description:'Gunakan email yang menerima undangan dari pemilik usaha.' }
+    ? { ...forms.register, title:'Buat akun untuk bergabung.', description:'Gunakan email yang menerima undangan dari pemilik usaha.' }
     : forms[mode];
   const mobile = accessArt[mode];
   const desktop = accessArt[mode+'Wide'];
@@ -54,8 +84,16 @@ export function AuthPage({ mode }) {
   const navigate = useNavigate();
   const challenge = useChallenge();
   const [notice, setNotice] = useState('');
+  const [activePhoto, setActivePhoto] = useState(0);
   const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm({ resolver: zodResolver(form.schema) });
   const isRegistration = mode === 'register';
+  const photoCount = form.photos.length;
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const timer = window.setInterval(() => setActivePhoto((current) => (current + 1) % photoCount), 4500);
+    return () => window.clearInterval(timer);
+  }, [photoCount]);
+
   useEffect(() => {
     const session = useSession.getState();
     if (session.profile?.demo) {
@@ -106,7 +144,7 @@ export function AuthPage({ mode }) {
       </div>
       <header className="auth-banner">
         <div><BrandLink artwork={mobile} /></div>
-        <picture><source media="(min-width: 1024px)" srcSet={form.wide} /><img className="auth-image" src={form.image} alt="" /></picture>
+        <AuthPhotoSlider photos={form.photos} activePhoto={activePhoto} setActivePhoto={setActivePhoto} />
       </header>
       <section className="auth-panel">
         <div className="access-watermark" aria-hidden="true">
@@ -114,7 +152,6 @@ export function AuthPage({ mode }) {
           <div><Heritage parts={desktop.watermark} /></div>
         </div>
         <div className="auth-desktop-brand"><BrandLink artwork={desktop} /></div>
-        <p className="eyebrow">{form.eyebrow}</p>
         <h1>{form.title}</h1>
         <p className="auth-description">{form.description}</p>
         <form noValidate onSubmit={handleSubmit(submit)}>
@@ -127,9 +164,9 @@ export function AuthPage({ mode }) {
           <button disabled={isSubmitting || challenge.blocked} type="submit" className="action action--primary">{form.button}<img alt="" src={arrow} /></button>
         </form>
         <nav className="auth-links" aria-label="Pilihan akses akun">
-          {!isRegistration && <ActionLink variant="outline" to="/undangan">{'Terima undangan tim'}</ActionLink>}
+          {!isRegistration && <ActionLink variant="outline" to="/undangan">{'Gabung dengan undangan'}</ActionLink>}
           <ActionLink variant="outline" to={(isRegistration ? '/masuk' : '/daftar') + (joining ? '?undangan=1' : '')}>{isRegistration ? 'Sudah punya akun?  Masuk' : joining ? 'Belum punya akun?  Buat akun' : 'Pemilik baru?  Daftar usaha'}</ActionLink>
-          {!isRegistration && <Link className="demo-entry" to="/demo">Jelajahi mode demo</Link>}
+          {!isRegistration && <Link className="action action--soft demo-entry" to="/demo">Jelajahi mode demo</Link>}
         </nav>
       </section>
     </main>

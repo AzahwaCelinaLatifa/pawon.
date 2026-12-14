@@ -13,7 +13,7 @@ for (const width of [320,390,768,1024,1440,1920]) {
       await expect(page.getByText(/Bu Rina|Dewi|Sari/)).toHaveCount(0);
     }
     await page.goto('/undangan?contoh=1');
-    await expect(page.getByRole('heading',{name:'Undangan tim'})).toBeVisible();
+    await expect(page.getByRole('heading',{name:'Terima undangan'})).toBeVisible();
     await page.getByRole('link',{name:'Buat akun'}).click();
     await expect(page.getByRole('heading',{name:'Buat akun untuk bergabung.'})).toBeVisible();
     await page.goto('/masuk');

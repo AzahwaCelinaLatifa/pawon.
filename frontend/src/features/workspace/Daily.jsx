@@ -126,7 +126,7 @@ export function ShoppingList() {
       {missing.every(row => row.price != null && row.missing != null) &&
         <strong>{rupiah(missing.reduce((sum, row) => sum + row.price * row.missing, 0))}</strong>}
     </section> : <p>Belum ada kekurangan yang tercatat.</p>}
-    <Purchases workspace={data} /><Link to="/usaha/stok">Lihat persediaan</Link>
+    <Purchases workspace={data} /><Link className="action action--outline" to="/usaha/stok">Lihat persediaan</Link>
   </>;
 }
 

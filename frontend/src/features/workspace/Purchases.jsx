@@ -3,6 +3,7 @@ import { receivePurchase, settlePurchase } from './purchases.js';
 import { useSession } from '../../stores/session.js';
 import { useWorkspaceUpdate } from './useWorkspace.js';
 import { rupiah } from './calculations.js';
+import { ChoiceField } from '../../components/ui/ChoiceField.jsx';
 
 export function Purchases({ workspace }) {
   const update = useWorkspaceUpdate();
@@ -19,7 +20,10 @@ export function Purchases({ workspace }) {
       <label className="form-field">Bahan dan satuan<select name="ingredientId" required><option value="">Pilih bahan</option>{workspace.ingredients.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.unit})</option>)}</select></label>
       <label className="form-field">Jumlah pembelian<input name="quantity" type="number" min="0.001" step="any" required /></label>
       <label className="form-field">Harga beli per satuan (Rp)<input name="price" type="number" min="0" step="any" required /></label>
-      {canPay && <label className="form-field">Pembayaran<select name="terms"><option value="credit">Belum dibayar</option><option value="cash">Tunai saat diterima</option></select></label>}
+      {canPay && <ChoiceField label="Pembayaran" name="terms" defaultValue="credit" options={[
+        { value:'credit', label:'Belum dibayar' },
+        { value:'cash', label:'Tunai saat diterima' },
+      ]} required />}
       <button className="action action--primary" disabled={update.isPending}>Simpan pembelian</button>
     </form></details>
     {(workspace.purchases ?? []).map((row) => <div className="workspace-card" key={row.id}>
@@ -29,7 +33,7 @@ export function Purchases({ workspace }) {
       {row.received && row.terms && <p>{row.paid ? 'Pembelian lunas' : 'Pembelian belum dibayar'}</p>}
       {row.received && row.terms === 'credit' && !row.paid && canPay && <button className="action action--outline" disabled={update.isPending} onClick={() => update.command('settle', { id:row.id }, (current) => settlePurchase(current, row.id))}>Catat pelunasan</button>}
     </div>)}
-    {canPay && <Link to="/usaha/keuangan">Buka keuangan</Link>}
+    {canPay && <Link className="action action--soft" to="/usaha/keuangan">Buka keuangan</Link>}
     {update.error && <p role="alert">{update.error.message}</p>}
   </section>;
 }

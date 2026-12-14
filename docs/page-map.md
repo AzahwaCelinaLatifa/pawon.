@@ -27,7 +27,7 @@ Buka folder **PAWON** di VS Code. Tekan **Ctrl+P**, ketik `docs/page-map.md`, la
 - **Ada** berarti cabang render ditemukan dalam kode. **Sebagian** menjelaskan batas yang terlihat dari kode. **Demo** memakai data latihan per tab. Audit ini tidak menguji layanan aktif atau menyatakan kesamaan visual dengan Figma.
 - Label tautan menampilkan nama berkas. Tujuan tautan adalah path relatif lengkap dari dokumen ini. Berkas aplikasi ada di [frontend/src](../frontend/src/), terutama [auth](../frontend/src/features/auth/), [welcome](../frontend/src/features/welcome/) dan [workspace](../frontend/src/features/workspace/). Tidak ditemukan CSS Modules. Semua stylesheet biasa dapat memengaruhi halaman lain.
 - **Lokal** berarti ubah cabang atau elemen yang disebut. **Bersama** berarti aturan itu dipakai ulang. Gunakan pembatas yang sudah ada. Jika beberapa halaman menghasilkan markup dan kelas identik, tidak ada selector khusus yang aman untuk satu halaman saja. Cari cabang JSX terlebih dahulu.
-- Untuk mencoba tampilan, mulai dari [halaman awal lokal](http://127.0.0.1:5173/) saat Vite aktif. Pilih **Masuk → Jelajahi mode demo** untuk tiga peran contoh. Akun nyata mengambil data menurut keanggotaan aktif. Ganti parameter `:id` dan `:menuId` dengan ID yang ada. Tautan verifikasi membutuhkan alur Auth yang sah.
+- Untuk mencoba tampilan, mulai dari [halaman awal lokal](http://127.0.0.1:5173/) saat Vite aktif. Splash membuka panduan tiga langkah, lalu pendaftaran; untuk latihan pilih **Jelajahi mode demo** untuk tiga peran. Akun nyata mengambil data menurut keanggotaan aktif. Ganti parameter `:id` dan `:menuId` dengan ID yang ada. Tautan verifikasi membutuhkan alur Auth yang sah.
 - Pada tabel halaman, **M** membuka desain mobile dan **D** membuka desktop di Page 2. [Indeks Figma](#indeks-figma) memuat frame utama dan variasi Admin. Nomor baris JSX berlaku saat pemetaan. Gunakan nama fungsi jika posisi kode bergeser.
 - Satu frame tidak selalu memiliki rute sendiri. Gunakan nama JSX dan URL di peta ini untuk membuka implementasi. Rute usulan dalam [inventaris sebelumnya](FIGMA_FRAMES.csv) dapat berbeda dari router.
 
@@ -54,7 +54,7 @@ Buka folder **PAWON** di VS Code. Tekan **Ctrl+P**, ketik `docs/page-map.md`, la
 | `/usaha/lainnya` | [Menu usaha dan pintasan](#menu-usaha-dan-pintasan) |
 | `/usaha/mandiri` | [Mode Mandiri dan pengambilalihan](#mode-mandiri-dan-pengambilalihan) |
 | `/usaha/tim` | [Aktifkan Mode Tim](#aktifkan-mode-tim) |
-| `/usaha/pengaturan` | [Pengaturan utama dan data demo](#pengaturan-utama-dan-data-demo) |
+| `/usaha/pengaturan` | [Pengaturan utama dan akses akun](#pengaturan-utama-dan-akses-akun) |
 | `/usaha/bantuan` | [Panduan PAWON dan tanya jawab](#panduan-pawon-dan-tanya-jawab) |
 | `/usaha/aksesibilitas` | [Tampilan dan ukuran tulisan](#tampilan-dan-ukuran-tulisan) |
 | `/usaha/menu` | [Daftar menu](#daftar-menu) |
@@ -83,15 +83,16 @@ Buka folder **PAWON** di VS Code. Tekan **Ctrl+P**, ketik `docs/page-map.md`, la
 
 ## Komponen bersama
 
-20 komponen JSX bersama dihitung satu kali per fungsi dalam tabel ini. Termasuk kerangka yang membungkus beberapa halaman serta komponen lokal yang dipakai ulang lintas tampilan. Hook, kelas CSS, ikon pustaka dan komponen satu halaman tidak masuk hitungan.
+21 komponen JSX bersama dihitung satu kali per fungsi dalam tabel ini. Termasuk kerangka yang membungkus beberapa halaman serta komponen lokal yang dipakai ulang lintas tampilan. Hook, kelas CSS, ikon pustaka dan komponen satu halaman tidak masuk hitungan.
 
 | Komponen | Berkas | Fungsi dan dampak |
 | --- | --- | --- |
-| `BrandLink` | [PublicControls.jsx](../frontend/src/components/ui/PublicControls.jsx) | Logo bertaut ke awal. Menerima artwork khusus di halaman masuk dan header usaha. Logo AccountFrame memiliki markup sendiri. |
+| `BrandLink` | [PublicControls.jsx](../frontend/src/components/ui/PublicControls.jsx) | Logo bertaut ke awal secara default dan menerima tujuan atau artwork khusus. Favicon memakai logo simbol Page 2 di [frontend/public/favicon.svg](../frontend/public/favicon.svg). |
 | `ActionLink` | [PublicControls.jsx](../frontend/src/components/ui/PublicControls.jsx) | Tautan bergaya tombol dengan variant. Dipakai landing, panduan, akses akun dan halaman gagal. |
+| `ChoiceField` | [ChoiceField.jsx](../frontend/src/components/ui/ChoiceField.jsx) | Pilihan radio responsif untuk opsi tetap yang singkat pada form onboarding, demo, transaksi, pengiriman, dan RecordForm. Pilihan data dinamis tetap menggunakan select. |
 | `Heritage` | [Heritage.jsx](../frontend/src/features/auth/Heritage.jsx) | Menata potongan ornamen dari props parts untuk autentikasi, AccountFrame dan anyaman navbar. Fungsi bernama sama di Welcome bersifat lokal. |
 | `AccountFrame` | [AccountFrame.jsx](../frontend/src/features/auth/AccountFrame.jsx) | Bingkai foto, gelombang, watermark dan tombol kembali untuk undangan, pemulihan, sandi dan konfirmasi akun. |
-| `Picker` | [Picker.jsx](../frontend/src/features/auth/Picker.jsx) | Pembungkus ruang usaha dan demo. Properti demo mengganti ilustrasi dan judul. |
+| `Picker` | [Picker.jsx](../frontend/src/features/auth/Picker.jsx) | Pembungkus ruang usaha dan demo. Properti demo mengganti ilustrasi dan judul. Tombol kembali memakai ikon vector tanpa teks visual. |
 | `BusinessRow` | [Picker.jsx](../frontend/src/features/auth/Picker.jsx) | Avatar huruf, nama, peran dan deskripsi di BusinessPicker dan DemoPicker. |
 | `Challenge` | [Challenge.jsx](../frontend/src/features/auth/Challenge.jsx) | Widget lewat useChallenge untuk login, pendaftaran dan pemulihan. Hanya tampil bila site key tersedia. |
 | `Field` | [AuthPage.jsx](../frontend/src/features/auth/AuthPage.jsx) | Label, input dan kesalahan pada login serta pendaftaran. |
@@ -125,17 +126,17 @@ Ubah header di [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) pada 
 | --- | --- | --- |
 | Logo | [PublicControls.jsx](../frontend/src/components/ui/PublicControls.jsx), [AccountFrame.jsx](../frontend/src/features/auth/AccountFrame.jsx), [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) · [global.css](../frontend/src/styles/global.css) | `.brand`, `.brand-mark`, `.brand-wordmark`. Gambar bawaan [imgSimbolP.svg](../frontend/src/assets/imgSimbolP.svg), [imgTulisanPawon.svg](../frontend/src/assets/imgTulisanPawon.svg). Header memakai [nav-mark.svg](../frontend/src/assets/nav-mark.svg), [nav-word.svg](../frontend/src/assets/nav-word.svg). Sidebar memakai [sidebar-Mark.svg](../frontend/src/assets/sidebar-Mark.svg), [sidebar-Brand.svg](../frontend/src/assets/sidebar-Brand.svg). |
 | Layout dan header | [Layout.jsx](../frontend/src/features/workspace/Layout.jsx), [workspace.css](../frontend/src/styles/workspace.css) | `.workspace-shell`, `.workspace-main`, `.workspace-top`, `.workspace-back`, `.workspace-skip`. Lihat juga `:has()` di CSS per fitur. |
-| Navbar dan sidebar | [Layout.jsx](../frontend/src/features/workspace/Layout.jsx), [workspace.css](../frontend/src/styles/workspace.css) | `.workspace-sidebar nav[aria-label="Navigasi usaha"]`, `.workspace-nav-icon`, `.desktop-workspace-nav`, `.workspace-shell--collapsed`, `.sidebar-exit`. Aturan di akhir file dapat mengalahkan aturan awal. |
+| Navbar dan sidebar | [Layout.jsx](../frontend/src/features/workspace/Layout.jsx), [workspace.css](../frontend/src/styles/workspace.css) | `.workspace-sidebar nav[aria-label="Navigasi usaha"]`, `.workspace-nav-icon`, `.desktop-workspace-nav`, `.workspace-shell--collapsed`, `.sidebar-toggle`, `.sidebar-exit`. Hover nonaktif sementara setelah navigasi agar tidak tertinggal. |
 | Button | [PublicControls.jsx](../frontend/src/components/ui/PublicControls.jsx), [global.css](../frontend/src/styles/global.css), [workspace.css](../frontend/src/styles/workspace.css) | `.action`, `.action--primary`, `.action--outline` lintas halaman. Tombol form sering berupa button langsung. `.bank-primary` di [menuBank.css](../frontend/src/features/workspace/menuBank.css), `.manage-button` di [business.css](../frontend/src/features/workspace/business.css). |
-| Input | [AuthPage.jsx](../frontend/src/features/auth/AuthPage.jsx), [Records.jsx](../frontend/src/features/workspace/Records.jsx), [global.css](../frontend/src/styles/global.css) | Field dan RecordForm menghasilkan `.form-field`, `.form-error`. Wizard punya `.wizard-field` di [wizard.css](../frontend/src/features/workspace/wizard.css). |
-| Select dan dropdown | [Records.jsx](../frontend/src/features/workspace/Records.jsx), [workspace.css](../frontend/src/styles/workspace.css), [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) | `.workspace-form select` untuk pilihan bawaan. Dropdown header berupa details dan summary. Mengubah select tidak mengubah panel header. |
+| Input dan pilihan radio | [Records.jsx](../frontend/src/features/workspace/Records.jsx), [ChoiceField.jsx](../frontend/src/components/ui/ChoiceField.jsx), [global.css](../frontend/src/styles/global.css) | Field teks tetap `.form-field`; opsi tetap memakai `.choice-field` dan `.choice-option`. Pilihan dinamis tetap menggunakan select. |
+| Select dan panel dropdown | [dropdown-chevron.svg](../frontend/src/assets/dropdown-chevron.svg), [global.css](../frontend/src/styles/global.css), [operations.css](../frontend/src/features/workspace/operations.css), [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) | Select memakai panah vector bersama. Dropdown header berupa details dan summary; keduanya tidak diubah oleh `ChoiceField`. |
 | Modal dan bottom sheet | [Layout.jsx](../frontend/src/features/workspace/Layout.jsx), [OrdersPage.jsx](../frontend/src/features/workspace/OrdersPage.jsx), [Records.jsx](../frontend/src/features/workspace/Records.jsx), [MemberInvites.jsx](../frontend/src/features/workspace/MemberInvites.jsx), [PaymentProof.jsx](../frontend/src/features/workspace/PaymentProof.jsx) | `.header-panel` dan `.alert-panel` adalah panel lokal. Konfirmasi native `window.confirm` mengikuti browser. Tidak ditemukan komponen modal atau bottom sheet global. |
 | Card | [workspace.css](../frontend/src/styles/workspace.css) · [menuBank.css](../frontend/src/features/workspace/menuBank.css), [roleHome.css](../frontend/src/features/workspace/roleHome.css), [settings.css](../frontend/src/features/workspace/settings.css) | `.workspace-card` memiliki padding 16 px dan radius 18 px. `.bank-card`, `.role-box` dan `.settings-card` memiliki gaya tersendiri. |
 | Badge dan status | [OrdersPage.jsx](../frontend/src/features/workspace/OrdersPage.jsx), [Records.jsx](../frontend/src/features/workspace/Records.jsx), [Overview.jsx](../frontend/src/features/workspace/Overview.jsx), [workspace.css](../frontend/src/styles/workspace.css) | Status dicetak sebagai teks, span, strong atau label aksi pada cabang masing-masing. Tidak ditemukan komponen Badge bersama. Cari `row.status`, `order.status`, `role="status"` dan `role="alert"`. |
-| Tipografi | [main.jsx](../frontend/src/app/main.jsx), [Layout.jsx](../frontend/src/features/workspace/Layout.jsx), [global.css](../frontend/src/styles/global.css), [workspace.css](../frontend/src/styles/workspace.css) | Nunito 400/700, Lora 600 untuk h1 dasar dan heading tertentu, Inter latin di Layout. Periksa juga `.tool-heading`, aturan h1 lokal dan `[data-text-size="large"]`. |
+| Tipografi | [main.jsx](../frontend/src/app/main.jsx), [Layout.jsx](../frontend/src/features/workspace/Layout.jsx), [global.css](../frontend/src/styles/global.css), [workspace.css](../frontend/src/styles/workspace.css) | Nunito 400/700, Lora 600 untuk h1 dasar dan heading tertentu, Inter latin di Layout. Pilihan aksesibilitas mendukung kecil, normal dan besar melalui `data-text-size`. |
 | Palet dan token | [global.css](../frontend/src/styles/global.css) | `:root` memuat `--ink` #203b30, `--green` #3b5c3d, `--cream` #fffdf8, `--line` #ddd7c5 dan `--rust` #854322. Beberapa warna literal, radius, bayangan dan durasi ditulis langsung di CSS fitur. |
 | Ornamen dan pattern | [Welcome.jsx](../frontend/src/features/welcome/Welcome.jsx), [Heritage.jsx](../frontend/src/features/auth/Heritage.jsx), [AccessArt.js](../frontend/src/features/auth/AccessArt.js), [AccountArt.js](../frontend/src/features/auth/AccountArt.js), [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) | Welcome memiliki Heritage lokal. AccessArt menyiapkan logo dan watermark login/daftar. AccountArt memilih waves, mark, word, tiles, watermark dan image. Header memakai nav-weave. |
-| Breakpoint | [global.css](../frontend/src/styles/global.css) · [workspace.css](../frontend/src/styles/workspace.css) · [picker.css](../frontend/src/features/auth/picker.css), [AccountFrame.jsx](../frontend/src/features/auth/AccountFrame.jsx), [accountFrame.css](../frontend/src/features/auth/accountFrame.css), [home.css](../frontend/src/features/workspace/home.css) | Lebar minimum body 320 px. Landing berubah mulai 768 px. Form masuk disesuaikan lagi di 768–1023 px. Picker dan AccountFrame memakai 960 px. Navigasi usaha serta mayoritas fitur berubah pada 1024 px. Ada pengecualian 355, 360 dan 550 px. |
+| Breakpoint | [global.css](../frontend/src/styles/global.css) · [workspace.css](../frontend/src/styles/workspace.css) · [picker.css](../frontend/src/features/auth/picker.css), [AccountFrame.jsx](../frontend/src/features/auth/AccountFrame.jsx), [accountFrame.css](../frontend/src/features/auth/accountFrame.css), [home.css](../frontend/src/features/workspace/home.css) | Lebar minimum body 320 px. Form masuk disesuaikan lagi di 768–1023 px. Picker dan AccountFrame memakai 960 px. Navigasi usaha berubah pada 1024 px; layout laptop 1024–1359 px lebih ringkas. Ada pengecualian 355, 360 dan 550 px. |
 | Animasi | [workspace.css](../frontend/src/styles/workspace.css) · [accountFrame.css](../frontend/src/features/auth/accountFrame.css), [picker.css](../frontend/src/features/auth/picker.css), [menuBank.css](../frontend/src/features/workspace/menuBank.css) | `pawon-dissolve` untuk konten 200 ms dan panel 150 ms, `pawon-nav-active` untuk ikon. `account-dissolve` juga menargetkan .auth dan .welcome. `picker-in` untuk pemilih. Periksa prefers-reduced-motion dan urutan CSS. |
 | Kelas utilitas dan ikon | [package.json](../frontend/package.json), [vite.config.js](../frontend/vite.config.js), [global.css](../frontend/src/styles/global.css), [LogoutMobileArt.jsx](../frontend/src/features/workspace/LogoutMobileArt.jsx), [LogoutDesktopArt.jsx](../frontend/src/features/workspace/LogoutDesktopArt.jsx) | Tailwind diimpor dari global.css. Beberapa posisi dekorasi ditulis di className JSX. Ikon Lucide berasal dari paket, tanpa file SVG lokal terpisah untuk tiap ikon. |
 
@@ -144,7 +145,7 @@ Ubah header di [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) pada 
 - [welcome.css](../frontend/src/features/welcome/welcome.css) mengatur foto, teks dan panel panduan. Di bawah 960 px komposisi satu kolom.
 - [operations.css](../frontend/src/features/workspace/operations.css) mengatur tampilan operasional, termasuk latar menurut `data-page` di [Layout.jsx](../frontend/src/features/workspace/Layout.jsx). Lebar 1024 px memicu layout desktop. Aturan kartu juga memengaruhi form dan kalender.
 - [records.css](../frontend/src/features/workspace/records.css) mengatur daftar, pencarian, indikator stok dan tab tugas. Dua kolom aktif dari 960 px. Ubah `RecordList` atau `StockRow` di [Records.jsx](../frontend/src/features/workspace/Records.jsx) untuk struktur isinya.
-- [splash.css](../frontend/src/features/auth/splash.css) mengatur tampilan pemulihan sesi. Pemakaian logo di sini tidak mengubah navigasi halaman publik.
+- [splash.css](../frontend/src/features/auth/splash.css) mengatur splash saat halaman publik dibuka dan saat pemulihan sesi.
 
 ## Sumber data
 
@@ -183,15 +184,15 @@ Peta memuat **64 entri edit**. Tabel berikut mencatat 21 entri dengan batas khus
 | [Kendala dan laporan pekerja](#kendala-dan-laporan-pekerja) | Belum ada rincian tindak lanjut kendala dapur. Masalah pengiriman punya alur sendiri. |
 | [Anggota dan hak akses](#anggota-dan-hak-akses) | Izin tambahan berlaku bagi kelompok Admin dalam usaha. Belum ada izin per individu seperti contoh Dewi. |
 | [Buat dan cabut undangan](#buat-dan-cabut-undangan) | Kode asli dibagikan manual. Tautan contoh hanya untuk demo. |
-| [Kas masuk dan pengeluaran](#kas-masuk-dan-pengeluaran) | Riwayat dari daftar transaksi. Belum ada layar proyeksi kas khusus. |
-| [Analisis dan rincian per tanggal](#analisis-dan-rincian-per-tanggal) | Perhitungan dari workspace di klien. Halaman ini tidak memakai endpoint reports secara langsung. |
+| [Kas masuk dan pengeluaran](#kas-masuk-dan-pengeluaran) | Saldo kas tercatat, proyeksi sisa tagihan dan riwayat transaksi. Pengeluaran memakai kategori yang dicatat pada nama transaksi sesuai kontrak backend. |
+| [Analisis dan rincian per tanggal](#analisis-dan-rincian-per-tanggal) | Ringkasan arus kas dan estimasi laba memakai data workspace; biaya aktual produksi dan ketepatan waktu belum tersedia. |
 | [Profil pekerja dan cabang admin](#profil-pekerja-dan-cabang-admin) | Admin tidak mendapat tautan profil di panel. Jika membuka URL langsung, judul mengikuti peran. |
 
 ### Desain tanpa halaman tersendiri
 
 | Referensi | Padanan yang ditemukan |
 | --- | --- |
-| [Splash](#f48) | Saat memulihkan ruang, [ResumeBusiness.jsx](../frontend/src/features/auth/ResumeBusiness.jsx) menampilkan logo dan status dengan [splash.css](../frontend/src/features/auth/splash.css). Rute awal langsung merender Welcome. |
+| [Splash](#f48) | Saat memulihkan ruang, [ResumeBusiness.jsx](../frontend/src/features/auth/ResumeBusiness.jsx) menampilkan logo dan status. Saat aplikasi dibuka, [Welcome.jsx](../frontend/src/features/welcome/Welcome.jsx) menampilkan splash, lalu panduan dan pendaftaran. |
 | [Kondisi sistem](#f47), [kosong](#f80), [loading](#f81), [error](#f82), [berhasil](#f83) | Pesan lokal di [ResumeBusiness.jsx](../frontend/src/features/auth/ResumeBusiness.jsx), [Records.jsx](../frontend/src/features/workspace/Records.jsx), [AccountSession.jsx](../frontend/src/features/auth/AccountSession.jsx), [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx). Belum ada kumpulan halaman status global. |
 | [Penawaran kedaluwarsa](#f101) | Tidak ada layar khusus di [OrdersPage.jsx](../frontend/src/features/workspace/OrdersPage.jsx), [OrderReview.jsx](../frontend/src/features/workspace/OrderReview.jsx). |
 | Pilih tipe, pesan lagi, kalender pesanan | Dialog di [OrdersPage.jsx](../frontend/src/features/workspace/OrdersPage.jsx) lalu select di form. Belum ada alur mandiri Pesan lagi. Kalender membuka agenda dan tugas di [ProductionCalendar.jsx](../frontend/src/features/workspace/ProductionCalendar.jsx). |
@@ -207,31 +208,31 @@ Peta memuat **64 entri edit**. Tabel berikut mencatat 21 entri dengan batas khus
 
 **Ada** · `/` · Publik, sebelum memilih usaha
 
-Susun header, ilustrasi, headline dan dua tindakan di Welcome. Heritage di file ini hanya untuk halaman awal.
+Tampilkan logo simbol dan wordmark PAWON berdampingan selama 1,2 detik, lalu lanjutkan ke langkah pertama panduan. Panduan terakhir dan tautan lewati membuka pendaftaran.
 
 | Bagian | Buka di VS Code |
 | --- | --- |
 | JSX utama | [Welcome.jsx](../frontend/src/features/welcome/Welcome.jsx) → `Welcome` (baris 46) |
-| Perubahan Page 2 | Foto lama berasio 2:3 diganti sumber responsif. Gambar 304 × 320 pada mobile dan 568 × 656 pada desktop. |
-| Berkas terkait | [welcome.css](../frontend/src/features/welcome/welcome.css) |
+| Perubahan Page 2 | Splash memakai latar Page 2 dan logo simbol node 297:18630 dengan wordmark berdampingan. |
+| Berkas terkait | [splash.css](../frontend/src/features/auth/splash.css), [favicon.svg](../frontend/public/favicon.svg) |
 | Cakupan file | Periksa juga [Panduan tiga langkah](#panduan-tiga-langkah) bila mengubah bagian bersama di berkas ini. |
 | Komponen dan cakupan | [PublicControls.jsx](../frontend/src/components/ui/PublicControls.jsx) · [Gaya dasar](#gaya-global) [global.css](../frontend/src/styles/global.css) |
 | Logika dan data | Konten statis atau navigasi React Router |
-| Desain Figma | [1 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-18678) [1 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-58544) · [Indeks Page 2](#alur-utama) |
+| Desain Figma | [48 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-30650) [48 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-57717) · [Logo P](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-18630) |
 
 | Yang ingin diubah | File dan bagian yang dicari |
 | --- | --- |
-| Layout lokal | [Welcome.jsx](../frontend/src/features/welcome/Welcome.jsx) → `Welcome` · `.welcome--landing` |
-| Warna dan latar | [welcome.css](../frontend/src/features/welcome/welcome.css) · `.welcome--landing` · token bersama di [global.css](../frontend/src/styles/global.css) |
-| Tipografi | [welcome.css](../frontend/src/features/welcome/welcome.css) → `.welcome--landing h1` · teks di [Welcome.jsx](../frontend/src/features/welcome/Welcome.jsx) · aturan dasar di [global.css](../frontend/src/styles/global.css) |
-| Ukuran dan jarak | [welcome.css](../frontend/src/features/welcome/welcome.css) · `.welcome--landing` dan `.welcome-copy` untuk padding, gap atau ukuran |
-| Kartu atau blok konten | [Welcome.jsx](../frontend/src/features/welcome/Welcome.jsx) · `.welcome-copy` di [welcome.css](../frontend/src/features/welcome/welcome.css). |
-| Tombol atau tautan | [Welcome.jsx](../frontend/src/features/welcome/Welcome.jsx) · `.welcome-actions` di [welcome.css](../frontend/src/features/welcome/welcome.css) |
-| Foto dan ilustrasi | [landing-desktop.webp](../frontend/src/assets/page2/landing-desktop.webp) · [landing-mobile.webp](../frontend/src/assets/page2/landing-mobile.webp) · [aset global.css](#aset-globalcss) · [aset Welcome](#aset-welcome) · [aset PublicControls](#aset-publiccontrols) · [aset welcome.css](#aset-welcomecss) |
-| Desktop | [welcome.css](../frontend/src/features/welcome/welcome.css) · Grid .welcome dan lebar .welcome-image |
-| Mobile | [welcome.css](../frontend/src/features/welcome/welcome.css) · Padding .welcome-header dan urutan gambar |
-| Animasi dan interaksi | [Welcome.jsx](../frontend/src/features/welcome/Welcome.jsx) → `Welcome` · [workspace.css](../frontend/src/styles/workspace.css) + [accountFrame.css](../frontend/src/features/auth/accountFrame.css) untuk transisi bersama |
-| Modal dan dropdown | [Welcome.jsx](../frontend/src/features/welcome/Welcome.jsx) · Tanpa modal. Masuk ada di header. |
+| Layout lokal | [Welcome.jsx](../frontend/src/features/welcome/Welcome.jsx) → `Welcome` · `.splash` |
+| Warna dan latar | [splash.css](../frontend/src/features/auth/splash.css) · token bersama di [global.css](../frontend/src/styles/global.css) |
+| Tipografi | [splash.css](../frontend/src/features/auth/splash.css) |
+| Ukuran dan jarak | [splash.css](../frontend/src/features/auth/splash.css) · ukuran logo dan loader |
+| Kartu atau blok konten | [Welcome.jsx](../frontend/src/features/welcome/Welcome.jsx) · logo Figma sebagai ikon aplikasi |
+| Tombol atau tautan | Splash berpindah otomatis ke panduan; langkah akhir menuju `/daftar`. |
+| Foto dan ilustrasi | Logo [favicon.svg](../frontend/public/favicon.svg) diekspor dari Page 2. |
+| Desktop | [splash.css](../frontend/src/features/auth/splash.css) · ukuran logo dan dekorasi desktop |
+| Mobile | [splash.css](../frontend/src/features/auth/splash.css) · logo menyesuaikan viewport |
+| Animasi dan interaksi | [Welcome.jsx](../frontend/src/features/welcome/Welcome.jsx) · [splash.css](../frontend/src/features/auth/splash.css) · mengikuti `prefers-reduced-motion` |
+| Modal dan dropdown | Tidak ada. Splash dilanjutkan otomatis setelah 1,2 detik. |
 
 [Kembali ke Autentikasi dan onboarding](#autentikasi-dan-onboarding) · [Kembali ke daftar isi](#daftar-isi)
 
@@ -239,12 +240,12 @@ Susun header, ilustrasi, headline dan dua tindakan di Welcome. Heritage di file 
 
 **Ada** · `/panduan/:step` · Publik, sebelum memilih usaha
 
-Ubah array guide secara berurutan. Langkah 1 pesanan, 2 kapasitas, 3 alur. Parameter tidak valid kembali ke 1.
+Ubah array guide secara berurutan. Langkah 1 pesanan, 2 kapasitas, 3 alur. Parameter tidak valid kembali ke 1; lewati atau daftar dari langkah terakhir menuju `/daftar`.
 
 | Bagian | Buka di VS Code |
 | --- | --- |
 | JSX utama | [Welcome.jsx](../frontend/src/features/welcome/Welcome.jsx) → `Guide` (baris 68) |
-| Perubahan Page 2 | Tiga foto panduan per perangkat. Layout desktop dua kolom dengan daftar manfaat dan ikon Figma. |
+| Perubahan Page 2 | Tiga foto panduan per perangkat. Layout desktop dua kolom dengan daftar manfaat dan ikon Figma. Langkah terakhir membuka pendaftaran. |
 | Berkas terkait | [welcome.css](../frontend/src/features/welcome/welcome.css) |
 | Cakupan file | Periksa juga [Halaman awal](#halaman-awal) bila mengubah bagian bersama di berkas ini. |
 | Komponen dan cakupan | [PublicControls.jsx](../frontend/src/components/ui/PublicControls.jsx) · [Gaya dasar](#gaya-global) [global.css](../frontend/src/styles/global.css) |
@@ -271,12 +272,12 @@ Ubah array guide secara berurutan. Langkah 1 pesanan, 2 kapasitas, 3 alur. Param
 
 **Ada** · `/masuk` · Publik, sebelum memilih usaha
 
-Pilih forms.login. Field dibagi dengan daftar. Atur urutan lupa sandi, undangan dan .demo-entry di dalam nav.
+Pilih forms.login. Field dibagi dengan daftar. Foto Page 2 berganti otomatis tiap 4,5 detik; label dekoratif dihilangkan.
 
 | Bagian | Buka di VS Code |
 | --- | --- |
 | JSX utama | [AuthPage.jsx](../frontend/src/features/auth/AuthPage.jsx) → `AuthPage` (baris 45) |
-| Perubahan Page 2 | Banner 342 × 148 atau panel foto 520 × 696. Tombol demo tetap ada untuk akses tanpa akun. |
+| Perubahan Page 2 | Banner responsif berisi tiga foto yang berganti otomatis. Tombol demo tetap tersedia untuk akses tanpa akun. |
 | Cakupan file | Periksa juga [Daftar usaha dan anggota](#daftar-usaha-dan-anggota) bila mengubah bagian bersama di berkas ini. |
 | Komponen dan cakupan | [PublicControls.jsx](../frontend/src/components/ui/PublicControls.jsx), [Heritage.jsx](../frontend/src/features/auth/Heritage.jsx), [Challenge.jsx](../frontend/src/features/auth/Challenge.jsx) · [Gaya dasar](#gaya-global) [global.css](../frontend/src/styles/global.css) |
 | Logika dan data | [auth.js](../frontend/src/services/auth.js), [session.js](../frontend/src/stores/session.js), [schemas.js](../frontend/src/features/auth/schemas.js), [AccessArt.js](../frontend/src/features/auth/AccessArt.js) |
@@ -290,7 +291,7 @@ Pilih forms.login. Field dibagi dengan daftar. Atur urutan lupa sandi, undangan 
 | Ukuran dan jarak | [global.css](../frontend/src/styles/global.css) · `.auth--login` dan `.auth-panel` untuk padding, gap atau ukuran |
 | Kartu atau blok konten | [AuthPage.jsx](../frontend/src/features/auth/AuthPage.jsx) · `.auth-panel` di [global.css](../frontend/src/styles/global.css). |
 | Tombol atau tautan | [AuthPage.jsx](../frontend/src/features/auth/AuthPage.jsx) · `.auth-links` di [global.css](../frontend/src/styles/global.css) |
-| Foto dan ilustrasi | [masuk-desktop.webp](../frontend/src/assets/page2/masuk-desktop.webp) · [masuk-mobile.webp](../frontend/src/assets/page2/masuk-mobile.webp) · [aset global.css](#aset-globalcss) · [aset AuthPage](#aset-authpage) · [aset AccessArt.js](#aset-accessartjs) · [aset PublicControls](#aset-publiccontrols) |
+| Foto dan ilustrasi | [masuk-desktop.webp](../frontend/src/assets/page2/masuk-desktop.webp), [landing-desktop.webp](../frontend/src/assets/page2/landing-desktop.webp) dan padanan mobile · [aset AuthPage](#aset-authpage) |
 | Desktop | [global.css](../frontend/src/styles/global.css) · .auth-desktop-brand dan .access-backdrop |
 | Mobile | [global.css](../frontend/src/styles/global.css) · .auth-banner dan .demo-entry |
 | Animasi dan interaksi | [AuthPage.jsx](../frontend/src/features/auth/AuthPage.jsx) → `AuthPage` · [workspace.css](../frontend/src/styles/workspace.css) + [accountFrame.css](../frontend/src/features/auth/accountFrame.css) untuk transisi bersama |
@@ -302,12 +303,12 @@ Pilih forms.login. Field dibagi dengan daftar. Atur urutan lupa sandi, undangan 
 
 **Ada** · `/daftar` · Publik, sebelum memilih usaha
 
-Ubah forms.register atau cabang joining ketika ?undangan=1. notice mengganti form dengan AccountFrame sent setelah pendaftaran.
+Ubah forms.register atau cabang joining ketika ?undangan=1. Foto Page 2 berganti otomatis tiap 4,5 detik; notice mengganti form dengan AccountFrame sent setelah pendaftaran.
 
 | Bagian | Buka di VS Code |
 | --- | --- |
 | JSX utama | [AuthPage.jsx](../frontend/src/features/auth/AuthPage.jsx) → `AuthPage` (baris 45) |
-| Perubahan Page 2 | Banner 342 × 118 atau panel foto 520 × 696. Field dan pesan validasi tetap aktif. |
+| Perubahan Page 2 | Banner responsif berisi tiga foto yang berganti otomatis. Field dan pesan validasi tetap aktif. |
 | Cakupan file | Periksa juga [Masuk](#masuk) bila mengubah bagian bersama di berkas ini. |
 | Komponen dan cakupan | [PublicControls.jsx](../frontend/src/components/ui/PublicControls.jsx), [Heritage.jsx](../frontend/src/features/auth/Heritage.jsx), [Challenge.jsx](../frontend/src/features/auth/Challenge.jsx), [AccountFrame.jsx](../frontend/src/features/auth/AccountFrame.jsx) · [Gaya dasar](#gaya-global) [global.css](../frontend/src/styles/global.css) |
 | Logika dan data | [auth.js](../frontend/src/services/auth.js), [session.js](../frontend/src/stores/session.js), [schemas.js](../frontend/src/features/auth/schemas.js), [AccessArt.js](../frontend/src/features/auth/AccessArt.js), [AccountArt.js](../frontend/src/features/auth/AccountArt.js) |
@@ -321,7 +322,7 @@ Ubah forms.register atau cabang joining ketika ?undangan=1. notice mengganti for
 | Ukuran dan jarak | [global.css](../frontend/src/styles/global.css) · `.auth--register` dan `.auth-panel` untuk padding, gap atau ukuran |
 | Kartu atau blok konten | [AuthPage.jsx](../frontend/src/features/auth/AuthPage.jsx) · `.auth-panel` di [global.css](../frontend/src/styles/global.css). |
 | Tombol atau tautan | [AuthPage.jsx](../frontend/src/features/auth/AuthPage.jsx) · `.action--primary` di [global.css](../frontend/src/styles/global.css) + [global.css](../frontend/src/styles/global.css) |
-| Foto dan ilustrasi | [daftar-desktop.webp](../frontend/src/assets/page2/daftar-desktop.webp) · [daftar-mobile.webp](../frontend/src/assets/page2/daftar-mobile.webp) · [aset global.css](#aset-globalcss) · [aset AuthPage](#aset-authpage) · [aset AccessArt.js](#aset-accessartjs) · [aset AccountArt.js](#aset-accountartjs) · [aset PublicControls](#aset-publiccontrols) |
+| Foto dan ilustrasi | [daftar-desktop.webp](../frontend/src/assets/page2/daftar-desktop.webp), [pemilik-desktop.webp](../frontend/src/assets/page2/pemilik-desktop.webp) dan padanan mobile · [aset AuthPage](#aset-authpage) |
 | Desktop | [global.css](../frontend/src/styles/global.css) · Kolom .auth--register dan registerWide |
 | Mobile | [global.css](../frontend/src/styles/global.css) · Foto dan watermark mobile |
 | Animasi dan interaksi | [AuthPage.jsx](../frontend/src/features/auth/AuthPage.jsx) → `AuthPage` · [workspace.css](../frontend/src/styles/workspace.css) + [accountFrame.css](../frontend/src/features/auth/accountFrame.css) untuk transisi bersama |
@@ -523,7 +524,7 @@ Setup menjaga izin. current 0 nama dan mode, 1 jam, alat, pekerja dan kapasitas,
 | Bagian | Buka di VS Code |
 | --- | --- |
 | JSX utama | [Setup.jsx](../frontend/src/features/workspace/Setup.jsx) → `SetupForm` (baris 55) |
-| Perubahan Page 2 | Header mobile berlogo di tengah dengan tombol kembali 44 px. Nama aksi tetap tersedia bagi pembaca layar. |
+| Perubahan Page 2 | Header mobile berlogo di tengah dengan tombol kembali ikon-only 44 px dan label aksesibel. Opsi tetap memakai radio. |
 | Cakupan file | Periksa juga [Jelajahi mode demo](#jelajahi-mode-demo) bila mengubah bagian bersama di berkas ini. |
 | Komponen dan cakupan | [PublicControls.jsx](../frontend/src/components/ui/PublicControls.jsx) · [Gaya dasar](#gaya-global) [global.css](../frontend/src/styles/global.css) |
 | Logika dan data | [calculations.js](../frontend/src/features/workspace/calculations.js), [session.js](../frontend/src/stores/session.js), [useWorkspace.js](../frontend/src/features/workspace/useWorkspace.js), [businessApi.js](../frontend/src/services/businessApi.js), [workspace.js](../frontend/src/services/workspace.js) |
@@ -1594,7 +1595,7 @@ Schedule menyaring tugas menurut peran, hari dan status. Ubah pemilihan minggu d
 | Bagian | Buka di VS Code |
 | --- | --- |
 | JSX utama | [Records.jsx](../frontend/src/features/workspace/Records.jsx) → `Schedule` (baris 188) · [router](../frontend/src/app/main.jsx) |
-| Perubahan Page 2 | Lajur tujuh hari, filter status dan kartu di `.schedule-day`. Pekerja dan Admin standar memakai daftar ringkas `.schedule-compact` dan panel Pilih hari dan status. Pemilik dan Admin dengan izin tools melihat [FeatureStory.jsx](../frontend/src/features/workspace/FeatureStory.jsx). Kalender bulanan di bawah agenda bisa memilih tanggal dari acara. Jam hanya ditampilkan jika tersedia di reservasi. |
+| Perubahan Page 2 | Lajur tujuh hari, filter status dan kartu di `.schedule-day`. Pekerja dan Admin standar memakai daftar ringkas `.schedule-compact` dan panel Pilih hari dan status. Pemilik dan Admin dengan izin tools melihat [FeatureStory.jsx](../frontend/src/features/workspace/FeatureStory.jsx). Kalender bulanan hanya menampilkan tugas pesanan dengan reservasi berjam; tugas lain tetap muncul di agenda. Acara memilih tanggal. |
 | Aset agenda | [Ikon waktu](../frontend/src/assets/home-d-IconClock.svg) di [operations.css](../frontend/src/features/workspace/operations.css). Panel produksi menggunakan [foto mobile](../frontend/src/assets/page2/produksi-mobile.webp) dan [foto desktop](../frontend/src/assets/page2/produksi-desktop.webp). |
 | Berkas terkait | [operations.css](../frontend/src/features/workspace/operations.css), [records.css](../frontend/src/features/workspace/records.css) |
 | Cakupan file | Ubah fungsi Schedule untuk jadwal. Form data lain berada di berkas yang sama. |
@@ -1818,7 +1819,7 @@ Fulfillment memilih pesanan terkonfirmasi. Shipment memuat lokasi dan jumlah. ro
 
 **Ada** · `/usaha/pengiriman` · Pemilik dan Admin dengan kitchen · Mandiri untuk Pemilik, Tim sesuai peran
 
-Di Shipment cari shipment.stage, method dan openIssue. Atur keberangkatan, pengambilan, penerima dan tindak lanjut. Tujuan dan catatan lama ada di Fulfillment.
+Di Shipment cari shipment.stage, method dan openIssue. Saat Dikirim, pilih diterima lengkap atau terlambat/kotak kurang sebelum mengisi data tindak lanjut. Atur keberangkatan, pengambilan dan penerima. Tujuan dan catatan lama ada di Fulfillment.
 
 | Bagian | Buka di VS Code |
 | --- | --- |
@@ -1840,8 +1841,8 @@ Di Shipment cari shipment.stage, method dan openIssue. Atur keberangkatan, penga
 | Foto dan ilustrasi | [kemas-desktop.webp](../frontend/src/assets/page2/kemas-desktop.webp) · [kemas-mobile.webp](../frontend/src/assets/page2/kemas-mobile.webp) · [ikon navigasi](#aset-layout) · [aset workspace.css](#aset-workspacecss) · [aset global.css](#aset-globalcss) · [aset FeatureStory](#aset-featurestory) · [aset operations.css](#aset-operationscss) |
 | Desktop | [workspace.css](../frontend/src/styles/workspace.css), [global.css](../frontend/src/styles/global.css) · Kelompok tujuan dan riwayat · [operations.css](../frontend/src/features/workspace/operations.css) |
 | Mobile | [workspace.css](../frontend/src/styles/workspace.css), [global.css](../frontend/src/styles/global.css) · Input tindak lanjut · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Animasi dan interaksi | [Fulfillment.jsx](../frontend/src/features/workspace/Fulfillment.jsx) → `Fulfillment` · [workspace.css](../frontend/src/styles/workspace.css) untuk transisi bersama |
-| Modal dan dropdown | [Fulfillment.jsx](../frontend/src/features/workspace/Fulfillment.jsx) · details masalah saat Dikirim. Serah terima menunggu masalah selesai. |
+| Animasi dan interaksi | [Fulfillment.jsx](../frontend/src/features/workspace/Fulfillment.jsx) → `Shipment` · pilih kondisi penerimaan untuk membuka form serah terima atau laporan masalah · [workspace.css](../frontend/src/styles/workspace.css) untuk transisi bersama |
+| Modal dan dropdown | [Fulfillment.jsx](../frontend/src/features/workspace/Fulfillment.jsx) · details tindak lanjut saat ada masalah terbuka. Serah terima menunggu masalah selesai. |
 
 [Kembali ke Pengemasan dan pengiriman](#pengemasan-dan-pengiriman) · [Kembali ke daftar isi](#daftar-isi)
 
@@ -1853,16 +1854,16 @@ Di Shipment cari shipment.stage, method dan openIssue. Atur keberangkatan, penga
 
 **Sebagian** · `/usaha/keuangan` · Pemilik dan Admin dengan finance · Mandiri untuk Pemilik, Tim sesuai peran
 
-Cabang payments menempatkan tagihan sebelum form. Ubah descriptions.payments untuk keterangan, jenis, nominal dan tanggal. rows.map untuk riwayat. **Batas** — Riwayat dari daftar transaksi. Belum ada layar proyeksi kas khusus.
+Cabang payments menempatkan ringkasan kas, catatan Piutang/Pengeluaran/Riwayat, pintasan transaksi, tagihan, lalu riwayat. Saldo kas menghitung saldo awal ditambah transaksi yang tanggalnya sudah tiba. Detail “Lihat proyeksi kas” memisahkan saldo tersebut dari sisa tagihan terkonfirmasi yang jatuh tempo mulai hari ini dan penerimaan bertanggal mendatang; proyeksi ini tidak memperkirakan pengeluaran masa depan yang belum dicatat. Form transaksi umum menggunakan `descriptions.payments`, sedangkan `ExpenseForm` menyediakan kategori, jumlah, dan tanggal untuk M41. Kategori disimpan sebagai `payments.name` karena kontrak backend belum memiliki kolom kategori terpisah. Pintasan pembayaran menuju daftar tagihan. Uang muka menuju formulir DP untuk draf atau penawaran.
 
 | Bagian | Buka di VS Code |
 | --- | --- |
 | JSX utama | [Records.jsx](../frontend/src/features/workspace/Records.jsx) → `Records` (baris 119) · [router](../frontend/src/app/main.jsx) |
-| Perubahan Page 2 | Panel kas awal, tautan analisis bagi pemegang izin keuangan, tagihan, riwayat dan foto pencatatan. Kas awal dibedakan dari saldo berjalan. Catat transaksi membuka formulir. |
+| Perubahan Page 2 | Saldo kas berjalan, catatan ringkas Piutang/Pengeluaran/Riwayat, pintasan transaksi, proyeksi penerimaan terpisah dari uang yang sudah diterima, tautan analisis bagi pemegang izin keuangan dan daftar tagihan. Form M41 mencatat kategori, jumlah dan tanggal dengan petunjuk input. |
 | Berkas terkait | [FeatureStory.jsx](../frontend/src/features/workspace/FeatureStory.jsx), [FeaturePhoto.jsx](../frontend/src/features/workspace/FeaturePhoto.jsx), [operations.css](../frontend/src/features/workspace/operations.css), [records.css](../frontend/src/features/workspace/records.css) |
-| Cakupan file | Untuk isi form ini, cari `descriptions.payments`. Perubahan pada `RecordForm` juga berlaku pada form koleksi lain. |
+| Cakupan file | `descriptions.payments` mengatur form transaksi umum. `ExpenseForm` di [Records.jsx](../frontend/src/features/workspace/Records.jsx) mengubah kategori menjadi `name` dan memakai tipe `Pengeluaran`; perubahan tidak menambah properti backend. |
 | Komponen dan cakupan | [Invoices.jsx](../frontend/src/features/workspace/Invoices.jsx), [CollectivePayments.jsx](../frontend/src/features/workspace/CollectivePayments.jsx), [PaymentProof.jsx](../frontend/src/features/workspace/PaymentProof.jsx) · [Kerangka usaha](#komponen-bersama) [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) + [workspace.css](../frontend/src/styles/workspace.css) |
-| Logika dan data | [calculations.js](../frontend/src/features/workspace/calculations.js), [workspace.js](../frontend/src/services/workspace.js), [invoices.js](../frontend/src/features/workspace/invoices.js), [useWorkspace.js](../frontend/src/features/workspace/useWorkspace.js), [businessApi.js](../frontend/src/services/businessApi.js) · [alur usaha dan demo](#sumber-data) |
+| Logika dan data | [calculations.js](../frontend/src/features/workspace/calculations.js), [cashProjection.js](../frontend/src/features/workspace/cashProjection.js), [invoices.js](../frontend/src/features/workspace/invoices.js), [workspace.js](../frontend/src/services/workspace.js), [useWorkspace.js](../frontend/src/features/workspace/useWorkspace.js), [businessApi.js](../frontend/src/services/businessApi.js) · [alur usaha dan demo](#sumber-data) |
 | Desain Figma | [37 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-27841) [37 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-98806) · [41 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-28880) [41 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-99702) · [74 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-36604) [74 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-99121) · [135 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-49921) [135 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-65459) · [136 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-50124) [136 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-65713) · [156 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-54465) [156 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-99420) · [Indeks Page 2](#alur-utama) |
 
 | Yang ingin diubah | File dan bagian yang dicari |
@@ -1877,11 +1878,13 @@ Cabang payments menempatkan tagihan sebelum form. Ubah descriptions.payments unt
 | Desktop | [workspace.css](../frontend/src/styles/workspace.css), [global.css](../frontend/src/styles/global.css) · Lebar daftar dan tagihan · [operations.css](../frontend/src/features/workspace/operations.css), [records.css](../frontend/src/features/workspace/records.css) |
 | Mobile | [workspace.css](../frontend/src/styles/workspace.css), [global.css](../frontend/src/styles/global.css) · Susunan nominal dan tanggal · [operations.css](../frontend/src/features/workspace/operations.css), [records.css](../frontend/src/features/workspace/records.css) |
 | Animasi dan interaksi | [Records.jsx](../frontend/src/features/workspace/Records.jsx) → `Records` · [workspace.css](../frontend/src/styles/workspace.css) untuk transisi bersama |
-| Modal dan dropdown | [Records.jsx](../frontend/src/features/workspace/Records.jsx) · Catat transaksi dengan select Pemasukan atau Pengeluaran. Bukti khusus usaha asli. |
+| Modal dan dropdown | [Records.jsx](../frontend/src/features/workspace/Records.jsx) · Detail proyeksi kas, form transaksi umum dengan select Pemasukan/Pengeluaran, dan form pengeluaran khusus. Bukti khusus usaha asli. |
 
 [Kembali ke Keuangan](#keuangan) · [Kembali ke daftar isi](#daftar-isi)
 
 ### Tagihan dan pembayaran
+
+Pada /usaha/keuangan, pintasan Uang muka di [Records.jsx](../frontend/src/features/workspace/Records.jsx) menuju `#advance-list` di [Invoices.jsx](../frontend/src/features/workspace/Invoices.jsx). Draf dan penawaran menerima DP serta refund sebelum ada tagihan. Form yang sama menangani cicilan dan pelunasan setelah konfirmasi. Edit teks lokal di Invoices, gaya bersama di [workspace.css](../frontend/src/styles/workspace.css), dan perhitungan bersama di [invoices.js](../frontend/src/features/workspace/invoices.js). Nominal dan status disimpan melalui [operations.js](../backend/src/operations.js). Uji ulang kas, pesanan dan analisis setelah mengubah hitungan. Tampilan DP belum dibandingkan ulang dengan Figma.
 
 **Ada** · `/usaha/keuangan` · Pemilik dan Admin dengan finance · Mandiri untuk Pemilik, Tim sesuai peran
 
@@ -1915,14 +1918,14 @@ Pilih tagihan. Ubah summary sisa atau Lunas serta form DP, cicilan, pelunasan da
 
 **Ada** · `/usaha/keuangan` · Pemilik dan Admin dengan finance · Mandiri untuk Pemilik, Tim sesuai peran
 
-Tampilan per payerId. Ubah lines, saldo, salin rincian dan alokasi.
+Tampilan per payerId. Ubah lines, saldo, salin rincian, pratinjau pembagian tertua-dahulu dan simpan alokasi.
 
 | Bagian | Buka di VS Code |
 | --- | --- |
 | JSX utama | [CollectivePayments.jsx](../frontend/src/features/workspace/CollectivePayments.jsx) → `CollectivePayments` (baris 7) · [router](../frontend/src/app/main.jsx) |
 | Berkas terkait | [operations.css](../frontend/src/features/workspace/operations.css), [records.css](../frontend/src/features/workspace/records.css) |
 | Komponen dan cakupan | [Records.jsx](../frontend/src/features/workspace/Records.jsx) · [Kerangka usaha](#komponen-bersama) [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) + [workspace.css](../frontend/src/styles/workspace.css) |
-| Logika dan data | [invoices.js](../frontend/src/features/workspace/invoices.js), [calculations.js](../frontend/src/features/workspace/calculations.js), [workspace.js](../frontend/src/services/workspace.js), [useWorkspace.js](../frontend/src/features/workspace/useWorkspace.js), [businessApi.js](../frontend/src/services/businessApi.js) · [alur usaha dan demo](#sumber-data) |
+| Logika dan data | [invoices.js](../frontend/src/features/workspace/invoices.js) → `previewAllocation` dan `allocatePayment`, [calculations.js](../frontend/src/features/workspace/calculations.js), [workspace.js](../frontend/src/services/workspace.js), [useWorkspace.js](../frontend/src/features/workspace/useWorkspace.js), [businessApi.js](../frontend/src/services/businessApi.js) · [alur usaha dan demo](#sumber-data) |
 | Desain Figma | [75 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-36875) [75 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-100549) · [Indeks Page 2](#alur-utama) |
 
 | Yang ingin diubah | File dan bagian yang dicari |
@@ -1936,7 +1939,7 @@ Tampilan per payerId. Ubah lines, saldo, salin rincian dan alokasi.
 | Foto dan ilustrasi | [ikon navigasi](#aset-layout) · [aset workspace.css](#aset-workspacecss) · [aset global.css](#aset-globalcss) · [aset operations.css](#aset-operationscss) · [aset records.css](#aset-recordscss) |
 | Desktop | [workspace.css](../frontend/src/styles/workspace.css), [global.css](../frontend/src/styles/global.css) · Lebar kelompok dan aksi · [operations.css](../frontend/src/features/workspace/operations.css), [records.css](../frontend/src/features/workspace/records.css) |
 | Mobile | [workspace.css](../frontend/src/styles/workspace.css), [global.css](../frontend/src/styles/global.css) · Baris nama dan saldo · [operations.css](../frontend/src/features/workspace/operations.css), [records.css](../frontend/src/features/workspace/records.css) |
-| Animasi dan interaksi | [CollectivePayments.jsx](../frontend/src/features/workspace/CollectivePayments.jsx) → `CollectivePayments` · [workspace.css](../frontend/src/styles/workspace.css) untuk transisi bersama |
+| Animasi dan interaksi | [CollectivePayments.jsx](../frontend/src/features/workspace/CollectivePayments.jsx) → `CollectivePayments` · nominal menampilkan pratinjau alokasi sebelum perintah disimpan · [workspace.css](../frontend/src/styles/workspace.css) untuk transisi bersama |
 | Modal dan dropdown | [CollectivePayments.jsx](../frontend/src/features/workspace/CollectivePayments.jsx) · details per pembayar dan select metode. Salin memakai clipboard. |
 
 [Kembali ke Keuangan](#keuangan) · [Kembali ke daftar isi](#daftar-isi)
@@ -1979,12 +1982,12 @@ submit membedakan GET, POST, PUT dan DELETE. Gambar berasal dari URL sementara u
 
 **Sebagian** · `/usaha/analisis` · Pemilik dan Admin dengan finance · Mandiri untuk Pemilik, Tim sesuai peran
 
-Dua tanggal membatasi financialSummary. Ubah lima kartu, sumbu, fill pada Bar dan daftar terlaris. Grafik Recharts setinggi 250 dengan animasi batang nonaktif. **Batas** — Perhitungan dari workspace di klien. Halaman ini tidak memakai endpoint reports secara langsung.
+Dua tanggal membatasi financialSummary. Diagram batang arus kas memakai skala bersama dan dapat ditampilkan sebagai ringkasan atau per tanggal; filter tanggal tetap berlaku. Estimasi omzet/biaya/laba/margin dan daftar terlaris tetap tersedia. **Batas** — Estimasi biaya memakai nilai reservasi yang disimpan saat konfirmasi; laba dan margin tidak ditampilkan bila biaya belum lengkap. Biaya aktual produksi dan ketepatan waktu belum dihitung. Halaman ini tidak memakai endpoint reports secara langsung.
 
 | Bagian | Buka di VS Code |
 | --- | --- |
 | JSX utama | [Analytics.jsx](../frontend/src/features/workspace/Analytics.jsx) → `Analytics` (baris 9) · [router](../frontend/src/app/main.jsx) |
-| Perubahan Page 2 | Ringkasan dengan batang berskala sama. Grafik dan filter periode tetap memakai financialSummary. Arus kas tidak dilabeli sebagai laba. |
+| Perubahan Page 2 | Diagram batang arus kas horizontal berskala bersama dan pilihan Ringkasan/Per tanggal dengan filter tanggal. Nilai nol menampilkan keadaan kosong, bukan garis tipis. Arus kas dipisahkan dari estimasi laba; laba tidak ditampilkan jika biaya belum lengkap. |
 | Berkas terkait | [FeatureStory.jsx](../frontend/src/features/workspace/FeatureStory.jsx), [FeaturePhoto.jsx](../frontend/src/features/workspace/FeaturePhoto.jsx), [operations.css](../frontend/src/features/workspace/operations.css) |
 | Komponen dan cakupan | [Kerangka usaha](#komponen-bersama) [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) + [workspace.css](../frontend/src/styles/workspace.css) |
 | Logika dan data | [financialSummary.js](../frontend/src/features/workspace/financialSummary.js), [calculations.js](../frontend/src/features/workspace/calculations.js), [workspace.js](../frontend/src/services/workspace.js), [useWorkspace.js](../frontend/src/features/workspace/useWorkspace.js), [businessApi.js](../frontend/src/services/businessApi.js) · [alur usaha dan demo](#sumber-data) |
@@ -2109,19 +2112,19 @@ Ubah array routes, links dan routes.slice. Catat pesanan menuju ?baru=1. Ringkas
 
 [Kembali ke Pengaturan](#pengaturan) · [Kembali ke daftar isi](#daftar-isi)
 
-### Pengaturan utama dan data demo
+### Pengaturan utama dan akses akun
 
 **Ada** · `/usaha/pengaturan` · Pemilik, Mandiri atau Tim
 
-Ubah access, modes dan SettingsGroup. Akun asli bisa ganti usaha atau sandi. Demo memuat BackupSettings untuk ekspor dan pemulihan.
+Ubah akses dan mode usaha melalui SettingsGroup. Akun asli bisa ganti usaha atau sandi. Pengaturan pada mode demo tidak menampilkan panel cadangan atau pemulihan data demo.
 
 | Bagian | Buka di VS Code |
 | --- | --- |
 | JSX utama | [Settings.jsx](../frontend/src/features/workspace/Settings.jsx) → `Settings` (baris 28) · [router](../frontend/src/app/main.jsx) |
 | Perubahan Page 2 | Bingkai latar mobile dan desktop Page 2. |
 | Berkas terkait | [operations.css](../frontend/src/features/workspace/operations.css) |
-| Komponen dan cakupan | [BackupSettings.jsx](../frontend/src/features/workspace/BackupSettings.jsx) · [Kerangka usaha](#komponen-bersama) [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) + [workspace.css](../frontend/src/styles/workspace.css) |
-| Logika dan data | [demoBackup.js](../frontend/src/services/demoBackup.js), [workspace.js](../frontend/src/services/workspace.js), [useWorkspace.js](../frontend/src/features/workspace/useWorkspace.js), [businessApi.js](../frontend/src/services/businessApi.js) · [alur usaha dan demo](#sumber-data) |
+| Komponen dan cakupan | [Kerangka usaha](#komponen-bersama) [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) + [workspace.css](../frontend/src/styles/workspace.css) |
+| Logika dan data | [workspace.js](../frontend/src/services/workspace.js), [useWorkspace.js](../frontend/src/features/workspace/useWorkspace.js), [businessApi.js](../frontend/src/services/businessApi.js) · [alur usaha dan demo](#sumber-data) |
 | Desain Figma | [44 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-29649) [44 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-103191) · [Indeks Page 2](#alur-utama) |
 
 | Yang ingin diubah | File dan bagian yang dicari |
@@ -2136,7 +2139,7 @@ Ubah access, modes dan SettingsGroup. Akun asli bisa ganti usaha atau sandi. Dem
 | Desktop | [settings.css](../frontend/src/features/workspace/settings.css) · Grid .settings-columns · [workspace.css](../frontend/src/styles/workspace.css) · [operations.css](../frontend/src/features/workspace/operations.css) |
 | Mobile | [settings.css](../frontend/src/features/workspace/settings.css) · .settings-modes dan kartu · [workspace.css](../frontend/src/styles/workspace.css) · [operations.css](../frontend/src/features/workspace/operations.css) |
 | Animasi dan interaksi | [Settings.jsx](../frontend/src/features/workspace/Settings.jsx) → `Settings` · [workspace.css](../frontend/src/styles/workspace.css) untuk transisi bersama |
-| Modal dan dropdown | [Settings.jsx](../frontend/src/features/workspace/Settings.jsx) · .settings-extra berupa details. Pemulihan memakai file dan window.confirm. |
+| Modal dan dropdown | [Settings.jsx](../frontend/src/features/workspace/Settings.jsx) · .settings-extra hanya tampil untuk akun usaha asli. |
 
 [Kembali ke Pengaturan](#pengaturan) · [Kembali ke daftar isi](#daftar-isi)
 
@@ -2240,7 +2243,7 @@ Ubah array judul dan isi untuk pesanan, pemeriksaan, stok dan data. Kartu pertam
 
 **Ada** · `/usaha/aksesibilitas` · Semua peran, Pemilik Mandiri atau Tim, Admin dan Pekerja di Tim
 
-Ubah normal, large dan kartu contoh. WorkspaceLayout memasang data-text-size. Aturan large terbatas pada elemen dalam selector.
+Ubah kecil, normal, besar dan kartu contoh. WorkspaceLayout memasang data-text-size. Tiap pilihan memberi ukuran heading, teks dan jarak kartu yang berbeda.
 
 | Bagian | Buka di VS Code |
 | --- | --- |
@@ -2270,7 +2273,7 @@ Ubah normal, large dan kartu contoh. WorkspaceLayout memasang data-text-size. At
 
 ## Aset
 
-Tiga ornamen di layar pemuatan berasal dari frame 48. [splash.css](../frontend/src/features/auth/splash.css) menempatkannya di atas latar terpisah.
+Tiga ornamen di splash berasal dari frame 48. [splash.css](../frontend/src/features/auth/splash.css) menempatkannya di atas latar terpisah. Favicon mengambil logo P dari node 297:18630.
 
 | Lokasi | Mobile | Desktop |
 | --- | --- | --- |
@@ -2850,7 +2853,7 @@ Semua panel ini dirender oleh [WorkspaceLayout](../frontend/src/features/workspa
 
 | Frame | Page 2 | Padanan kode |
 | --- | --- | --- |
-| <a id="f1"></a>1 Landing | [M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-18678) [D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-58544) | [Halaman awal](#halaman-awal) |
+| <a id="f1"></a>1 Landing | [M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-18678) [D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-58544) | Aset foto kedua untuk [Masuk](#masuk); `/` kini memulai splash. |
 | <a id="f2"></a>2 Masuk | [M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-18874) [D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-58743) | [Masuk](#masuk) |
 | <a id="f3"></a>3 Daftar usaha | [M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-19165) [D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-59041) | [Daftar usaha dan anggota](#daftar-usaha-dan-anggota) |
 | <a id="f4"></a>4 Undangan | [M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-19425) [D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-60215) | [Undangan tim dan undangan tidak berlaku](#undangan-tim-dan-undangan-tidak-berlaku) |
@@ -2897,7 +2900,7 @@ Semua panel ini dirender oleh [WorkspaceLayout](../frontend/src/features/workspa
 | <a id="f45"></a>45 Bantuan | [M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-29914) [D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-104072) | [Panduan PAWON dan tanya jawab](#panduan-pawon-dan-tanya-jawab) |
 | <a id="f46"></a>46 Tempel WhatsApp | [M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-30151) [D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-76085) | [Tempel WhatsApp dan tinjau isian](#tempel-whatsapp-dan-tinjau-isian) |
 | <a id="f47"></a>47 Kondisi sistem | [M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-30424) [D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-104655) | Pesan per komponen |
-| <a id="f48"></a>48 Splash | [M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-30650) [D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-57717) | [ResumeBusiness.jsx](../frontend/src/features/auth/ResumeBusiness.jsx) · saat memulihkan sesi |
+| <a id="f48"></a>48 Splash | [M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-30650) [D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-57717) | [Halaman awal](#halaman-awal) · saat membuka aplikasi |
 | <a id="f49"></a>49 Panduan 1 | [M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-30797) [D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-57864) | [Panduan tiga langkah](#panduan-tiga-langkah) |
 | <a id="f50"></a>50 Panduan 2 | [M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-31000) [D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-58084) | [Panduan tiga langkah](#panduan-tiga-langkah) |
 | <a id="f51"></a>51 Panduan 3 | [M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-31203) [D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-58304) | [Panduan tiga langkah](#panduan-tiga-langkah) |

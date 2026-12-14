@@ -1,4 +1,5 @@
 import { BrandLink } from '../../components/ui/PublicControls.jsx';
+import { ChoiceField } from '../../components/ui/ChoiceField.jsx';
 import back from '../../assets/arrow-back.svg';
 import { rupiah } from './calculations.js';
 import './wizard.css';
@@ -111,13 +112,17 @@ function SetupForm({ setup, firstMenu }) {
   return <main className="wizard">
     <aside><BrandLink /><button onClick={() => move(0)}>Profil usaha</button></aside>
     <section>
-      <header><button type="button" onClick={() => current ? move(current - 1) : navigate('/usaha/pengaturan')}>
-        <img src={back} alt="" /><span>Kembali</span></button><BrandLink /></header>
+      <header><button type="button" aria-label="Kembali" onClick={() => current ? move(current - 1) : navigate('/usaha/pengaturan')}>
+        <img src={back} alt="" /></button><BrandLink /></header>
       <form key={current} onSubmit={e => e.preventDefault()} noValidate>
         <h1>{title}</h1><p>{'Langkah ' + (current + 1) + ' dari 4 · ' + caption}</p>
         {current === 0 && <>
           {field('name','Nama usaha')}
-          <label className="wizard-field">Jenis pesanan<select {...register('orderType')}><option>Harian dan acara</option><option>Harian</option><option>Acara</option></select></label>
+          <ChoiceField className="wizard-choice" label="Jenis pesanan" name="orderType" options={[
+            { value:'Harian dan acara', label:'Harian dan acara' },
+            { value:'Harian', label:'Harian' },
+            { value:'Acara', label:'Acara' },
+          ]} registration={register('orderType')} defaultValue={values.orderType} error={errors.orderType?.message} />
           <div className="wizard-hint"><b>Siapa yang mengelola dapur?</b>Pilihan ini bisa diubah nanti.</div>
           <button onClick={() => choose('solo')} type="button">Saya bekerja sendiri</button>
           <button onClick={() => choose('team')} type="button" className="secondary">Saya dibantu tim</button>
@@ -135,7 +140,10 @@ function SetupForm({ setup, firstMenu }) {
             {field('portions','Kapasitas harian (porsi)','number')}
             {field('dailyReserve','Cadangan pesanan harian (porsi)','number')}
             {field('dailyCutoff','Jam tutup pesanan harian (WIB)','time')}
-            {!solo && <label className="wizard-field">Tampilan beranda<select {...register('dashboardMode')}><option value="simple">Sederhana</option><option value="full">Lengkap</option></select></label>}
+            {!solo && <ChoiceField className="wizard-choice" label="Tampilan beranda" name="dashboardMode" options={[
+              { value:'simple', label:'Sederhana' },
+              { value:'full', label:'Lengkap' },
+            ]} registration={register('dashboardMode')} defaultValue={values.dashboardMode} error={errors.dashboardMode?.message} />}
           </details>
           <button onClick={proceed} type="button">Lanjutkan</button>
         </>}
@@ -163,7 +171,7 @@ export function Setup() {
   const profile = useSession(state => state.profile);
   const workspace = useWorkspace();
   if (!profile?.permissions.includes('settings')) return <Navigate to="/usaha" replace />;
-  if (workspace.isError) return <p role="alert">Data usaha gagal dimuat. <Link to="/akun">Kembali ke akun</Link></p>;
+  if (workspace.isError) return <p role="alert">Data usaha gagal dimuat. <Link className="action action--outline" to="/akun">Kembali ke akun</Link></p>;
   if (!workspace.data) return <p role="status">Memuat pengaturan usaha…</p>;
   return <SetupForm setup={workspace.data.setup} firstMenu={workspace.data.menus[0]?.name ?? ''} />;
 }

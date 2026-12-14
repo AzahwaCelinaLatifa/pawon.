@@ -5,6 +5,7 @@ import { join } from 'node:path';
 const directory = fileURLToPath(new URL('../.postgres', import.meta.url));
 const backups = fileURLToPath(new URL('../.backups', import.meta.url));
 const versions = ['202612120001_pawon','202612120002_signals','202612120003_operational'];
+export const schemaVersion = '202612140001_member_text_size';
 
 export async function database({ url, memory = false, localDirectory = directory, backupDirectory = backups } = {}) {
   if (url) {
@@ -14,12 +15,15 @@ export async function database({ url, memory = false, localDirectory = directory
     if (supabase) {
       endpoint.searchParams.set('sslmode','require');
       if (!endpoint.searchParams.has('connection_limit')) endpoint.searchParams.set('connection_limit','4');
+      if (!endpoint.searchParams.has('connect_timeout')) endpoint.searchParams.set('connect_timeout','12');
     }
     const client = new PrismaClient({ datasourceUrl: endpoint.toString() });
     await client.$connect();
+    // Beri waktu untuk koneksi pooler jarak jauh tanpa mengulang transaksi bisnis.
+    const limits = supabase ? {maxWait:10000, timeout:30000} : {timeout:15000};
     return {
       provider: supabase ? 'supabase' : 'postgresql',
-      run: fn => client.$transaction(tx => fn((sql, args = []) => tx.$queryRawUnsafe(sql, ...args)),{timeout:15000}),
+      run: fn => client.$transaction(tx => fn((sql, args = []) => tx.$queryRawUnsafe(sql, ...args)),limits),
       close: () => client.$disconnect(),
     };
   }
@@ -46,6 +50,7 @@ export async function database({ url, memory = false, localDirectory = directory
     if (!security.ready) {
       await db.exec(await readFile(new URL('../prisma/migrations/202612130005_security/migration.sql',import.meta.url),'utf8'));
     }
+    await db.exec(await readFile(new URL('../prisma/migrations/'+schemaVersion+'/migration.sql',import.meta.url),'utf8'));
   } catch (error) {
     await db.close();
     throw error;
@@ -56,6 +61,20 @@ export async function database({ url, memory = false, localDirectory = directory
     run: fn => db.transaction(tx => fn(async (sql, args = []) => (await tx.query(sql, args)).rows)),
     close: () => db.close(),
   };
+}
+
+export async function checkCurrentMigration(query) {
+  const [constraint] = await query(`SELECT EXISTS (
+    SELECT FROM pg_constraint WHERE conrelid='public."MemberPreference"'::regclass
+      AND conname='member_preference_size_valid' AND contype='c' AND convalidated
+      AND pg_get_constraintdef(oid) LIKE '%''small''%'
+      AND pg_get_constraintdef(oid) LIKE '%''normal''%'
+      AND pg_get_constraintdef(oid) LIKE '%''large''%'
+  ) AND NOT EXISTS (
+    SELECT FROM pg_constraint WHERE conrelid='public."MemberPreference"'::regclass
+      AND conname='MemberPreference_size_check'
+  ) AS ready`);
+  if (!constraint?.ready) throw new Error('Periksa migrasi ' + schemaVersion);
 }
 
 export async function checkSchema(db) {
@@ -74,6 +93,7 @@ export async function checkSchema(db) {
     const [functions] = await q(`SELECT to_regprocedure('public.pawon_read(text,jsonb)') IS NOT NULL
       AND to_regprocedure('public.pawon_store(text,jsonb,integer,text,text)') IS NOT NULL AS ready`);
     if (!functions.ready) throw new Error('Fungsi database PAWON belum tersedia.');
+    await checkCurrentMigration(q);
     const [legacy] = await q(`SELECT EXISTS(SELECT FROM "Business" WHERE data ?| ARRAY['orders','customers','payments','ingredients','menus']) AS pending`);
     if (legacy.pending) throw new Error('Masih ada data yang belum dimigrasi.');
   });
@@ -89,4 +109,15 @@ export async function checkPrivateStorage(db) {
       AND policyname='pawon_backend_only' AND permissive='RESTRICTIVE' AND cmd='ALL'
       AND roles @> ARRAY['authenticated','anon']::name[] AND qual IS NOT NULL AND with_check IS NOT NULL) AS policy`));
   if (!status?.buckets || !status.rls || !status.policy) throw new Error('Periksa kedua bucket privat dan kebijakan Storage.');
+}
+
+export async function checkCloud(db, { requireRealtime = true } = {}) {
+  const status = await checkSchema(db);
+  await checkPrivateStorage(db);
+  const [signal] = await db.run(q => q(`SELECT EXISTS (
+    SELECT FROM pg_publication_tables WHERE pubname='supabase_realtime'
+      AND schemaname='public' AND tablename='WorkspaceSignal'
+  ) AS published`));
+  if (requireRealtime && !signal.published) throw new Error('Publikasi WorkspaceSignal belum siap.');
+  return { ...status, realtime: signal.published };
 }

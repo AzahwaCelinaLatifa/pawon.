@@ -110,7 +110,7 @@ function ToolForm({ type, data }) {
           {data.orders.filter((item) => ['Draf', 'Ditawarkan'].includes(item.status)).map((item) => <option key={item.id} value={item.id}>{item.name} · {item.portions} porsi</option>)}
         </select></label>
         {selected && profile.permissions.includes('finance') && <OrderReview key={selected.id} order={selected} data={data} />}
-        <Link to="/usaha/pesanan">Pilih atau catat pesanan lain</Link>
+        <Link className="action action--soft" to="/usaha/pesanan">Pilih atau catat pesanan lain</Link>
       </div>}
       {type === 'calculator' && result && <button type="button" className="action edit-calculation" onClick={() => setResult(null)}>Ubah menu dan jumlah</button>}
       <form className="workspace-card workspace-form tool-form" hidden={type === 'calculator' && !!result} noValidate onSubmit={handleSubmit(simulate)} onChange={() => setResult(null)}>
@@ -163,7 +163,7 @@ function ToolForm({ type, data }) {
             {result.ingredients?.unitCost != null && type === 'calculator' && <p>{rupiah(result.ingredients.unitCost)} per porsi</p>}
           </div>
         </>}
-        {type === 'decision' && <><Link to="/usaha/simulasi">Coba alternatif jumlah dan tanggal</Link><p>{materialCost != null && materialCost > data.setup.cash ? 'Modal tersedia kurang dari biaya bahan.' : 'Periksa biaya tambahan dan kebutuhan modal aktual.'}</p><p>Kelayakan belum dapat diputuskan sampai jadwal alat, tenaga, pengiriman dan seluruh biaya diperiksa.</p></>}
+        {type === 'decision' && <><Link className="action action--soft" to="/usaha/simulasi">Coba alternatif jumlah dan tanggal</Link><p>{materialCost != null && materialCost > data.setup.cash ? 'Modal tersedia kurang dari biaya bahan.' : 'Periksa biaya tambahan dan kebutuhan modal aktual.'}</p><p>Kelayakan belum dapat diputuskan sampai jadwal alat, tenaga, pengiriman dan seluruh biaya diperiksa.</p></>}
         {type === 'pricing' && (result.price == null ? <p>Masukkan biaya produksi atau pilih menu dengan resep yang lengkap.</p> : <>
           <strong>{rupiah(result.price)} per porsi</strong><p>Harga minimum {rupiah(Math.ceil(result.cost / (1 - result.values.margin / 100)))} · Bulat ke atas Rp500</p>
           <p>Laba perkiraan {rupiah(result.price - result.cost)} per porsi</p>
@@ -178,7 +178,7 @@ function ToolForm({ type, data }) {
       </section>}
       {type === 'calculator' && result && <aside className="workspace-card calculation-links">
         {result.ingredients?.unitCost != null && <Link className="action action--primary" to={'/usaha/harga?' + new URLSearchParams({ menu: result.menu.id, cost: String(Math.ceil(result.ingredients.unitCost)) })}>Lanjut ke saran harga jual</Link>}
-        {profile.permissions.includes('kitchen') && <Link to="/usaha/belanja">Lihat daftar belanja</Link>}
+        {profile.permissions.includes('kitchen') && <Link className="action action--outline" to="/usaha/belanja">Lihat daftar belanja</Link>}
       </aside>}
     </>
   );

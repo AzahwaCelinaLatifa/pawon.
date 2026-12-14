@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { BrandLink } from '../../components/ui/PublicControls.jsx';
 import demoKitchen from '../../assets/page2/demo-ruang.webp';
 import kitchen from '../../assets/page2/pilih-ruang.webp';
+import backIcon from '../../assets/arrow-back.svg';
 import './picker.css';
 
 export function Picker({ children, description, demo = false }) {
@@ -9,8 +10,7 @@ export function Picker({ children, description, demo = false }) {
     <div className="picker-art"><img src={demo ? demoKitchen : kitchen} alt="" /></div>
     <section className="picker-body">
       <BrandLink />
-      <Link className="picker-back" aria-label="Kembali" to="/masuk">‹{demo && ' Kembali'}</Link>
-      <strong className="picker-label">{demo ? 'MODE DEMO' : 'RUANG USAHA'}</strong>
+      <Link className="picker-back" aria-label="Kembali" to="/masuk"><img src={backIcon} alt="" /></Link>
       <h1>{demo ? 'Coba peran di PAWON' : 'Pilih ruang usahamu.'}</h1>
       <p>{description}</p>
       {children}

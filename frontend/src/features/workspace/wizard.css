@@ -1,48 +1,64 @@
-.wizard {min-height:100svh; color:#202822; line-height:22px; background:white url('../../assets/wizard-m-PawonLatarOrganik.svg') center/100% 100% no-repeat}
-.wizard aside {display:none}
-.wizard header {display:flex; height:60px; align-items:center; padding:8px 20px; gap:12px}
-.wizard .brand {width:106px}
-.wizard header button {display:flex; align-items:center; justify-content:center; height:44px; width:110px; gap:6px; background:#f5f1e7; color:#514b36; border:1px solid #e1d8c6; border-radius:12px; font-weight:700}
-.wizard header button img {width:20px}
-.wizard form {display:grid; gap:12px; padding:10px 22px 18px; background:url('../../assets/wizard-m-HeritageKonturTepi.svg') top right / 155px auto no-repeat}
-.wizard h1 {font:700 28px/38px Nunito,sans-serif}
-.wizard h1 + p {color:#49574d}
-.wizard-field,.wizard-hint,.wizard-summary {display:grid; gap:4px; min-width:0}
-.wizard-field {padding:11px 14px; font-weight:700; border-radius:10px; border:1px solid #9ba99c; background:white}
-.wizard-field input,.wizard-field select {font:400 16px/22px Nunito,sans-serif; min-width:0; height:22px; appearance:none}
-.wizard-field:focus-within {outline:2px solid var(--green)}
-.wizard-hint,.wizard-value {padding:8px 0; border-bottom:1px solid #dfe5de}
-.wizard form button {background:#3b5c3d; font-weight:700; color:white; border-radius:10px; min-height:52px; padding:12px 16px}
-.wizard form button.secondary {background:#edf2e8; color:#3b5c3d; text-align:left; border-radius:12px}
-.wizard form button:disabled {opacity:.6}
-.wizard-time,.wizard-value {display:flex; gap:4px; align-items:center}
-.wizard-time input {width:100px}
-.wizard summary {cursor:pointer; color:#3b5c3d; font-weight:bold; padding-block:8px}
-.wizard details .wizard-field {margin-top:10px}
-.wizard [role=alert] {color:#ae3626}
-.wizard-summary {padding:17px 18px; color:#3b5c3d}
-.wizard-summary strong {font-size:22px; line-height:30px}
-.wizard-value {justify-content:space-between; padding:10px 0 11px}
-@media(min-width:1024px){
-  .wizard {display:grid; grid-template-columns:252px minmax(0,1fr); background-image:url('../../assets/wizard-d-PawonLatarOrganik.svg')}
-  .wizard aside {display:grid; align-content:start; gap:44px; padding:24px; background:linear-gradient(106deg,#1c3626,#37573a); color:white; font-weight:700}
-  .wizard aside button {text-align:left; padding-left:36px}
-  .wizard aside .brand {width:140px}
-  .wizard aside .brand-wordmark {filter:brightness(0) invert(1)}
-  .wizard section {margin:24px auto 0; width:min(1120px,calc(100% - 48px))}
-  .wizard header {height:64px; background:white; border-radius:12px}
-  .wizard h1 {font-size:36px; line-height:49px}
-  .wizard form {background-image:url('../../assets/picker-1-HeritageKonturTepi.svg'); background-size:300px auto}
-  .wizard-field {font-size:14px; line-height:19px}
-  .wizard form button {min-height:48px; justify-self:start; min-width:166px}
-  .wizard form button.secondary {width:100%}
-  .wizard-value {padding-block:13px 14px}
+.wizard {
+  min-height: 100svh;
+  color: #202822;
+  line-height: 1.45;
+  background: url('../../assets/wizard-m-PawonLatarOrganik.svg') center bottom / 100% auto no-repeat, #fcfaf4;
+}
+.wizard aside { display: none; }
+.wizard header { display: flex; height: 58px; align-items: center; padding: 8px 20px; gap: 12px; }
+.wizard .brand { width: 106px; }
+.wizard header button { display: grid; place-items: center; height: 40px; width: 40px; padding: 0; background: #f5f1e7; color: #514b36; border: 1px solid #e1d8c6; border-radius: 10px; }
+.wizard header button img { width: 20px; height: 20px; }
+.wizard form { display: grid; gap: 12px; padding: 12px 20px 24px; background: url('../../assets/wizard-m-HeritageKonturTepi.svg') top right / 150px auto no-repeat; }
+.wizard h1 { font: 700 24px / 1.25 Nunito, sans-serif; }
+.wizard h1 + p { color: #49574d; }
+.wizard-field, .wizard-hint, .wizard-summary { display: grid; gap: 4px; min-width: 0; }
+.wizard-field { padding: 10px 14px; font-weight: 700; font-size: 14px; border-radius: 10px; border: 1px solid #9ba99c; background: white; }
+.wizard-field input, .wizard-field select { font: 400 15px / 1.4 Nunito, sans-serif; min-width: 0; min-height: 28px; appearance: none; }
+.wizard-field:focus-within { outline: 2px solid var(--green); }
+.wizard-hint, .wizard-value { padding: 8px 0; border-bottom: 1px solid #dfe5de; }
+.wizard form button { background: #3b5c3d; font-weight: 700; font-size: 15px; color: white; border-radius: 10px; min-height: 44px; padding: 10px 18px; }
+.wizard form button:hover { background: #2d4d30; }
+.wizard form button.secondary { background: #edf2e8; color: #3b5c3d; text-align: left; border-radius: 10px; }
+.wizard form button.secondary:hover { background: #dce8d4; }
+.wizard form button:disabled { opacity: .6; }
+.wizard-time, .wizard-value { display: flex; gap: 6px; align-items: center; }
+.wizard-time input { width: 100px; }
+.wizard summary { display: flex; align-items: center; justify-content: space-between; list-style: none; cursor: pointer; color: #3b5c3d; font-weight: bold; padding-block: 8px; }
+.wizard summary::-webkit-details-marker { display: none; }
+.wizard summary::after { content: ''; width: 20px; height: 20px; flex: none; background: url('../../assets/dropdown-chevron.svg') center / contain no-repeat; transition: transform .2s var(--ease-out-pawon); }
+.wizard details[open] summary::after { transform: rotate(180deg); }
+.wizard details .wizard-field { margin-top: 10px; }
+.wizard [role=alert] { color: #ae3626; }
+.wizard-summary { padding: 14px 16px; color: #3b5c3d; background: #f2f6ee; border-radius: 12px; }
+.wizard-summary strong { font-size: 20px; line-height: 1.3; }
+.wizard-value { justify-content: space-between; padding: 10px 0 11px; }
+.wizard-choice { padding: 10px 14px; border: 1px solid #9ba99c; border-radius: 10px; background: white; }
+.wizard-choice legend { font-weight: 700; font-size: 14px; }
+@media (min-width: 1024px) {
+  .wizard {
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    background: url('../../assets/wizard-d-PawonLatarOrganik.svg') center bottom / 100% auto no-repeat, #fcfaf4;
+  }
+  .wizard aside { display: grid; align-content: start; gap: 36px; padding: 20px 18px; background: linear-gradient(106deg, #1c3626, #37573a); color: white; font-weight: 700; }
+  .wizard aside button { text-align: left; padding: 10px 14px; border-radius: 10px; background: #ffffff14; }
+  .wizard aside button:hover { background: #ffffff24; }
+  .wizard aside .brand { width: 132px; }
+  .wizard aside .brand-wordmark { filter: brightness(0) invert(1); }
+  .wizard section { margin: 24px auto 40px; width: min(920px, calc(100% - 64px)); }
+  .wizard header { height: 58px; background: white; border-radius: 14px; border: 1px solid var(--edge); box-shadow: var(--card-shadow); }
+  .wizard h1 { font-size: 28px; line-height: 1.25; }
+  .wizard form { margin-top: 16px; padding: 24px 28px; background: white url('../../assets/picker-1-HeritageKonturTepi.svg') top right / 240px auto no-repeat; border: 1px solid var(--edge); border-radius: 18px; box-shadow: var(--card-shadow); }
+  .wizard-field { font-size: 14px; line-height: 19px; }
+  .wizard form button { min-height: 42px; justify-self: start; min-width: 160px; }
+  .wizard form button.secondary { width: 100%; }
+  .wizard-value { padding-block: 12px; }
 }
 
-@media(max-width:959px) {
-  .wizard header { background:white; position:relative; justify-content:center; }
-  .wizard header button { position:absolute; left:20px; width:44px; }
-  .wizard header button span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-  .wizard form, .wizard-field { background-color:#fcfaf3; }
-  .wizard-field input, .wizard-field select { min-height:32px; }
+@media (max-width: 959px) {
+  .wizard header { background: white; position: relative; justify-content: center; }
+  .wizard header button { position: absolute; left: 18px; }
+  .wizard form, .wizard-field { background-color: #fcfaf3; }
+  .wizard-field input, .wizard-field select { min-height: 30px; }
 }

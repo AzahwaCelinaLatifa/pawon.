@@ -1,5 +1,140 @@
 import { expect, test } from '@playwright/test';
 
+test('navigasi demo memakai ikon kembali dan layout menyesuaikan lebar layar', async ({ page }) => {
+  await page.goto('/demo');
+  const back = page.getByRole('link', { name: 'Kembali' });
+  await expect(back.locator('img')).toBeVisible();
+  await expect(back).not.toContainText('Kembali');
+  await page.getByRole('button', { name: /Bu Rina · Pemilik/ }).click();
+  await expect(page).toHaveURL('/usaha');
+  await expect(page.locator('.dashboard-tools')).toBeVisible();
+
+  for (const [width, height, expectedColumns] of [[1024, 768, 2], [1440, 960, 4], [390, 844, 2]]) {
+    await page.setViewportSize({ width, height });
+    const layout = await page.evaluate(() => {
+      const sidebarNav = document.querySelector('.desktop-workspace-nav');
+      return {
+        columns: getComputedStyle(document.querySelector('.dashboard-tools')).gridTemplateColumns.split(' ').length,
+        overflow: document.documentElement.scrollWidth > innerWidth,
+        sidebarScrollbar: sidebarNav ? getComputedStyle(sidebarNav, '::-webkit-scrollbar').display : null,
+      };
+    });
+    expect(layout.columns).toBe(expectedColumns);
+    expect(layout.overflow).toBe(false);
+    if (width >= 1024) expect(layout.sidebarScrollbar).toBe('none');
+  }
+});
+
+test('pilihan tetap pada demo tampil sebagai radio dengan peran yang tersimpan', async ({ page }) => {
+  await page.goto('/demo');
+  await page.getByRole('button', { name: /Bu Rina · Pemilik/ }).click();
+  await expect(page).toHaveURL('/usaha');
+  await page.goto('/usaha/anggota');
+  await page.getByRole('radio', { name: 'Admin', exact: true }).check();
+  await page.getByRole('button', { name: 'Buat tautan demo' }).click();
+  await expect(page.getByText('Admin · Aktif')).toBeVisible();
+});
+
+test('halaman usaha utama tidak meluber pada ukuran ponsel, tablet dan laptop', async ({ page }) => {
+  await page.goto('/demo');
+  await page.getByRole('button', { name: /Bu Rina · Pemilik/ }).click();
+  await expect(page).toHaveURL('/usaha');
+
+  for (const route of ['/usaha', '/usaha/keuangan', '/usaha/kapasitas', '/usaha/menu/baru']) {
+    await page.goto(route);
+    await expect(page.locator('.workspace-main')).toBeVisible();
+    for (const [width, height] of [[320, 740], [390, 844], [768, 1024], [1024, 768], [1440, 960]]) {
+      await page.setViewportSize({ width, height });
+      const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(documentWidth, route + ' pada ' + width + ' px').toBeLessThanOrEqual(width);
+    }
+  }
+});
+
+test('tombol sidebar tetap terlihat saat diciutkan dan hover lama dibersihkan saat navigasi', async ({ page }) => {
+  await page.setViewportSize({ width:1024, height:768 });
+  await page.goto('/demo');
+  await page.getByRole('button', { name:/Bu Rina · Pemilik/ }).click();
+  const nav = page.getByRole('navigation', { name:'Menu ruang usaha' });
+  await page.getByRole('button', { name:'Ringkas navigasi' }).click();
+  const expand = page.getByRole('button', { name:'Perluas navigasi' });
+  await expect(expand).toBeVisible();
+  await expect(expand.locator('img')).toBeVisible();
+  expect((await expand.boundingBox()).width).toBeGreaterThanOrEqual(36);
+  await expand.click();
+
+  const home = nav.getByRole('link', { name:'Beranda' });
+  const bounds = await home.boundingBox();
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  await page.evaluate(() => document.querySelector('.desktop-workspace-nav a[href="/usaha/pesanan"]').click());
+  await expect(page).toHaveURL('/usaha/pesanan');
+  await expect(nav).toHaveAttribute('data-route-changed', 'true');
+  await expect.poll(() => home.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+  const kitchen = nav.getByRole('link', { name:'Menu harian' });
+  await kitchen.hover();
+  await expect(nav).not.toHaveAttribute('data-route-changed');
+  await expect.poll(() => kitchen.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
+});
+
+test('ukuran tulisan kecil tersimpan pada tampilan usaha', async ({ page }) => {
+  await page.goto('/demo');
+  await page.getByRole('button', { name:/Bu Rina · Pemilik/ }).click();
+  await page.goto('/usaha/aksesibilitas');
+  const small = page.getByRole('radio', { name:'Kecil', exact:true });
+  await small.click();
+  await expect(small).toBeChecked();
+  await expect(page.locator('.workspace-shell')).toHaveAttribute('data-text-size', 'small');
+  await page.reload();
+  await expect(page.locator('.workspace-shell')).toHaveAttribute('data-text-size', 'small');
+  await expect(small).toBeChecked();
+});
+
+test('pengaturan demo tidak menampilkan panel data demo', async ({ page }) => {
+  await page.goto('/demo');
+  await page.getByRole('button', { name:/Bu Rina · Pemilik/ }).click();
+  await page.goto('/usaha/pengaturan');
+  await expect(page.getByRole('heading', { name:'Pengaturan' })).toBeVisible();
+  await expect(page.getByText('Data demo', { exact:true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name:'Cadangan data demo' })).toHaveCount(0);
+});
+
+test('arus kas berpindah antara ringkasan dan data per tanggal', async ({ page }) => {
+  await page.goto('/demo');
+  await page.getByRole('button', { name:/Bu Rina · Pemilik/ }).click();
+  await page.goto('/usaha/analisis');
+  await expect(page.locator('.cash-chart')).toContainText('Belum ada arus kas pada periode ini.');
+  await page.evaluate(() => {
+    const key = 'pawon.workspace.demo.v2';
+    const workspace = JSON.parse(sessionStorage.getItem(key)) ?? {
+      setup: { name:'Dapur Bu Rina', mode:'team', orderType:'Harian dan acara', opens:'06:00', closes:'14:00', workers:3, equipment:'2 kompor', cash:800000, portions:150 },
+      customers:[], ingredients:[], menus:[], orders:[], tasks:[], movements:[], deliveries:[], payments:[], issues:[], team:[],
+    };
+    const today = new Intl.DateTimeFormat('sv-SE', {
+      timeZone:'Asia/Jakarta', year:'numeric', month:'2-digit', day:'2-digit',
+    }).format(new Date());
+    workspace.payments = [
+      { id:'test-income', due:today, amount:120000, type:'Pemasukan', name:'Kas masuk uji' },
+      { id:'test-expense', due:today, amount:30000, type:'Pengeluaran', name:'Kas keluar uji' },
+    ];
+    sessionStorage.setItem(key, JSON.stringify(workspace));
+  });
+  await page.reload();
+  await expect(page.locator('.cash-chart')).toHaveAttribute('data-cash-view', 'summary');
+  const summaryBar = await page.locator('.cash-chart .recharts-bar-rectangle path').first().evaluate((element) => {
+    const bounds = element.getBBox();
+    return bounds.width > bounds.height;
+  });
+  expect(summaryBar).toBe(true);
+  await page.getByLabel('Tampilan arus kas').selectOption('daily');
+  await expect(page.locator('.cash-chart')).toHaveAttribute('data-cash-view', 'daily');
+  await expect(page.locator('.cash-chart')).toContainText('Semua batang menggunakan skala yang sama.');
+  const dailyBar = await page.locator('.cash-chart .recharts-bar-rectangle path').first().evaluate((element) => {
+    const bounds = element.getBBox();
+    return bounds.width > bounds.height;
+  });
+  expect(dailyBar).toBe(true);
+});
+
 test('pemilik menghubungkan kalkulator bahan dengan saran harga', async ({ page }) => {
   await page.goto('/demo');
   await page.getByRole('button', { name: /Bu Rina · Pemilik/ }).click();
@@ -76,7 +211,7 @@ test('admin dapat mencatat pelanggan dan menggunakannya pada draf pesanan', asyn
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByText('Pesanan baru', { exact: true }).click();
   await page.getByRole('button', { name: 'Pesanan khusus' }).click();
-  await expect(page.getByLabel('Tipe pesanan')).toHaveValue('Khusus');
+  await expect(page.getByRole('radio', { name: 'Khusus', exact: true })).toBeChecked();
   await page.getByLabel('Nama pesanan').fill('Acara Bu Siti');
   await page.getByLabel('Pelanggan', { exact: true }).selectOption({ label: 'Bu Siti' });
   await page.getByLabel('Menu', { exact: true }).selectOption({ label: 'Nasi ayam kecap' });
@@ -100,6 +235,27 @@ test('pesan WhatsApp ditinjau sebelum disimpan sebagai draf', async ({ page }) =
   await expect(page).toHaveURL('/usaha/pesanan');
   await page.getByRole('button', { name: /Ibu Ratih.*24 porsi/ }).click();
   await expect(page.getByRole('heading',{ name:'Acara keluarga', exact:true })).toBeVisible();
+});
+
+test('DP draf bertahan sesudah muat ulang tanpa tagihan dan bisa direfund', async ({ page }) => {
+  await page.goto('/demo');
+  await page.getByRole('button', { name: /Bu Rina · Pemilik/ }).click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Keuangan', exact: true }).click();
+  await page.getByRole('link', { name: 'Uang muka' }).click();
+  const draft = page.locator('#advance-list');
+  await draft.locator('summary').click();
+  await draft.getByLabel('DP diterima (Rp)').fill('100000');
+  await draft.getByRole('button', { name:'Simpan DP' }).click();
+  await expect(draft.locator('summary')).toContainText('100.000');
+  await page.reload();
+  await expect(page.getByText('Belum ada tagihan pesanan terkonfirmasi.')).toBeVisible();
+  await expect(draft.locator('summary')).toContainText('100.000');
+  await draft.locator('summary').click();
+  await draft.getByLabel('Nominal refund (Rp)').fill('100000');
+  await draft.getByLabel('Alasan refund').fill('Acara ditunda');
+  page.once('dialog', dialog => dialog.accept());
+  await draft.getByRole('button', {name:'Catat refund'}).click();
+  await expect(draft.locator('summary')).toContainText(/DP diterima Rp\s*0$/);
 });
 
 test('penawaran baru membuat tagihan setelah persetujuan dan pembayaran mengurangi piutang', async ({ page }) => {
@@ -130,6 +286,32 @@ test('penawaran baru membuat tagihan setelah persetujuan dan pembayaran menguran
 test('kalender pekerja tetap tersedia setelah muat ulang', async ({ page }) => {
   await page.goto('/demo');
   await page.getByRole('button', { name: /Sari · Pekerja/ }).click();
+  await page.evaluate(() => {
+    const key = 'pawon.workspace.demo.v2';
+    const today = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit',
+    }).format(new Date());
+    const workspace = JSON.parse(sessionStorage.getItem(key) || 'null') || {
+      setup: { name: 'Dapur Bu Rina', mode: 'team', orderType: 'Harian dan acara', opens: '06:00', closes: '14:00', workers: 3, equipment: '2 kompor dan 1 meja kemas', cash: 800000, portions: 150 },
+      customers: [{ id: 'customer-1', name: 'Ibu Ratih', subscription: 'Tidak' }],
+      ingredients: [{ id: 'rice', name: 'Beras', unit: 'g', stock: 4500, price: 16 }, { id: 'chicken', name: 'Ayam', unit: 'g', stock: 5500, price: 38 }],
+      menus: [{ id: 'ayam', name: 'Nasi ayam kecap', price: 15000, ingredients: [{ id: 'rice', quantity: 75 }, { id: 'chicken', quantity: 100 }] }],
+      orders: [{ id: 'order-1', name: 'Pesanan acara Ibu Ratih', customerId: 'customer-1', menuId: 'ayam', portions: 40, due: today, status: 'Draf' }],
+      tasks: [{ id: 'task-1', name: 'Masak ayam kecap', assignee: 'Sari', due: today, status: 'Belum dimulai' }],
+      movements: [], deliveries: [], payments: [], issues: [],
+      team: [{ id: 'worker', name: 'Sari', role: 'Pekerja' }, { id: 'admin', name: 'Dewi', role: 'Admin' }],
+    };
+    workspace.orders.push({
+      id: 'timed-order', name: 'Pesanan terjadwal', menuId: 'ayam', customerId: 'customer-1',
+      portions: 1, due: today, status: 'Dikonfirmasi', invoice: 1,
+      reservation: { start: today + 'T08:00', end: today + 'T09:00', deadline: today + 'T10:00' },
+    });
+    workspace.tasks.push({
+      id: 'timed-task', orderId: 'timed-order', name: 'Masak terjadwal',
+      assignee: 'Sari', due: today, status: 'Belum dimulai',
+    });
+    sessionStorage.setItem(key, JSON.stringify(workspace));
+  });
   await page.getByRole('navigation').getByRole('link', { name: /^Jadwal( saya)?$/ }).click();
   await page.reload();
   await expect(page.getByRole('region', { name: 'Kalender produksi' })).toBeVisible();
@@ -141,7 +323,8 @@ test('kalender pekerja tetap tersedia setelah muat ulang', async ({ page }) => {
   await expect(agenda.getByRole('status')).toBeVisible();
   await agenda.getByRole('button', { name: 'Semua' }).click();
   await expect(agenda.getByText('Masak ayam kecap')).toBeVisible();
-  await expect(page.locator('.fc-event-title').getByText('Masak ayam kecap', { exact: true }).or(page.locator('.fc-event-title').filter({ hasText: 'Masak ayam kecap' })).first()).toBeVisible();
+  await expect(page.locator('.fc-event-title').filter({ hasText: 'Masak terjadwal' })).toBeVisible();
+  await expect(page.locator('.fc-event-title').filter({ hasText: 'Masak ayam kecap' })).toHaveCount(0);
 });
 
 test('stok bertambah sesudah bahan diterima', async ({ page }) => {
@@ -215,4 +398,60 @@ test('revisi draf meneruskan variasi bahan ke penawaran', async ({ page }) => {
   await page.getByLabel('Total biaya selain bahan (Rp)').fill('0');
   await page.getByRole('button', { name: 'Periksa kelayakan' }).click();
   await expect(page.getByText(/Biaya Rp\s?88\.000/)).toBeVisible();
+});
+
+test('proyeksi kas memisahkan saldo tercatat dan kategori pengeluaran tersimpan di riwayat', async ({ page }) => {
+  await page.goto('/demo');
+  await page.getByRole('button', { name: /Bu Rina · Pemilik/ }).click();
+  await page.evaluate(() => {
+    const key = 'pawon.workspace.demo.v2';
+    const workspace = JSON.parse(sessionStorage.getItem(key)) ?? {
+      setup: { name: 'Dapur Bu Rina', mode: 'team', orderType: 'Harian dan acara', opens: '06:00', closes: '14:00', workers: 3, equipment: '2 kompor dan 1 meja kemas', cash: 800000, portions: 150 },
+      customers: [{ id: 'customer-1', name: 'Ibu Ratih', subscription: 'Tidak' }],
+      ingredients: [],
+      menus: [],
+      orders: [],
+      tasks: [],
+      movements: [],
+      deliveries: [],
+      payments: [],
+      issues: [],
+      team: [],
+    };
+    const today = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit',
+    }).format(new Date());
+    workspace.orders = [{
+      id: 'future-order',
+      name: 'Pesanan mendatang',
+      due: '2099-12-31',
+      status: 'Dikonfirmasi',
+      invoice: 500000,
+    }];
+    workspace.payments = [{
+      id: 'received-dp',
+      orderId: 'future-order',
+      name: 'DP · Pesanan mendatang',
+      due: today,
+      amount: 100000,
+      type: 'Pemasukan',
+    }];
+    sessionStorage.setItem(key, JSON.stringify(workspace));
+  });
+  await page.goto('/usaha/keuangan');
+  await expect(page.locator('.cash-total > strong')).toHaveText(/Rp\s900\.000/);
+  await expect(page.locator('.finance-notes')).toContainText(/Piutang · Rp\s400\.000/);
+  await page.getByText('Lihat proyeksi kas', { exact: true }).click();
+  await expect(page.locator('.cash-projection-panel')).toContainText(/Rp\s400\.000/);
+  await expect(page.locator('.cash-projection-panel')).toContainText('Uang yang belum diterima tidak menambah saldo ini.');
+
+  await page.locator('.finance-action-links a').filter({ hasText: 'Pengeluaran' }).click();
+  await expect(page.locator('#expense-entry')).toHaveAttribute('open', '');
+  await page.getByLabel('Jumlah').fill('30000');
+  await page.getByRole('button', { name: 'Simpan pengeluaran' }).click();
+  await expect(page.locator('.record-row').filter({ hasText: 'Operasional' })).toContainText(/Pengeluaran · Rp\s30\.000/);
+  await expect(page.locator('.cash-total > strong')).toHaveText(/Rp\s870\.000/);
+  await expect(page.locator('.finance-notes')).toContainText(/Pengeluaran · Rp\s30\.000/);
+  const saved = await page.evaluate(() => JSON.parse(sessionStorage.getItem('pawon.workspace.demo.v2')).payments.find((row) => row.name === 'Operasional'));
+  expect(saved).toMatchObject({ name: 'Operasional', type: 'Pengeluaran', amount: 30000 });
 });

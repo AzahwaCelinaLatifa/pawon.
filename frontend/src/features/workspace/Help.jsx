@@ -39,7 +39,7 @@ export function Accessibility() {
   const size = data.textSize?.[profile.role] ?? 'normal';
   return <><h1>Tampilan yang nyaman</h1><p className="feature-subtitle">Pilih ukuran tulisan dan lihat contohnya sebelum kembali ke pengaturan.</p>
     <fieldset className="workspace-card"><legend>Ukuran tulisan</legend>
-      {[['normal', 'Normal'], ['large', 'Besar']].map(([value, label]) => <label key={value}><input type="radio" name="ukuran" checked={size === value} disabled={update.isPending}
+      {[['small', 'Kecil'], ['normal', 'Normal'], ['large', 'Besar']].map(([value, label]) => <label key={value}><input type="radio" name="ukuran" checked={size === value} disabled={update.isPending}
         onChange={() => update.command('textSize', { size:value }, (current) => ({ ...current, textSize: { ...current.textSize, [profile.role]: value } }))} /> {label} </label>)}
     </fieldset>
     <section className="workspace-card"><h2>Contoh tampilan</h2><p>Pesanan hari ini</p></section>

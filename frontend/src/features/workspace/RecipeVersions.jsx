@@ -21,7 +21,7 @@ export function RecipeList({ data, finance }) {
   const term = params.get('cari') ?? '';
   const results = data.menus.filter(item => item.name.toLocaleLowerCase('id').includes(term.trim().toLocaleLowerCase('id')));
   const menu = menuId ? data.menus.find(item=>item.id===menuId) : results[0];
-  if (menuId && !menu) return <p role="alert">Resep tidak ditemukan. <Link to={bank}>Kembali ke kumpulan resep</Link></p>;
+  if (menuId && !menu) return <p role="alert">Resep tidak ditemukan. <Link className="action action--outline" to={bank}>Kembali ke kumpulan resep</Link></p>;
   if (stage === 'versi') return <History menu={menu} ingredients={data.ingredients} />;
   if (stage === 'baru') return <VersionForm menu={menu} ingredients={data.ingredients} />;
   if (menuId) return <Detail menu={menu} ingredients={data.ingredients} finance={finance}/>;

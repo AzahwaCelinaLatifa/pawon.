@@ -30,13 +30,19 @@ export function ResumeBusiness({children}) {
   },[id,client]);
   if (status === 'loading') return (
     <main className="splash" role="status">
-      <span className="brand"><img className="brand-mark" src={mark} alt="" /><img className="brand-wordmark" src={wordmark} alt="PAWON" /></span>
-      <p>Dapur tertata, usaha berdaya.</p>
+      <div className="splash-center">
+        <div className="splash-brand">
+          <img className="splash-mark" src={mark} alt="" />
+          <img className="splash-word" src={wordmark} alt="PAWON" />
+        </div>
+        <p className="splash-tagline">Dapur tertata, usaha berdaya.</p>
+        <div className="splash-loader" aria-hidden="true"><span /></div>
+      </div>
       <span className="sr-only">Memeriksa akses ruang usaha…</span>
     </main>
   );
   if (status === 'failed') return <main className="auth-panel"><p role="alert">Ruang usaha belum dapat dimuat.</p>
     <button className="action action--primary" onClick={() => window.location.reload()}>Coba lagi</button>
-    <a href="/akun">Kembali ke akun</a></main>;
+    <a className="action action--outline" href="/akun">Kembali ke akun</a></main>;
   return children;
 }

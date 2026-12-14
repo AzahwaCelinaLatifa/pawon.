@@ -19,6 +19,12 @@ Semua jalur berawalan /api. Kecuali health, permintaan memerlukan header Authori
 | GET, POST | /businesses/:id/media/menu/:ref | ref adalah UUID menu. POST sebelum menu disimpan menghasilkan path terikat usaha, pengunggah dan menu. GET setelah penyimpanan menghasilkan URL 300 detik |
 | GET, POST, PUT, DELETE | /businesses/:id/media/proof/:ref | ref adalah id pembayaran. GET menghasilkan URL 60 detik. POST untuk bukti baru, PUT mengganti dan DELETE menghapus. Hanya pemilik dapat mengganti dan menghapus |
 
+## DP sebelum konfirmasi
+
+Pada `POST /api/businesses/:id/commands`, operasi `pay` tetap memerlukan izin `finance`, `requestId` dan `revision`. Isi `payload.id` dengan ID pesanan dalam usaha dan `payload.payment` dengan id transaksi, kind DP, amount rupiah positif, due tanggal diterima di WIB dan method Tunai, Transfer atau QRIS. Pada Draf dan Ditawarkan, penanggung berasal dari payerId pesanan atau customerId. DP tanpa pesanan tidak didukung. Nilai bersih tidak boleh melampaui estimasi harga atau penawaran.
+
+Pembayaran mencatat kas sekali. Referensi pesanan pada Payment belum membentuk Invoice. Konfirmasi membuat Invoice penuh, lalu saldo dihitung dari total dikurangi pembayaran bersih. Refund dengan alasan dapat mengurangi DP sebelum konfirmasi. Selesaikan refund sebelum membatalkan draf atau mengalihkan pembayar. Pelunasan harus sama dengan seluruh sisa tagihan. Perubahan revisi memberi 409 dan pelanggaran nominal memberi 422.
+
 ## Operasi perubahan
 
 | Area | operation |

@@ -73,6 +73,24 @@ const mobileAssets = import.meta.glob('../../assets/mobile-*.svg', { eager: true
 const mobileGlyphs = { '/usaha': 'home', '/usaha/pesanan': 'orders', '/usaha/dapur': 'kitchen', '/usaha/keuangan': 'wallet', '/usaha/lainnya': 'more' };
 function sidebarAsset(name) { return sidebarAssets['../../assets/sidebar-' + name + '.svg']; }
 
+function suppressStaleHover(event) {
+  event.currentTarget.dataset.routeChanged = 'true';
+  event.currentTarget.dataset.routeSource = event.target.closest('a')?.getAttribute('href') || '';
+}
+
+function clearStaleHover(event) {
+  const source = event.currentTarget.dataset.routeSource;
+  const target = event.target.closest('a')?.getAttribute('href');
+  if (source && target === source) return;
+  delete event.currentTarget.dataset.routeChanged;
+  delete event.currentTarget.dataset.routeSource;
+}
+
+function resetStaleHover(event) {
+  delete event.currentTarget.dataset.routeChanged;
+  delete event.currentTarget.dataset.routeSource;
+}
+
 function DesktopNav({ profile, simpleSolo }) {
   const { pathname } = useLocation();
   const links = profile.role === 'worker'
@@ -80,7 +98,8 @@ function DesktopNav({ profile, simpleSolo }) {
     : profile.role === 'admin' && !profile.permissions.includes('finance') && !profile.permissions.includes('tools')
       ? [['','Beranda admin','Beranda'], desktopLinks[1], ['jadwal','Jadwal tim','Produksi'], ['kendala','Laporan','issue']]
       : simpleSolo ? [['','Beranda sederhana','Beranda'],['lainnya','Ringkasan','MenuLainnya'],['tugas','Pekerjaan saya','Pesanan'],['belanja','Belanja','Persediaan'],['keuangan','Pembayaran','Keuangan']] : desktopLinks;
-  return <nav className="desktop-workspace-nav" aria-label="Menu ruang usaha">
+  return <nav className="desktop-workspace-nav" aria-label="Menu ruang usaha" onClick={suppressStaleHover}
+    onPointerMove={clearStaleHover} onPointerLeave={resetStaleHover}>
     {links.filter(([, , , permission]) => !permission || profile.permissions.includes(permission)).map(([route,label,icon]) =>
       <NavLink end key={route} className={({isActive}) => isActive || desktopParent[pathname.split('/')[2]] === route || (route === 'lainnya' && /^\/usaha\/menu(\/|$)/.test(pathname)) || (route === 'pengaturan' && ['/usaha/profil','/usaha/mandiri','/usaha/tim'].includes(pathname)) ? 'active' : ''} to={'/usaha' + (route ? '/' + route : '')} aria-label={label}><img alt="" src={icon === "clock" ? clockGlyph : icon === "issue" ? issueGlyph : sidebarAsset(icon)} /><span>{label}</span></NavLink>)}
   </nav>;
@@ -96,7 +115,8 @@ function AppNav({ profile, simpleSolo }) {
   const route = useLocation().pathname.split('/')[2];
   const section = sectionByRoute[route] ?? route;
   return (
-    <nav aria-label="Navigasi usaha">
+    <nav aria-label="Navigasi usaha" onClick={suppressStaleHover}
+      onPointerMove={clearStaleHover} onPointerLeave={resetStaleHover}>
       <div className="nav-weave" aria-hidden="true"><Heritage parts={Array(6).fill(navWeave)} /></div>
       {items.filter(({ permission, worker }) => (!permission || profile.permissions.includes(permission)) && (!worker || profile.role === 'worker')).map(({ url, label, Icon, image }) => (
         <NavLink end to={url} key={url} className={({ isActive }) => isActive || (section && url === '/usaha/' + section) ? 'active' : undefined}><i className="workspace-nav-icon">{image ? <img src={image} alt="" /> : mobileGlyphs[url]

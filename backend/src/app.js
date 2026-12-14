@@ -5,6 +5,7 @@ import { mountMedia } from './media.js';
 import { authorize } from './policy.js';
 import { z } from 'zod';
 import { ApiError } from './identity.js';
+import { checkCurrentMigration, schemaVersion } from './database.js';
 import { execute, requirePermission, simulate } from './operations.js';
 import { financialSummary } from '../../frontend/src/features/workspace/financialSummary.js';
 
@@ -160,8 +161,15 @@ export function createApi(db,identity,{storage=null,limits={}}={}) {
   transport(app);
   app.use('/api',observe,limiter(limits.global ?? 180));
   app.get('/api/health', async (req,res) => {
-    await db.run(q => q('SELECT 1 FROM "CustomerOrder" LIMIT 1'));
-    res.json({status:'ok',schema:'202612130005_security',database:db.provider});
+    try {
+      await db.run(async q => {
+        await checkCurrentMigration(q);
+        await q('SELECT 1 FROM "CustomerOrder" LIMIT 1');
+      });
+    } catch {
+      throw new ApiError(503,'Database atau migrasi belum siap.');
+    }
+    res.json({status:'ok',schema:schemaVersion,database:db.provider});
   });
 
   app.use('/api', async (req,res,next) => {

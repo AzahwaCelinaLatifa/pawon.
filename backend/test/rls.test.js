@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
-import { checkPrivateStorage } from '../src/database.js';
+import { checkCloud, checkPrivateStorage, schemaVersion } from '../src/database.js';
 
 test('hak SQL minimum, sinyal per usaha dan dua bucket privat di skema lokal',async t=>{
   const pg=new PGlite('memory://');
@@ -22,13 +22,16 @@ test('hak SQL minimum, sinyal per usaha dan dua bucket privat di skema lokal',as
     GRANT USAGE ON SCHEMA storage TO authenticated;
     GRANT SELECT ON storage.objects TO authenticated;
   `);
-  for(const name of ['202612120001_pawon','202612120002_signals','202612120003_operational','202612130005_security','202612130005_security'])
+  for(const name of ['202612120001_pawon','202612120002_signals','202612120003_operational','202612120004_prisma_metadata','202612130005_security','202612130005_security',schemaVersion])
     await pg.exec(await readFile(new URL('../prisma/migrations/'+name+'/migration.sql',import.meta.url),'utf8'));
   const rows=async sql=>(await pg.query(sql)).rows;
   const db={run:fn=>fn(rows)};
   await checkPrivateStorage(db);
+  await assert.rejects(checkCloud(db),/WorkspaceSignal/);
+  assert.equal((await checkCloud(db,{requireRealtime:false})).realtime,false);
   await pg.exec("UPDATE storage.buckets SET public=true WHERE id='pawon-proofs'");
   await assert.rejects(checkPrivateStorage(db),/bucket privat/);
+  await assert.rejects(checkCloud(db,{requireRealtime:false}),/bucket privat/);
   await pg.exec("UPDATE storage.buckets SET public=false WHERE id='pawon-proofs'");
   const gate=await readFile(new URL('../checks/first-launch.sql',import.meta.url),'utf8');
   await pg.exec(gate);

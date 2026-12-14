@@ -21,6 +21,6 @@ export function StockHistory({ workspace, item, actor }) {
       <label className="form-field">Alasan<input name="reason" required /></label>
       <button className="action action--primary" disabled={update.isPending}>Simpan koreksi</button>
       {update.error && <p role="alert">{update.error.message}</p>}
-    </form></details><Link to="/usaha/belanja">Catat bahan yang tiba</Link>
+    </form></details><Link className="action action--soft" to="/usaha/belanja">Catat bahan yang tiba</Link>
   </details>;
 }

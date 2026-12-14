@@ -1,7 +1,6 @@
 import { Link, Navigate } from 'react-router';
 import { useSession } from '../../stores/session.js';
 import { useWorkspace } from './useWorkspace.js';
-import { BackupSettings } from './BackupSettings.jsx';
 import user from '../../assets/header-profile.svg';
 import orders from '../../assets/home-d-IconOrders.svg';
 import more from '../../assets/settings-m-IconMore.svg';
@@ -41,8 +40,10 @@ export function Settings() {
         <Link className="settings-logout" to="/keluar">Keluar dari akun</Link>
       </div>
     </div>
-    <details className="settings-extra"><summary>{profile.businessId ? 'Akun dan keamanan' : 'Data demo'}</summary>
-      {profile.businessId ? <><Link to="/akun">Ganti ruang usaha</Link><Link to="/akun/sandi">Atur kata sandi baru</Link></> : <BackupSettings workspace={data} />}
-    </details>
+    {profile.businessId && <details className="settings-extra">
+      <summary>Akun dan keamanan</summary>
+      <Link to="/akun">Ganti ruang usaha</Link>
+      <Link to="/akun/sandi">Atur kata sandi baru</Link>
+    </details>}
   </div>;
 }

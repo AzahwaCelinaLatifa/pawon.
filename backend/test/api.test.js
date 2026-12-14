@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import request from 'supertest';
 import { createApi } from '../src/app.js';
 import { ApiError } from '../src/identity.js';
-import { database } from '../src/database.js';
+import { database, checkSchema, schemaVersion } from '../src/database.js';
+import { capacityForDay } from '../../frontend/src/features/workspace/calculations.js';
 
 let db, api;
 before(async () => {
@@ -43,6 +44,63 @@ test('dua permintaan serentak pada revisi sama menyimpan satu saja',async () => 
   const state = await create();
   const responses = await Promise.all(['a','b'].map(id=>write(state,'create',{table:'customers',row:{id,name:id,subscription:'Tidak'}})));
   assert.deepEqual(responses.map(r=>r.status).sort(),[200,409]);
+});
+
+test('health memeriksa migrasi terakhir dan menahan skema lama',async t => {
+  const temp = await database({memory:true});
+  t.after(()=>temp.close());
+  const service = request(createApi(temp,async()=>null));
+  const result = await service.get('/api/health').expect(200);
+  assert.equal(result.body.schema,schemaVersion);
+  await temp.run(q=>q('ALTER TABLE "MemberPreference" DROP CONSTRAINT member_preference_size_valid'));
+  await assert.rejects(checkSchema(temp),/member_text_size/);
+  await service.get('/api/health').expect(503);
+});
+
+test('DP draf, cicilan, pelunasan dan refund tercatat sekali setelah konfirmasi',async () => {
+  let state = await create();
+  const due='2026-01-10';
+  const path='/api/businesses/'+state.id;
+  const save = async (op,input) => { state=(await write(state,op,input).expect(200)).body; };
+  const report = async () => (await api.get(path+'/reports').set('Authorization','Rina').query({from:due,to:due}).expect(200)).body;
+  await save('setup',{...state.data.setup,portions:60,cash:0});
+  await save('create',{table:'customers',row:{id:'c',name:'Pelanggan',subscription:'Tidak'}});
+  await save('create',{table:'ingredients',row:{id:'i',name:'Beras',price:10,stock:3000,unit:'g'}});
+  await save('create',{table:'menus',row:{id:'m',name:'Nasi',price:25000,wholeBatch:false,batchSize:1,bufferPercent:0,ingredients:[{id:'i',quantity:100,yieldPercent:100}]}});
+  await save('create',{table:'orders',row:{id:'o',name:'Acara',customerId:'c',menuId:'m',portions:10,due}});
+  const pay=(id,kind,amount)=>({id:'o',payment:{id,kind,amount,due,method:'Tunai'}});
+  const dp=pay('dp','DP',100000);
+  await write(state,'pay',pay('x','Cicilan',1)).expect(422);
+  await write(state,'pay',pay('x','DP',250001)).expect(422);
+  await write(state,'pay',{id:'o',payment:{...dp.payment,due:'2099-01-01'}}).expect(422);
+  const prior=state, key=crypto.randomUUID();
+  for(let i=0;i<2;i++) state=(await write(prior,'pay',dp,'Rina',key).expect(200)).body;
+  assert.equal(state.revision,prior.revision+1);
+  assert.equal(state.data.payments[0].payerId,'c');
+  assert.equal(state.data.orders[0].invoice,undefined);
+  assert.equal((await report()).net,100000);
+  assert.equal((await report()).receivables,0);
+  assert.equal((await db.run(q=>q('SELECT id FROM "Invoice" WHERE "businessId"=$1',[state.id]))).length,0);
+  await write(state,'pay',pay('dp','DP',5000)).expect(422);
+  await write(state,'orderStatus',{id:'o',status:'Dibatalkan'}).expect(422);
+  await write(state,'revise',{id:'o',revision:{due,portions:1,payerId:'',notes:'',variations:{}}}).expect(422);
+  const plan={start:due+'T07:00',end:due+'T08:00',deadline:due+'T09:00',extra:50000,assignee:'Rina',equipment:'Kompor'};
+  await save('offer',{id:'o',plan});
+  await save('confirm',{ids:['o'],approved:true});
+  state=(await api.get(path).set('Authorization','Rina').expect(200)).body;
+  assert.equal(state.data.payments.length,1);
+  assert.equal(state.data.orders[0].invoice,250000);
+  assert.equal(capacityForDay(state.data,due).remaining,50);
+  assert.equal((await report()).receivables,150000);
+  assert.equal((await report()).net,100000);
+  await write(state,'pay',pay('l','Pelunasan',1)).expect(422);
+  await save('pay',pay('c','Cicilan',50000));
+  await save('pay',pay('l','Pelunasan',100000));
+  assert.equal((await report()).receivables,0);
+  await save('refund',{id:'o',payment:{id:'r',due,amount:15000,reason:'Koreksi'}});
+  const summary=await report();
+  assert.equal(summary.net,235000);
+  assert.equal(summary.receivables,15000);
 });
 
 test('reservasi atomik, hasil masak, pembayaran, refund dan laporan',async () => {

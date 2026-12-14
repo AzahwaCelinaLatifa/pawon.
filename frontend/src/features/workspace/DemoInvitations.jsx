@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useWorkspaceUpdate } from './useWorkspace.js';
+import { ChoiceField } from '../../components/ui/ChoiceField.jsx';
 
 export function DemoInvitations({ workspace }) {
   const update = useWorkspaceUpdate();
@@ -23,7 +24,10 @@ export function DemoInvitations({ workspace }) {
     <h2>Undang anggota demo</h2>
     <p>Tautan berlaku 24 jam di tab demo ini dan bisa dipakai sekali.</p>
     <form className="workspace-form" onSubmit={create}>
-      <label className="form-field">Peran undangan<select value={role} onChange={(event) => setRole(event.target.value)}><option value="worker">Pekerja</option><option value="admin">Admin</option></select></label>
+      <ChoiceField label="Peran undangan" name="role" value={role} onChange={(event) => setRole(event.target.value)} options={[
+        { value:'worker', label:'Pekerja' },
+        { value:'admin', label:'Admin' },
+      ]} required />
       <button className="action action--primary" disabled={update.isPending}>Buat tautan demo</button>
     </form>
     {(workspace.demoInvitations ?? []).map((item) => {

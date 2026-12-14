@@ -80,7 +80,7 @@ export function InvitePage() {
   const description = admin ? 'Dewi, kamu diundang sebagai admin. Masuk dengan email undangan untuk bergabung.'
     : preview ? 'Sari, kamu diundang sebagai pekerja. Gunakan email yang menerima undangan untuk melihat tugas dan melaporkan kendala.'
     : 'Gunakan email yang menerima undangan. Setelah masuk, masukkan kode undangan dari pemilik untuk bergabung.';
-  return <AccountFrame screen={admin ? 'admin' : 'invite'} title={preview ? 'Undangan Dapur Bu Rina' : 'Undangan tim'} description={description}>
+  return <AccountFrame screen={admin ? 'admin' : 'invite'} title={preview ? 'Undangan Dapur Bu Rina' : 'Terima undangan'} description={description}>
     <ActionLink to="/akun?undangan=1"><span>{admin || !preview ? 'Terima undangan' : 'Terima undangan pekerja'}</span><img src={arrow} alt="" /></ActionLink>
     {!preview && <ActionLink variant="outline" to="/daftar?undangan=1">Buat akun</ActionLink>}
     {demo && !admin && <ActionLink variant="outline" to={preview ? '/undangan?peran=admin' : '/undangan?contoh=1'}>{preview ? 'Pratinjau undangan admin' : 'Pratinjau undangan pekerja'}</ActionLink>}

@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import cron from 'node-cron';
-import { database, checkSchema, checkPrivateStorage } from './database.js';
+import { database, checkSchema, checkCloud } from './database.js';
 import { createApi } from './app.js';
 import { supabaseIdentity } from './identity.js';
 import { privateStorage } from './media.js';
@@ -23,8 +23,9 @@ await once(server,'listening');
 let db;
 try {
   db = await database({url:process.env.DATABASE_URL});
-  const {tables} = await checkSchema(db);
-  if (process.env.NODE_ENV==='production') await checkPrivateStorage(db);
+  const {tables} = process.env.NODE_ENV==='production'
+    ? await checkCloud(db,{requireRealtime: process.env.PAWON_REQUIRE_REALTIME !== 'false'})
+    : await checkSchema(db);
   if (db.backupPath) console.log('Cadangan sebelum migrasi tersimpan di backend/.backups.');
   app = createApi(db,identity,{storage});
   console.log('PAWON API aktif pada port ' + port + ' dengan ' + tables + ' tabel.');

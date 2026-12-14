@@ -16,6 +16,34 @@ Sebanyak 362 frame belum memiliki perbandingan gambar. Dari pasangan yang tersed
 2. Di [daftar node](page-2-status.csv), filter kolom Gambar menurut Metadata, Halaman induk atau Pasangan uji. Metadata mencakup set komponen. Kolom URL yang kosong berarti belum ada pemetaan rute langsung.
 3. Galeri lokal berada di folder `pawon-page2/comparison/index.html` di luar repository. Filter berdasarkan nama, nomor atau ukuran. Gambar kiri berasal dari Figma, gambar kanan dari browser. Ada 96 tautan ke tangkapan awal untuk pasangan dengan jalur uji yang sama.
 
+## Pemeriksaan ulang Page 2 · 14 Desember 2026
+
+Framelink Figma MCP mengonfirmasi node `297:18629` sebagai kanvas **Page 2**. CSV berisi 676 node: 640 frame dan 36 component set; 254 frame berpasangan uji, 24 memakai halaman induk, dan 398 baris masih metadata. Inventaris ini cocok dengan angka awal pada brief. Kolom status visual, bukti, selisih, dan tanggal kini tersedia per node; status kosong yang belum ditinjau tidak dianggap lulus.
+
+Batch manual pertama mencakup mobile frame 34–36 dan 38–40 pada 390 × 844. Frame 34–35 belum dapat dinilai karena fixture tangkapan hanya berisi satu pesanan, sementara Figma merangkum beberapa penerima/lokasi. Frame 36 kini menyediakan pilihan kondisi serah terima yang eksplisit, tetapi tata letak belum dibandingkan ulang. Tangkapan frame 38 sebelumnya membuka rincian pembayaran individual sebelum mengambil gambar; setelah kondisi kelompok pelanggan direproduksi, hierarki aplikasi masih berbeda dari Figma. Frame 39 juga memakai kondisi form inline, bukan tahap pembayaran pada desain.
+
+Spesifikasi v2.2 menyebut pembayaran aktual termasuk DP sebelum konfirmasi bila diperlukan. Implementasi `pay` saat ini hanya menerima pesanan terkonfirmasi. Perubahan ini menyentuh validasi transaksi backend, jadi tidak diakali melalui UI pada audit frontend. Rincian kebutuhan backend dan langkah lanjut ada di [handoff frontend](frontend-handoff.md). Lihat status dan bukti per node di [CSV Page 2](page-2-status.csv).
+
+Follow-up M75 menambahkan pratinjau alokasi kolektif tertua-dahulu pada [CollectivePayments.jsx](../frontend/src/features/workspace/CollectivePayments.jsx), memakai helper [previewAllocation](../frontend/src/features/workspace/invoices.js). Aturan alokasi, operasi API, dan backend tetap sama. Tampilan tersebut belum dianggap cocok secara visual: demo lokal tidak menyediakan tagihan kolektif terkonfirmasi dan Figma menampilkan alokasi sebagai frame tersendiri. Setelah perubahan, 41/41 unit frontend, lint, dan build produksi berhasil; build tetap memberi peringatan anotasi dependency dan ukuran chunk.
+
+Follow-up M36 menampilkan pilihan eksplisit “Diterima lengkap” dan “Terlambat atau ada kotak kurang”, lalu memakai operasi `receive` atau `issue` yang sudah tersedia. E2E `production.spec.js` memverifikasi alur masalah sampai serah terima; tangkapan visual ulang masih diperlukan.
+
+Follow-up analisis M42 menambahkan estimasi biaya, laba, dan margin dari nilai reservasi pesanan terkonfirmasi. Laba/margin tidak ditampilkan jika biaya belum lengkap, dan arus kas tetap dipisahkan dari laba. Data tidak menyimpan snapshot biaya bahan aktual per batch atau hasil tepat waktu yang memadai untuk klaim analisis aktual; visual setelah perubahan masih perlu diperiksa.
+
+Follow-up M30 membatasi acara kalender bulanan pada tugas pesanan yang memiliki reservasi dengan jam mulai dan selesai. Tugas manual tetap tampil di agenda; E2E `workspace.spec.js` menguji pemisahan ini. Tinjauan visual masih pending.
+
+Follow-up M37/M74 menambahkan saldo kas dari saldo awal dan transaksi tercatat, ringkasan Piutang/Pengeluaran/Riwayat, pintasan pembayaran dan pengeluaran, lalu memisahkan perkiraan sisa tagihan dan penerimaan terjadwal pada disclosure proyeksi. Penerimaan yang belum dicatat tidak menambah kas. Proyeksi tidak meramalkan pengeluaran masa depan yang belum dicatat. M41 mendapat form pengeluaran dengan kategori, jumlah, dan tanggal; kategori disimpan pada nama transaksi sesuai kontrak backend yang ada. Unit dan E2E menguji perhitungan pemisahan saldo serta penyimpanan pengeluaran. Tinjauan visual M37, M41, dan M74 tetap pending.
+
+Follow-up revisi tampilan publik dan navigasi menambahkan splash logo dan wordmark berdampingan sebelum panduan dan pendaftaran, tiga foto Page 2 pada slider masuk/daftar, serta favicon simbol P. Select memakai panah SVG lokal; arus kas memakai diagram batang horizontal dengan skala bersama dan pilihan ringkasan/per tanggal. Label dekoratif dihapus, ukuran tulisan kecil ditambahkan, dan sidebar dirapikan pada laptop. Ini perubahan interaksi dan responsivitas tambahan, bukan bukti kecocokan piksel; verifikasi visual Figma untuk perubahan tersebut masih pending.
+
+Validasi revisi: ESLint lulus, 45 tes unit frontend lulus, 16 tes backend lulus, dan build produksi berhasil. Dari 27 E2E publik/ruang kerja, 26 lulus pada batch pertama; satu gagal hanya karena locator masih memakai label demo lama, lalu lulus setelah locator diselaraskan dan kasusnya dijalankan ulang. Build tetap menampilkan peringatan chunk besar dan anotasi dependency.
+
+### Tindak lanjut umpan balik responsivitas dan pilihan
+
+Figma Page 2 menandai desktop Beranda Pemilik sebagai 1440 × 960 (`297:61772`) dan mobile sebagai 390 × 844 (`297:20078`). Contoh pilihan tetap menggunakan radio, termasuk frame “Pilihan / Metode” (`297:34184`); onboarding “Jenis pesanan” adalah field ringkas, bukan menu dropdown (`297:19775`). Picker dan onboarding kini memakai vector back tanpa teks visual. Opsi tetap pada form onboarding, transaksi, pengiriman, undangan, dan RecordForm ditampilkan sebagai radio; pilihan data dinamis tetap select. Header dan daftar sidebar mempertahankan navigasi yang ada, sementara scrollbar navigasi disembunyikan tanpa menonaktifkan scroll.
+
+Pada lebar laptop 1024 px, grid beranda berubah ke dua kolom, sidebar dan judul diringkas, dan halaman tetap tanpa overflow horizontal; pada 1440 px grid empat kolom desain desktop dipertahankan. Pemeriksaan E2E juga mencakup lebar 390 px, ikon kembali, pilihan peran demo dan penyimpanan jenis pesanan. Ini perbaikan responsif berdasarkan struktur Figma, bukan klaim kesamaan piksel: screenshot perbandingan seluruh frame belum dilakukan dan status visual setiap node terkait tetap belum diverifikasi.
+
 ## Kondisi awal dan verifikasi
 
 Folder kerja di Downloads tidak memiliki metadata Git. Salinan awal src, manifest, lockfile dan dokumentasi disimpan terpisah. Lint dan build awal berhasil. Unit awal lulus 16 backend dan 40 frontend. Edge pertama gagal dibuka di sandbox. Pengujian ulang lokal di luar sandbox lulus 56 kasus.
@@ -55,10 +83,10 @@ Router berisi 44 pola URL dan fallback. Ada 41 entri dengan perubahan visual dar
 
 | Halaman | URL | JSX | Perubahan |
 | --- | --- | --- | --- |
-| [Halaman awal](page-map.md#halaman-awal) | `/` | [Welcome.jsx](../frontend/src/features/welcome/Welcome.jsx) | Foto lama berasio 2:3 diganti sumber responsif. Gambar 304 × 320 pada mobile dan 568 × 656 pada desktop. |
+| [Halaman awal](page-map.md#halaman-awal) | `/` | [Welcome.jsx](../frontend/src/features/welcome/Welcome.jsx) | Splash logo 1,2 detik, lalu panduan; langkah akhir/lewati menuju pendaftaran. |
 | [Panduan tiga langkah](page-map.md#panduan-tiga-langkah) | `/panduan/:step` | [Welcome.jsx](../frontend/src/features/welcome/Welcome.jsx) | Tiga foto panduan per perangkat. Layout desktop dua kolom dengan daftar manfaat dan ikon Figma. |
-| [Masuk](page-map.md#masuk) | `/masuk` | [AuthPage.jsx](../frontend/src/features/auth/AuthPage.jsx) | Banner 342 × 148 atau panel foto 520 × 696. Tombol demo tetap ada untuk akses tanpa akun. |
-| [Daftar usaha dan anggota](page-map.md#daftar-usaha-dan-anggota) | `/daftar` | [AuthPage.jsx](../frontend/src/features/auth/AuthPage.jsx) | Banner 342 × 118 atau panel foto 520 × 696. Field dan pesan validasi tetap aktif. |
+| [Masuk](page-map.md#masuk) | `/masuk` | [AuthPage.jsx](../frontend/src/features/auth/AuthPage.jsx) | Dua foto Page 2 berganti otomatis tiap 4,5 detik; tombol contoh PAWON tetap tersedia. |
+| [Daftar usaha dan anggota](page-map.md#daftar-usaha-dan-anggota) | `/daftar` | [AuthPage.jsx](../frontend/src/features/auth/AuthPage.jsx) | Dua foto Page 2 berganti otomatis tiap 4,5 detik; field dan pesan validasi tetap aktif. |
 | [Pemulihan dan email terkirim](page-map.md#pemulihan-dan-email-terkirim) | `/lupa-kata-sandi` | [AccountHelp.jsx](../frontend/src/features/auth/AccountHelp.jsx) | Foto baru 350 × 182 atau 560 × 378. Panel email terkirim tanpa foto. |
 | [Undangan tim dan undangan tidak berlaku](page-map.md#undangan-tim-dan-undangan-tidak-berlaku) | `/undangan` | [AccountHelp.jsx](../frontend/src/features/auth/AccountHelp.jsx) | Foto undangan sesuai peran. Panel kode asli dan pratinjau demo tetap memiliki alur terpisah. |
 | [Pilih ruang dan gabung tim](page-map.md#pilih-ruang-dan-gabung-tim) | `/akun` atau `/ruang-usaha` | [AccountSession.jsx](../frontend/src/features/auth/AccountSession.jsx) | Foto pemilih ruang sesuai desktop, tanpa pemotongan berbasis persentase lama. |
@@ -185,8 +213,8 @@ Kolom rute mengikuti entri pemetaan. Dialog dapat tampil pada halaman induk tanp
 | D35 Desktop / 35 Pengiriman | [297:94897](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-94897) | `/usaha/pengiriman` | Pasangan uji | 16.21 | Pengiriman dan pengemasan memakai rute bersama. |
 | M36 Mobile / 36 Serah terima | [297:27585](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-27585) | `/usaha/pengiriman` | Pasangan uji | 36.24 | Penerima dicatat dalam panel pengiriman. |
 | D36 Desktop / 36 Serah terima | [297:95202](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-95202) | `/usaha/pengiriman` | Pasangan uji | 14.44 | Penerima dicatat dalam panel pengiriman. |
-| M37 Mobile / 37 Keuangan | [297:27841](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-27841) | `/usaha/keuangan` | Pasangan uji | 32.99 | Kas awal dan analisis. Proyeksi kas terpisah belum tersedia. |
-| D37 Desktop / 37 Keuangan | [297:98806](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-98806) | `/usaha/keuangan` | Pasangan uji | 17.79 | Kas awal dan analisis. Proyeksi kas terpisah belum tersedia. |
+| M37 Mobile / 37 Keuangan | [297:27841](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-27841) | `/usaha/keuangan` | Pasangan uji | 32.99 | Saldo kas tercatat dan disclosure proyeksi penerimaan tersedia; tinjauan visual masih pending. |
+| D37 Desktop / 37 Keuangan | [297:98806](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-98806) | `/usaha/keuangan` | Pasangan uji | 17.79 | Saldo kas tercatat dan disclosure proyeksi penerimaan tersedia; tinjauan visual masih pending. |
 | M38 Mobile / 38 Tagihan | [297:28115](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-28115) | `/usaha/keuangan` | Pasangan uji | 49.58 | Tagihan berada di halaman keuangan. |
 | D38 Desktop / 38 Tagihan | [297:99986](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-99986) | `/usaha/keuangan` | Pasangan uji | 31.7 | Tagihan berada di halaman keuangan. |
 | M39 Mobile / 39 Pembayaran | [297:28342](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-28342) | `/usaha/keuangan` | Pasangan uji | 37.06 | Pembayaran di dalam rincian tagihan. |

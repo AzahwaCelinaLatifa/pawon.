@@ -44,3 +44,30 @@ export function releaseConfig(env,config,apiOrigin) {
       !allowed('frame-ancestors',"'none'") || !allowed('script-src','https://challenges.cloudflare.com'))
     throw new Error('Cocokkan CSP dengan origin proyek dan CAPTCHA.');
 }
+
+// Siapkan salinan konfigurasi untuk satu target sebelum Vercel membaca berkasnya.
+export function hostingConfig(env, template, apiOrigin) {
+  publicConfig(env,true);
+  const config = structuredClone(template);
+  const headers = config.headers.find(rule => rule.source === '/(.*)').headers;
+  const csp = headers.find(header => /^Content-Security-Policy(-Report-Only)?$/i.test(header.key));
+  const project = env.VITE_SUPABASE_URL;
+  if (!project) throw new Error('Isi origin Supabase untuk target rilis.');
+  const socket = project.replace(/^https:/, 'wss:');
+  csp.value = csp.value.split(';').map(part => {
+    const directive = part.trim().split(/\s+/)[0];
+    if (directive === 'img-src') return "img-src 'self' blob: data: " + project;
+    if (directive === 'connect-src') {
+      const sources = ["'self'", project, 'https://challenges.cloudflare.com'];
+      if (env.VITE_SUPABASE_REALTIME === 'true') sources.push(socket);
+      return 'connect-src ' + sources.join(' ');
+    }
+    return part.trim();
+  }).join('; ');
+  config.rewrites = [
+    { source:'/api/:path*', destination:apiOrigin + '/api/:path*' },
+    ...config.rewrites.filter(route => route.source !== '/api/:path*'),
+  ];
+  releaseConfig(env,config,apiOrigin);
+  return config;
+}

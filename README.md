@@ -15,6 +15,8 @@ Set-Location "$HOME\Downloads\PAWON"
 npm run dev
 ```
 
+Jika `backend/.env` berisi `DATABASE_URL` ke Supabase yang belum memiliki skema PAWON, gunakan `npm run dev:local` untuk menjalankan database lokal PGlite tanpa mengubah file `.env`. Data lokal tersimpan di `backend/.postgres` dan terpisah dari database cloud.
+
 Buka [PAWON](http://127.0.0.1:5173/) dan [kesehatan API](http://127.0.0.1:5173/api/health). Tekan Ctrl+C pada terminal yang menjalankan aplikasi untuk menghentikan kedua layanan. Hanya satu proses yang boleh membuka database lokal dalam satu waktu.
 
 - [Masuk](http://127.0.0.1:5173/masuk) menggunakan Supabase Auth. Setelah verifikasi, buat ruang usaha atau masukkan kode undangan dari pemilik. Server memeriksa keanggotaan sebelum mengirim data.

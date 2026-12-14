@@ -1,27 +1,116 @@
 .splash {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
   min-height: 100svh;
-  align-content: center;
-  justify-items: center;
-  padding: 40px 20px 0;
+  place-items: center;
+  padding: 32px 20px;
   background:
-    url('../../assets/page2/splash-daun-atas-mobile.svg') left top no-repeat,
-    url('../../assets/page2/splash-motif-mobile.svg') right 0 top 18svh no-repeat,
-    url('../../assets/page2/splash-daun-bawah-mobile.svg') right bottom no-repeat,
-    url('../../assets/page2/splash-bingkai-mobile.svg') center / 100% 100% no-repeat,
-    linear-gradient(#f8f8ef,#fffdf6 60%,#eff4e6);
+    url('../../assets/page2/splash-daun-atas-mobile.svg') left top / 160px auto no-repeat,
+    url('../../assets/page2/splash-motif-mobile.svg') right 0 top 16svh / 120px auto no-repeat,
+    url('../../assets/page2/splash-daun-bawah-mobile.svg') right bottom / 180px auto no-repeat,
+    url('../../assets/page2/splash-bingkai-mobile.svg') center bottom / 100% auto no-repeat,
+    linear-gradient(#f8f8ef, #fffdf6 60%, #eff4e6);
+  animation: splash-backdrop-in .5s ease-out both;
 }
-.splash .brand { width: min(232px,100%); }
-.splash p { margin: 48px 0 38px; font: 600 22px/44px Lora,serif; text-align: center; }
-.splash::after { content:''; width:96px; height:5px; border-radius:3px; background:linear-gradient(to right,var(--green) 60px,#d9ceaf 60px); }
-@media (min-width:960px) {
+.splash-center {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+}
+.splash-center::before {
+  content: '';
+  position: absolute;
+  inset: -44px -56px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #e5edd999 0%, #f4ecd755 48%, transparent 72%);
+  animation: splash-halo 1.6s cubic-bezier(.22, 1, .36, 1) both;
+}
+.splash-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.splash-mark {
+  display: block;
+  width: min(80px, 21vw);
+  height: auto;
+  filter: drop-shadow(0 8px 18px #29472f1c);
+  animation: splash-mark-arrive .72s cubic-bezier(.22, 1, .36, 1) both;
+}
+.splash-word {
+  display: block;
+  width: min(158px, 42vw);
+  height: auto;
+  animation: splash-word-reveal .6s .18s cubic-bezier(.22, 1, .36, 1) both;
+}
+.splash-tagline {
+  margin: 4px 0 6px;
+  font: 600 18px / 1.4 Lora, Georgia, serif;
+  color: #3b5c3d;
+  text-align: center;
+  animation: splash-tagline-in .55s .32s cubic-bezier(.22, 1, .36, 1) both;
+}
+.splash-loader {
+  width: 148px;
+  height: 5px;
+  border-radius: 999px;
+  background: #e1dbc7;
+  overflow: hidden;
+  animation: splash-tagline-in .4s .35s ease-out both;
+}
+.splash-loader > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #3b5c3d, #628453 60%, #b08a40);
+  animation: splash-progress 1.25s .25s cubic-bezier(.35, .1, .2, 1) both;
+}
+@keyframes splash-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes splash-halo {
+  0% { opacity: 0; transform: scale(.72); }
+  60% { opacity: 1; transform: scale(1.04); }
+  100% { opacity: .85; transform: scale(1); }
+}
+@keyframes splash-mark-arrive {
+  0% { opacity: 0; transform: translateY(16px) scale(.84) rotate(-5deg); }
+  70% { opacity: 1; transform: translateY(-2px) scale(1.03) rotate(1deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes splash-word-reveal {
+  from { opacity: 0; clip-path: inset(0 100% 0 0); transform: translateX(-10px); }
+  to { opacity: 1; clip-path: inset(0); transform: none; }
+}
+@keyframes splash-tagline-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes splash-progress {
+  0% { transform: scaleX(0); }
+  55% { transform: scaleX(.72); }
+  100% { transform: scaleX(1); }
+}
+@media (min-width: 960px) {
   .splash {
-    background-image: url('../../assets/page2/splash-daun-atas-desktop.svg'),
-      url('../../assets/page2/splash-motif-desktop.svg'),
-      url('../../assets/page2/splash-daun-bawah-desktop.svg'),
-      url('../../assets/page2/splash-bingkai-desktop.svg'),
-      linear-gradient(#f8f8ef,#fffdf6 60%,#eff4e6);
+    background:
+      url('../../assets/page2/splash-daun-atas-desktop.svg') left top / 260px auto no-repeat,
+      url('../../assets/page2/splash-motif-desktop.svg') right 4% top 18svh / 180px auto no-repeat,
+      url('../../assets/page2/splash-daun-bawah-desktop.svg') right bottom / 280px auto no-repeat,
+      url('../../assets/page2/splash-bingkai-desktop.svg') center bottom / 100% auto no-repeat,
+      linear-gradient(#f8f8ef, #fffdf6 60%, #eff4e6);
   }
-  .splash .brand { width:340px; }
-  .splash p { font-size:32px; margin-top:32px; }
+  .splash-brand { gap: 16px; }
+  .splash-mark { width: 92px; }
+  .splash-word { width: 184px; }
+  .splash-tagline { font-size: 22px; }
+  .splash-loader { width: 180px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash, .splash-center::before, .splash-brand img, .splash-tagline, .splash-loader, .splash-loader > span { animation: none; }
 }

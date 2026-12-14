@@ -6,6 +6,7 @@ import sharp from 'sharp';
 import { database } from '../src/database.js';
 import { createApi } from '../src/app.js';
 import { normalizeImage } from '../src/media.js';
+import { capacityForDay } from '../../frontend/src/features/workspace/calculations.js';
 
 let db,api,png;
 const files = new Map();
@@ -103,6 +104,38 @@ test('dua usaha dan enam identitas, izin admin, tugas, foto, bukti serta pencabu
   await assert.rejects(db.run(q=>q("UPDATE pawon_private.audit SET action='test' WHERE business=$1 RETURNING id",[a.state.id])));
 });
 
+test('DP penawaran mengikuti izin finance aktif dan refund melepas pembatalan draf',async()=>{
+  const a=await setup('ownerDP');
+  await a.add('financeqa','admin');
+  await a.add('crewqa','worker');
+  await a.commit('setup',{...a.state.data.setup,portions:60,cash:100000});
+  await a.create('customers',{id:'c',name:'Uji',subscription:'Tidak'});
+  await a.create('ingredients',rice);
+  await a.create('menus',{...meal,id:'m',price:5000});
+  await a.create('orders',{id:'o',name:'Draf Uji',customerId:'c',menuId:'m',portions:10,due:date});
+  const plan={start:date+'T07:00',end:date+'T08:00',deadline:date+'T12:00',assignee:'crewqa',equipment:'Kukusan',extra:0};
+  const offer=await a.commit('offer',{id:'o',plan});
+  const due='2026-01-01';
+  const dp={id:'o',payment:{id:'dp',amount:25000,kind:'DP',due,method:'Transfer'}};
+  await a.write('financeqa',offer.revision,'pay',dp).expect(403);
+  await a.commit('permissions',{permissions:['finance']});
+  const saved=await a.commit('pay',dp,'financeqa');
+  assert.equal(saved.data.orders[0].invoice,undefined);
+  assert.equal(saved.data.payments.length,1);
+  await a.write('crewqa',saved.revision,'pay',dp).expect(403);
+  const revoked=await a.commit('permissions',{permissions:[]});
+  await a.write('financeqa',revoked.revision,'pay',dp).expect(403);
+  assert.deepEqual((await a.get('financeqa')).data.payments,[]);
+  await a.commit('orderStatus',{id:'o',status:'Draf'});
+  await a.commit('refund',{id:'o',payment:{id:'refund',amount:25000,reason:'Ditunda',due}});
+  const cancelled=await a.commit('orderStatus',{id:'o',status:'Dibatalkan'});
+  assert.equal(cancelled.data.orders[0].status,'Dibatalkan');
+  assert.equal(cancelled.data.payments.length,2);
+  const report=await as('ownerDP','get',a.path+'/reports?from='+due+'&to='+due).expect(200);
+  assert.equal(report.body.net,0);
+  assert.equal(report.body.receivables,0);
+});
+
 test('undangan kedaluwarsa, email berbeda, penerimaan atomik, sekali pakai',async()=>{
   const a=await setup('ownerC');
   const expired=(await a.invite('late','worker')).body;
@@ -142,6 +175,7 @@ test('kapasitas 60, dua pesanan 40 serentak, stok dan jurnal tetap tunggal',asyn
   const after=await a.get('ownerD');
   assert.equal(after.data.orders.filter(o=>o.status==='Dikonfirmasi').length,1);
   assert.equal(after.data.ingredients[0].stock,6000);
+  assert.equal(capacityForDay(after.data,date).remaining,20);
   assert.equal(after.data.tasks.length,1);
   const cook=await a.get('cook');
   assert.equal(cook.data.orders.length,1);

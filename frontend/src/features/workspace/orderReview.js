@@ -1,6 +1,6 @@
 import { minutesBetween, productionWindow } from './productionWindow.js';
 import { orderRecipe } from './orderRecipe.js';
-import { balanceDue } from './invoices.js';
+import { balanceDue, netPaid } from './invoices.js';
 import { calculateIngredients, capacityForDay } from './calculations.js';
 
 export function evaluateOrder(workspace, order, plan) {
@@ -21,6 +21,7 @@ export function evaluateOrder(workspace, order, plan) {
   if (!Number.isFinite(plan.extra) || plan.extra < 0) reasons.push('Lengkapi biaya tenaga, kemasan, overhead dan pengiriman.');
   if (workspace.setup.cash == null || cashRequired > workspace.setup.cash + cashMovement - reserved) reasons.push('Modal bebas belum mencukupi.');
   const revenue = menu?.price * order.portions;
+  if (netPaid(workspace, order) > revenue) reasons.push('DP melebihi harga baru. Periksa refund terlebih dahulu.');
   if (!Number.isFinite(revenue) || revenue <= 0 || cost >= revenue) reasons.push('Periksa kembali harga jual dan biaya produksi.');
   if (!plan.start || !plan.end || !plan.deadline || plan.end <= plan.start || plan.deadline < plan.end || plan.deadline.slice(0, 10) !== order.due) reasons.push('Jadwal produksi dan tenggat pengiriman belum sesuai.');
   const startTime = plan.start?.slice(11, 16);

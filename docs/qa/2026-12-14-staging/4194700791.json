@@ -1,0 +1,190 @@
+{
+  "run": "4194700791",
+  "day": "2026-12-14",
+  "checks": [
+    {
+      "step": "cloud",
+      "tables": 34,
+      "rls": true,
+      "realtime": true
+    },
+    {
+      "step": "buckets"
+    },
+    {
+      "step": "api_health",
+      "schema": "202612140001_member_text_size"
+    },
+    {
+      "step": "msedge",
+      "version": "159.0.4402.55",
+      "width": 1440
+    },
+    {
+      "step": "chrome",
+      "version": "158.0.8127.109",
+      "width": 390
+    },
+    {
+      "step": "owner_provisioned"
+    },
+    {
+      "step": "owner_login"
+    },
+    {
+      "step": "admin_provisioned"
+    },
+    {
+      "step": "admin_login"
+    },
+    {
+      "step": "no_auto_membership"
+    },
+    {
+      "step": "one_business_two_members",
+      "label": "Dapur QA 4194700791"
+    },
+    {
+      "step": "reports_unavailable_by_default"
+    },
+    {
+      "step": "finance_granted"
+    },
+    {
+      "step": "sdk_subscription_0"
+    },
+    {
+      "step": "sdk_subscription_1"
+    },
+    {
+      "step": "ui_login_0"
+    },
+    {
+      "step": "ui_login_1"
+    },
+    {
+      "step": "menu_ui_upload",
+      "ownerPixels": 712
+    },
+    {
+      "step": "mobile_photo_without_reload",
+      "pixels": 712
+    },
+    {
+      "step": "menu_private_webp",
+      "bothAccounts": true,
+      "ttl": 300
+    },
+    {
+      "step": "order_draft",
+      "portions": 10,
+      "price": 25000
+    },
+    {
+      "step": "finance_view_0"
+    },
+    {
+      "step": "finance_view_1"
+    },
+    {
+      "step": "admin_dp_ui"
+    },
+    {
+      "step": "dp_before_invoice",
+      "cash": 100000,
+      "receivables": 0,
+      "invoice": 0
+    },
+    {
+      "step": "dp_owner_without_reload"
+    },
+    {
+      "step": "synthetic_payment_attachment",
+      "ttl": 60
+    },
+    {
+      "step": "confirm_replay",
+      "stock": 9000,
+      "taskCount": 1,
+      "portionsRemaining": 50
+    },
+    {
+      "step": "invoice",
+      "cash": 100000,
+      "receivables": 150000,
+      "invoice": 250000
+    },
+    {
+      "step": "instalment_replay",
+      "cash": 150000,
+      "receivables": 100000,
+      "invoice": 250000
+    },
+    {
+      "step": "paid",
+      "cash": 250000,
+      "receivables": 0,
+      "invoice": 250000
+    },
+    {
+      "step": "refund",
+      "cash": 235000,
+      "receivables": 15000,
+      "invoice": 250000
+    },
+    {
+      "step": "settled",
+      "cash": 250000,
+      "receivables": 0,
+      "invoice": 250000
+    },
+    {
+      "step": "settled_after_reload_0"
+    },
+    {
+      "step": "settled_after_reload_1"
+    },
+    {
+      "step": "production_handover",
+      "stock": 9000
+    },
+    {
+      "step": "database_totals",
+      "invoices": 1,
+      "billed": 250000,
+      "entries": 5,
+      "net": 250000,
+      "consumed": 1,
+      "confirmations": 1,
+      "files": 2,
+      "tasks": 1,
+      "deliveries": 1
+    },
+    {
+      "step": "permission_revocation"
+    },
+    {
+      "step": "both_realtime_subscribers",
+      "ownerSignals": 14,
+      "adminSignals": 14,
+      "lastRevision": 19
+    },
+    {
+      "step": "expired_and_renewed",
+      "age": 68,
+      "oldStatus": 400
+    }
+  ],
+  "issues": [
+    {
+      "name": "admin_photo_live",
+      "type": "live_event",
+      "line": "26"
+    },
+    {
+      "name": "dp_owner_live",
+      "type": "live_event",
+      "line": "26"
+    }
+  ]
+}
