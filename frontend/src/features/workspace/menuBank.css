@@ -1,0 +1,122 @@
+.workspace-shell:has(.menu-bank,.menu-editor) {background:white}
+.workspace-main:has(.menu-bank,.menu-editor) {
+  padding:10px 20px calc(124px + env(safe-area-inset-bottom));
+  grid-template-columns:minmax(0,1fr);
+  color:#202822;
+  background:url('../../assets/fbd81c3e1ee05744.svg') right top / 30% auto no-repeat,
+    url('../../assets/page2/menu-bingkai-mobile.svg') center bottom / 100% 100% no-repeat;
+}
+.workspace-main:has(.menu-editor) {
+  padding-top:26px;
+  background-image:url('../../assets/e54ddff907cd80fb.svg'),url('../../assets/de0efafa28ada9ce.svg');
+}
+.menu-bank,.menu-editor {font:400 16px/1.4375 Nunito,sans-serif;overflow-wrap:anywhere;min-width:0}
+.menu-bank :where(h1,h2,p),.menu-editor :where(h1,h2,p) {margin:0}
+.workspace-main .menu-bank h1 {font:700 26px/32px Nunito,sans-serif}
+.menu-bank > p {color:#566253;margin:5px 0 12px;position:relative}
+.menu-bank > p::after {content:"";position:absolute;top:calc(100% + 5px);left:0;width:100%;height:4px;background:url('../../assets/settings-m-HeritageAksenJudul.svg') left top / 350px 4px no-repeat}
+.bank-columns,.bank-columns aside,.bank-card,.recipe-bank {display:grid;gap:12px;align-items:start;align-content:start;grid-template-columns:minmax(0,1fr)}
+.bank-card {padding:16px;border:1px solid #e2e8dc;border-radius:16px;background:white}
+.bank-search {padding:0 14px 0 44px;width:100%;min-width:0;height:48px;border:1px solid #e2e8dc;border-radius:10px;background:white url('../../assets/order-search.svg') 13px center / 20px 20px no-repeat}
+.bank-search::placeholder {color:#53634f;opacity:1}
+.bank-banner,.bank-story {display:flex;gap:10px;align-items:center;justify-content:space-between;background:#f6f3e9;border-radius:20px;min-height:146px;padding:8px 12px 8px 16px;color:#263d29}
+.bank-banner>div {align-self:flex-start;padding-top:10px}
+.bank-banner img {height:130px;width:86.67px;object-fit:cover;border-radius:16px}
+.bank-banner b {display:block;font:600 17px/21px Inter,sans-serif}
+.bank-banner p {color:#54614f;font:400 14px/17px Inter,sans-serif;margin-top:19px}
+.workspace-main .bank-columns a:not(.action,.workspace-card) {display:flex;text-decoration:none;font-weight:700;align-items:center;gap:12px}
+.bank-product {position:relative;padding-top:14px;border-top:1px solid #e2e8dc;min-height:63px}
+.bank-product>span {display:grid;gap:2px;flex:1;min-width:0}
+.bank-product span span {font-weight:400;color:#556451;line-height:21px}
+.bank-product img {width:88px;height:78px;object-fit:cover;border-radius:12px;max-width:36%}
+.bank-results .bank-product:first-of-type {border:none;padding:10px 12px;border-radius:15px;background:#f0f4eb;min-height:98px}
+.bank-product i,.bank-actions a:not(.bank-primary)::after {font:800 22px/31px Nunito,sans-serif;color:#3b5c3d;margin-left:auto}
+.workspace-main .menu-bank h2 {font:700 20px/28px Nunito,sans-serif}
+.bank-primary {color:white;background:#3b5c3d;min-height:42px;border-radius:10px;padding:9px 14px;justify-content:center;border:none;font-weight:700;cursor:pointer}
+.bank-primary:hover {background:#29472e}
+.bank-primary:disabled {opacity:.6;cursor:progress}
+.bank-actions a:not(.bank-primary) {min-height:50px}
+.bank-actions .bank-primary {min-height:42px;padding-block:9px;line-height:23px}
+.bank-actions a:not(.bank-primary)::after {content:'›'}
+.bank-story {min-height:150px;background:#f5f1e7;border-radius:18px;font-size:14px;line-height:19px}
+.workspace-main .bank-story h2 {font:600 20px/26px Lora,serif;margin-bottom:6px}
+.bank-story img {width:86.67px;height:130px;object-fit:cover;border-radius:16px}
+.recipe-bank summary {cursor:pointer}
+@media(min-width:1024px) {
+  .workspace-main:has(.menu-bank,.menu-editor) {padding:10px 32px 40px;background-image:url('../../assets/10152a196318e9b3.svg'),url('../../assets/page2/menu-bingkai-desktop.svg')}
+  .workspace-shell:has(.menu-bank,.menu-editor) .workspace-top--detail > span {text-transform:none;font:700 14px/24px Nunito,sans-serif}
+  .workspace-main .menu-bank h1 {font-size:32px;line-height:40px}
+  .menu-bank>p::after {background-image:url('../../assets/settings-d-HeritageAksenJudul.svg');background-size:1124px 4px}
+  .bank-columns {grid-template-columns:minmax(0,1fr) minmax(270px,31.5%);gap:24px}
+  .bank-card {padding:22px}
+  .bank-columns aside {gap:20px}
+  .bank-actions {padding:22px}
+  .bank-banner {min-height:188px}
+  .bank-banner>div {padding-top:32px}
+  .bank-banner img {height:172px;width:114.667px}
+  .bank-banner p {margin-top:17px;font-size:14px;line-height:18px}
+  .bank-results .bank-product:first-of-type {min-height:125px}
+  .bank-product img {width:144px;height:105px}
+  .bank-story {min-height:210px;margin-top:-1px}
+  .bank-story>div {align-self:flex-start;padding-top:9px}
+  .bank-story img {width:126.67px;height:190px;max-width:42%}
+}
+.workspace-main .menu-editor h1 {font:700 28px/38px Nunito,sans-serif}
+.menu-editor>p {line-height:22px;margin:12px 0}
+.menu-editor form,.menu-entry,.menu-editor aside {display:grid;gap:12px;align-content:start;grid-template-columns:minmax(0,1fr)}
+.menu-entry>label,.menu-kind {display:grid;gap:4px;font-size:15px;line-height:20px;font-weight:700}
+.menu-entry>label input {border-radius:12px;border:1px solid #dbe3d5;background:#faf8f1;min-width:0;width:100%;height:48px;padding:0 12px;font:400 16px/22px Nunito,sans-serif}
+.menu-editor input::placeholder {color:#536854;opacity:1}
+.menu-editor :where(button,select) {cursor:pointer}
+.menu-kind,.menu-parts,.menu-guide,.menu-upload {color:#305338}
+.menu-kind {font-size:14px;line-height:17px;gap:6px}
+.menu-kind>div {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.menu-kind button {border:1px solid #bacdb1;border-radius:10px;min-height:41px;background:white;font-weight:700}
+.menu-kind button[aria-pressed=true] {background:#e5efde}
+.menu-parts,.menu-guide {background:#f8f5ed;border-radius:16px;display:grid;gap:8px;padding:12px;grid-template-columns:minmax(0,1fr);font-size:14px;line-height:17px}
+.workspace-main .menu-editor h2 {font:700 18px/22px Nunito,sans-serif}
+.menu-part {display:grid;position:relative;grid-template-columns:1fr 1fr;padding:0 9px;background:white;gap:10px;align-items:center;min-height:39px;border-radius:14px}
+.menu-part input,.menu-part select {background:none;border:0;min-width:0;width:100%;height:39px;padding:0;appearance:none;color:#536b4c}
+.menu-part input,.menu-part input::placeholder {font:700 16px/19px Nunito,sans-serif;color:#305338;padding-right:10px}
+.menu-part button {position:absolute;right:0;top:0;width:28px;height:39px;background:transparent;border:none;font-size:18px}
+@media(hover:hover) {.menu-part:not(:hover,:focus-within) button {opacity:0}}
+.menu-parts .add-part {background:#e9efdf;border-radius:14px;text-align:left;font:700 16px/19px Nunito,sans-serif;padding:10px;border:none}
+.menu-upload {display:grid;position:relative;padding:12px;gap:8px;font:700 16px/19px Nunito,sans-serif;background:#f0f4eb;border-radius:14px;cursor:pointer}
+.menu-upload span {background:white;border:1px solid #bacdb1;border-radius:14px;padding:10px;font:400 14px/17px Nunito,sans-serif}
+.menu-upload b {display:block;font:700 16px/19px Nunito,sans-serif;margin-bottom:4px}
+.menu-upload input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.menu-upload:focus-within {outline:2px solid #385b39}
+.menu-recipe,.menu-recipe fieldset,.menu-recipe label {min-width:0}
+.menu-recipe {margin-top:12px}
+.workspace-main:has(.menu-editor,.menu-bank) {
+  background-position:right top,center -64px;
+  background-size: min(300px,35%) auto,100% 100svh;
+}
+.menu-kind,.menu-parts,.menu-guide,.menu-upload,.menu-upload span,.menu-part input,.menu-part input::placeholder,.menu-parts .add-part,.menu-upload b,.workspace-main .menu-editor h2 {font-family:Inter,sans-serif}
+.menu-kind,.menu-parts .add-part,.menu-upload,.menu-upload b,.menu-part input,.menu-part input::placeholder,.workspace-main .menu-editor h2 {font-weight:600}
+.menu-entry>label input,.menu-editor .bank-primary,.bank-actions .bank-primary {font-family:Nunito,sans-serif}
+@media(max-width:1023px) {
+  .menu-editor form,.menu-entry,.menu-editor aside {min-width:0}
+  .menu-entry,.menu-editor aside {display:contents}
+  .menu-guide {display:none}
+  .menu-upload {grid-row:2}
+}
+@media(min-width:1024px) {
+  .workspace-main:has(.menu-bank) {background-position:right top,center -68px}
+  .workspace-main:has(.menu-editor) {background-position:right top,center -110px}
+  .workspace-shell:has(.menu-editor) .workspace-top {width:min(1080px,calc(100% - 64px));justify-self:center;margin-top:42px;border-radius:16px}
+  .workspace-main:has(.menu-editor) {padding-top:12px;background-image:url('../../assets/10152a196318e9b3.svg'),url('../../assets/205ec70a04da89eb.svg')}
+  .menu-editor {width:min(1080px,100%);margin-inline:auto}
+  .menu-editor>p {margin:14px 0}
+  .menu-editor form {grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+  .menu-entry,.menu-editor aside {border-radius:16px;border:1px solid #e3e6dc;box-shadow:0 6px 18px #2237240d;padding:20px 22px;gap:14px;align-self:start;background:white}
+  .menu-entry {background:linear-gradient(white,#f5f1e8 725px,white)}
+  .menu-kind {gap:6px;margin-bottom:0}
+  .menu-guide {background:#f6f2e5;padding:18px}
+  .menu-guide p {line-height:19px;color:#4f5849}
+  .menu-editor .bank-primary {justify-self:start;width:166px;min-height:44px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .bank-product,.bank-primary,.menu-kind button {transition:background-color .2s ease-out}
+  .bank-product:hover {background:#f6f8f3}
+}

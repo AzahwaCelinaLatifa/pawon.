@@ -1,0 +1,65 @@
+.workspace-main:has(.role-home) {background:white url('../../assets/worker-PawonLatarOrganik.svg') center/100% 100svh no-repeat fixed; gap:12px; color:#202822; padding:10px 20px 110px}
+.workspace-main:has(.admin-home) {background-image:url('../../assets/admin-PawonLatarOrganik.svg')}
+.workspace-shell:has(.role-home) .workspace-top {height:64px; background:white; padding:10px 20px}
+.workspace-shell:has(.role-home) .workspace-top .brand {width:106px}
+.workspace-main .role-title h1 {font:700 26px/32px Nunito,sans-serif}
+.role-title p {margin-top:5px; color:#566653; line-height:23px; position:relative}
+.role-title p:after {content:''; position:absolute; width:35px; height:4px; left:0; top:28px; background:url('../../assets/settings-m-HeritageAksenJudul.svg') no-repeat}
+.workspace-main:has(.role-home) h2 {font:700 20px/28px Nunito,sans-serif}
+.workspace-main:has(.role-home) .role-title + h2 {line-height:24px}
+.role-home {display:grid; gap:12px; align-items:start}
+.role-hero,.role-box {display:grid; gap:12px; padding:16px; border-radius:16px; overflow-wrap:anywhere}
+.worker-home .role-hero {min-height:191px; align-content:start}
+.role-box:has(.role-progress) + .role-queue {margin-top:0}
+.admin-home .role-box {min-height:188px}
+.role-hero {position:relative; overflow:hidden; line-height:22px; background:#29472f url('../../assets/admin-ProduksiHariIni.svg') center/cover no-repeat; color:white}
+.worker-home .role-hero {background-image:url('../../assets/worker-TugasBerikutnya.svg')}
+.workspace-main .role-hero h2 {font:700 28px/34px Nunito,sans-serif}
+.role-hero:before {content:''; opacity:.14; pointer-events:none; width:104px; height:104px; position:absolute; bottom:0; right:0;
+ background:url('../../assets/home-d-Group.svg') 5px 2px/31px 31px no-repeat,url('../../assets/home-d-Group1.svg') 59px 2px/31px 31px no-repeat,
+ url('../../assets/home-d-Group2.svg') 32px 29px/31px 31px no-repeat,url('../../assets/home-d-Group.svg') 5px 56px/31px 31px no-repeat,
+ url('../../assets/home-d-Group4.svg') 59px 56px/31px 31px no-repeat,url('../../assets/home-d-Group5.svg') 32px 82px/31px 31px no-repeat}
+.role-hero > b,.role-box > b {letter-spacing:.08em; text-transform:uppercase; font-size:14px; line-height:17px}
+.role-box > b {color:#3b5c3d}
+.role-bar {background:#e4eadf; height:10px; border-radius:20px; overflow:hidden}
+.role-bar div {height:100%; background:#e8b55a; border-radius:inherit}
+.role-progress {display:flex; align-items:center; gap:20px; margin-bottom:8px}
+.role-progress .home-ring b {background:white}
+.role-box {background:white; border:1px solid #dfe5de}
+.workspace-main .role-home a,.workspace-main a.daily-link {text-decoration:none}
+.role-action,.daily-link {display:flex; align-items:center; justify-content:center; padding:10px 15px; min-height:50px; font-weight:700; border-radius:10px; background:#3b5c3d; color:white}
+.role-hero .role-action {justify-self:start; background:white; color:#29472f}
+.daily-link {background:#e8efe2; justify-content:start; color:#35573f; min-height:43px}
+.role-row {display:flex; width:100%; text-align:left; gap:12px; align-items:center; min-height:75px; padding-block:12px; line-height:23px; font-weight:700}
+.role-row + .role-row {border-top:1px solid #e5e7e1}
+.role-row img {width:22px}
+.role-row span {flex:1}
+.role-row small {display:block; font-size:16px; margin-top:2px; color:#566653; line-height:21px; font-weight:400}
+.role-guidance > p {margin-top:16px}
+.role-guidance > div {margin-top:18px; background:#f5f1e7; display:flex; align-items:center; gap:14px; padding:10px 12px 10px 16px; border-radius:16px; font-size:14px}
+.role-guidance strong {display:block; margin-bottom:8px; font:600 20px/26px Lora,serif}
+.role-guidance > div img {width:min(36%,86.67px); height:130px; object-fit:cover; border-radius:16px}
+@media(min-width:1024px) {
+  .role-guidance > div img {width:min(40%,126.67px); height:190px}
+}
+.simple-home .role-box {gap:0}
+.simple-home .role-row {min-height:89px}
+.simple-home .role-box .role-row {font-size:20px}
+@media(min-width:1024px) {
+  .workspace-shell:has(.role-home) .workspace-top {height:68px; padding:12px 24px}
+  .workspace-main:has(.role-home) {padding:10px 32px 32px; background-image:url('../../assets/worker-d-PawonLatarOrganik.svg')}
+  .workspace-main:has(.admin-home) {background-image:url('../../assets/admin-d-PawonLatarOrganik.svg')}
+  .workspace-main .role-title h1 {font-size:32px; line-height:40px}
+  .role-home {grid-template-columns:minmax(0,1fr) minmax(300px,31.5%); gap:20px 24px}
+  .role-box,.role-hero {padding:22px}
+  .role-action {min-height:42px}
+  .workspace-main:has(.role-home) .role-title + h2 {font-size:24px; line-height:29px}
+  .role-queue {position:relative; top:-20px}
+  .role-home .role-hero {min-height:162px}
+  .worker-home .role-hero {min-height:195px}
+  .role-queue .role-row {min-height:91px}
+}
+@media(max-width:1023px) {
+  .simple-home .role-box {padding-block:6px}
+  .admin-home .role-queue {margin-top:-12px; margin-bottom:-12px}
+}

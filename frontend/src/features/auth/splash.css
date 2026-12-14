@@ -1,0 +1,27 @@
+.splash {
+  display: grid;
+  min-height: 100svh;
+  align-content: center;
+  justify-items: center;
+  padding: 40px 20px 0;
+  background:
+    url('../../assets/page2/splash-daun-atas-mobile.svg') left top no-repeat,
+    url('../../assets/page2/splash-motif-mobile.svg') right 0 top 18svh no-repeat,
+    url('../../assets/page2/splash-daun-bawah-mobile.svg') right bottom no-repeat,
+    url('../../assets/page2/splash-bingkai-mobile.svg') center / 100% 100% no-repeat,
+    linear-gradient(#f8f8ef,#fffdf6 60%,#eff4e6);
+}
+.splash .brand { width: min(232px,100%); }
+.splash p { margin: 48px 0 38px; font: 600 22px/44px Lora,serif; text-align: center; }
+.splash::after { content:''; width:96px; height:5px; border-radius:3px; background:linear-gradient(to right,var(--green) 60px,#d9ceaf 60px); }
+@media (min-width:960px) {
+  .splash {
+    background-image: url('../../assets/page2/splash-daun-atas-desktop.svg'),
+      url('../../assets/page2/splash-motif-desktop.svg'),
+      url('../../assets/page2/splash-daun-bawah-desktop.svg'),
+      url('../../assets/page2/splash-bingkai-desktop.svg'),
+      linear-gradient(#f8f8ef,#fffdf6 60%,#eff4e6);
+  }
+  .splash .brand { width:340px; }
+  .splash p { font-size:32px; margin-top:32px; }
+}

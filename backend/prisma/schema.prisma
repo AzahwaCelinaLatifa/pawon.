@@ -1,0 +1,592 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Business {
+  id                             String                @id
+  name                           String
+  revision                       Int                   @default(0)
+  data                           Json
+  members                        Member[]
+  invites                        Invite[]
+  events                         Change[]
+  signal                         WorkspaceSignal?
+  Customer_businessId            Customer[]            @relation("Customer_businessId")
+  Ingredient_businessId          Ingredient[]          @relation("Ingredient_businessId")
+  Menu_businessId                Menu[]                @relation("Menu_businessId")
+  CustomerOrder_businessId       CustomerOrder[]       @relation("CustomerOrder_businessId")
+  ProductionTask_businessId      ProductionTask[]      @relation("ProductionTask_businessId")
+  KitchenIssue_businessId        KitchenIssue[]        @relation("KitchenIssue_businessId")
+  Purchase_businessId            Purchase[]            @relation("Purchase_businessId")
+  Payment_businessId             Payment[]             @relation("Payment_businessId")
+  StockMovement_businessId       StockMovement[]       @relation("StockMovement_businessId")
+  DailyMenu_businessId           DailyMenu[]           @relation("DailyMenu_businessId")
+  Recipe_businessId              Recipe[]              @relation("Recipe_businessId")
+  RecipeItem_businessId          RecipeItem[]          @relation("RecipeItem_businessId")
+  OrderItem_businessId           OrderItem[]           @relation("OrderItem_businessId")
+  StockReservation_businessId    StockReservation[]    @relation("StockReservation_businessId")
+  CapacityReservation_businessId CapacityReservation[] @relation("CapacityReservation_businessId")
+  ProductionBatch_businessId     ProductionBatch[]     @relation("ProductionBatch_businessId")
+  Delivery_businessId            Delivery[]            @relation("Delivery_businessId")
+  DeliveryEvent_businessId       DeliveryEvent[]       @relation("DeliveryEvent_businessId")
+  Notification_businessId        Notification[]        @relation("Notification_businessId")
+  MemberPreference_businessId    MemberPreference[]    @relation("MemberPreference_businessId")
+  OrderEvent_businessId          OrderEvent[]          @relation("OrderEvent_businessId")
+  FeasibilityRun_businessId      FeasibilityRun[]      @relation("FeasibilityRun_businessId")
+  Scenario_businessId            Scenario[]            @relation("Scenario_businessId")
+  Decision_businessId            Decision[]            @relation("Decision_businessId")
+  Resource_businessId            Resource[]            @relation("Resource_businessId")
+  RecipeStep_businessId          RecipeStep[]          @relation("RecipeStep_businessId")
+  Assignment_businessId          Assignment[]          @relation("Assignment_businessId")
+  Invoice_businessId             Invoice[]             @relation("Invoice_businessId")
+  MemberSkill_businessId         MemberSkill[]         @relation("MemberSkill_businessId")
+}
+
+model WorkspaceSignal {
+  id       String   @id
+  revision Int
+  business Business @relation(fields: [id], references: [id])
+}
+
+model Member {
+  businessId                   String
+  userId                       String
+  ProductionTask_assignee      ProductionTask[]      @relation("ProductionTask_assignee")
+  KitchenIssue_author          KitchenIssue[]        @relation("KitchenIssue_author")
+  CapacityReservation_assignee CapacityReservation[] @relation("CapacityReservation_assignee")
+  ProductionBatch_actor        ProductionBatch[]     @relation("ProductionBatch_actor")
+  DeliveryEvent_actor          DeliveryEvent[]       @relation("DeliveryEvent_actor")
+  Notification_userId          Notification[]        @relation("Notification_userId")
+  MemberPreference_userId      MemberPreference[]    @relation("MemberPreference_userId")
+  OrderEvent_actorId           OrderEvent[]          @relation("OrderEvent_actorId")
+  FeasibilityRun_actorId       FeasibilityRun[]      @relation("FeasibilityRun_actorId")
+  Decision_actorId             Decision[]            @relation("Decision_actorId")
+  Assignment_userId            Assignment[]          @relation("Assignment_userId")
+  MemberSkill_userId           MemberSkill[]         @relation("MemberSkill_userId")
+  name                         String
+  role                         String
+  active                       Boolean               @default(true)
+  business                     Business              @relation(fields: [businessId], references: [id])
+
+  @@id([businessId, userId])
+  @@unique([businessId, name])
+}
+
+model Invite {
+  digest     String   @id
+  businessId String
+  email      String
+  role       String
+  expires    DateTime
+  business   Business @relation(fields: [businessId], references: [id])
+}
+
+model Change {
+  businessId String
+  userId     String
+  requestId  String
+  revision   Int
+  operation  String
+  digest     String
+  createdAt  DateTime @default(now())
+  business   Business @relation(fields: [businessId], references: [id])
+
+  @@id([businessId, userId, requestId])
+  @@unique([businessId, revision])
+}
+
+model Customer {
+  businessId               String
+  id                       String
+  name                     String
+  subscription             String
+  position                 Int
+  extra                    Json
+  business                 Business        @relation("Customer_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  CustomerOrder_customerId CustomerOrder[] @relation("CustomerOrder_customerId")
+  CustomerOrder_payerId    CustomerOrder[] @relation("CustomerOrder_payerId")
+  Invoice_customerId       Invoice[]       @relation("Invoice_customerId")
+
+  @@id([businessId, id])
+}
+
+model Ingredient {
+  businessId                    String
+  id                            String
+  name                          String
+  unit                          String
+  stock                         Float
+  price                         Float?
+  position                      Int
+  extra                         Json
+  business                      Business           @relation("Ingredient_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  Purchase_ingredientId         Purchase[]         @relation("Purchase_ingredientId")
+  StockMovement_ingredientId    StockMovement[]    @relation("StockMovement_ingredientId")
+  RecipeItem_ingredientId       RecipeItem[]       @relation("RecipeItem_ingredientId")
+  StockReservation_ingredientId StockReservation[] @relation("StockReservation_ingredientId")
+
+  @@id([businessId, id])
+}
+
+model Menu {
+  businessId           String
+  id                   String
+  name                 String
+  price                BigInt
+  ingredients          Json
+  batchSize            Int
+  wholeBatch           Boolean
+  bufferPercent        Float
+  recipeVersion        Int?
+  photo                String?
+  position             Int
+  extra                Json
+  business             Business        @relation("Menu_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  CustomerOrder_menuId CustomerOrder[] @relation("CustomerOrder_menuId")
+  DailyMenu_menuId     DailyMenu[]     @relation("DailyMenu_menuId")
+  Recipe_menuId        Recipe[]        @relation("Recipe_menuId")
+  OrderItem_menuId     OrderItem[]     @relation("OrderItem_menuId")
+
+  @@id([businessId, id])
+}
+
+model CustomerOrder {
+  businessId                    String
+  id                            String
+  name                          String
+  customerId                    String
+  menuId                        String
+  due                           DateTime              @db.Date
+  portions                      Int
+  status                        String
+  kind                          String
+  payerId                       String?
+  previousOrderId               String?
+  invoice                       BigInt?
+  reservation                   Json?
+  offer                         Json?
+  production                    Json?
+  fulfillment                   Json?
+  position                      Int
+  extra                         Json
+  business                      Business              @relation("CustomerOrder_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  customerIdRef                 Customer              @relation("CustomerOrder_customerId", fields: [businessId, customerId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+  menuIdRef                     Menu                  @relation("CustomerOrder_menuId", fields: [businessId, menuId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+  payerIdRef                    Customer?             @relation("CustomerOrder_payerId", fields: [businessId, payerId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+  previousOrderIdRef            CustomerOrder?        @relation("CustomerOrder_previousOrderId", fields: [businessId, previousOrderId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+  CustomerOrder_previousOrderId CustomerOrder[]       @relation("CustomerOrder_previousOrderId")
+  ProductionTask_orderId        ProductionTask[]      @relation("ProductionTask_orderId")
+  Payment_orderId               Payment[]             @relation("Payment_orderId")
+  StockMovement_orderId         StockMovement[]       @relation("StockMovement_orderId")
+  OrderItem_orderId             OrderItem[]           @relation("OrderItem_orderId")
+  StockReservation_orderId      StockReservation[]    @relation("StockReservation_orderId")
+  CapacityReservation_orderId   CapacityReservation[] @relation("CapacityReservation_orderId")
+  ProductionBatch_orderId       ProductionBatch[]     @relation("ProductionBatch_orderId")
+  Delivery_orderId              Delivery[]            @relation("Delivery_orderId")
+  DeliveryEvent_orderId         DeliveryEvent[]       @relation("DeliveryEvent_orderId")
+  OrderEvent_orderId            OrderEvent[]          @relation("OrderEvent_orderId")
+  FeasibilityRun_orderId        FeasibilityRun[]      @relation("FeasibilityRun_orderId")
+  Decision_orderId              Decision[]            @relation("Decision_orderId")
+  Invoice_orderId               Invoice[]             @relation("Invoice_orderId")
+
+  @@id([businessId, id])
+  @@index([businessId, status, due], map: "pawon_order_due")
+  @@index([businessId, customerId, due], map: "pawon_customer_orders")
+}
+
+model ProductionTask {
+  businessId        String
+  id                String
+  name              String
+  assignee          String
+  due               DateTime       @db.Date
+  status            String
+  orderId           String?
+  position          Int
+  extra             Json
+  business          Business       @relation("ProductionTask_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  orderIdRef        CustomerOrder? @relation("ProductionTask_orderId", fields: [businessId, orderId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+  assigneeRef       Member         @relation("ProductionTask_assignee", fields: [businessId, assignee], references: [businessId, name], onDelete: NoAction, onUpdate: NoAction)
+  Assignment_taskId Assignment[]   @relation("Assignment_taskId")
+
+  @@id([businessId, id])
+  @@index([businessId, assignee, due], map: "pawon_task_day")
+}
+
+model KitchenIssue {
+  businessId String
+  id         String
+  name       String
+  author     String
+  position   Int
+  extra      Json
+  business   Business @relation("KitchenIssue_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  authorRef  Member   @relation("KitchenIssue_author", fields: [businessId, author], references: [businessId, name], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([businessId, id])
+}
+
+model Purchase {
+  businessId         String
+  id                 String
+  ingredientId       String
+  quantity           Float
+  price              Float
+  terms              String
+  received           Boolean
+  paid               Boolean?
+  position           Int
+  extra              Json
+  business           Business   @relation("Purchase_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  ingredientIdRef    Ingredient @relation("Purchase_ingredientId", fields: [businessId, ingredientId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+  Payment_purchaseId Payment[]  @relation("Payment_purchaseId")
+
+  @@id([businessId, id])
+}
+
+model Payment {
+  businessId    String
+  id            String
+  name          String
+  due           DateTime       @db.Date
+  type          String
+  amount        BigInt
+  orderId       String?
+  purchaseId    String?
+  allocationId  String?
+  method        String?
+  kind          String?
+  position      Int
+  extra         Json
+  business      Business       @relation("Payment_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  orderIdRef    CustomerOrder? @relation("Payment_orderId", fields: [businessId, orderId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+  purchaseIdRef Purchase?      @relation("Payment_purchaseId", fields: [businessId, purchaseId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([businessId, id])
+  @@index([businessId, due, type], map: "pawon_cashflow")
+  @@index([businessId, orderId], map: "pawon_payment_order")
+  @@index([businessId, purchaseId], map: "pawon_payment_purchase")
+}
+
+model StockMovement {
+  businessId      String
+  id              String
+  name            String
+  ingredientId    String
+  orderId         String?
+  at              DateTime       @db.Timestamptz(3)
+  quantity        Float?
+  before          Float?
+  after           Float?
+  position        Int
+  extra           Json
+  business        Business       @relation("StockMovement_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  ingredientIdRef Ingredient     @relation("StockMovement_ingredientId", fields: [businessId, ingredientId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+  orderIdRef      CustomerOrder? @relation("StockMovement_orderId", fields: [businessId, orderId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([businessId, id])
+  @@index([businessId, ingredientId, at], map: "pawon_stock_history")
+}
+
+model DailyMenu {
+  businessId String
+  id         String
+  day        DateTime @db.Date
+  name       String
+  menuId     String?
+  position   Int
+  extra      Json
+  business   Business @relation("DailyMenu_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  menuIdRef  Menu?    @relation("DailyMenu_menuId", fields: [businessId, menuId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([businessId, id])
+  @@index([businessId, day], map: "pawon_daily")
+}
+
+model Recipe {
+  businessId          String
+  id                  String
+  menuId              String
+  version             Int
+  batchSize           Int
+  wholeBatch          Boolean
+  bufferPercent       Float
+  replacedAt          DateTime?    @db.Timestamptz(3)
+  business            Business     @relation("Recipe_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  menuIdRef           Menu         @relation("Recipe_menuId", fields: [businessId, menuId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+  RecipeItem_recipeId RecipeItem[] @relation("RecipeItem_recipeId")
+  OrderItem_recipeId  OrderItem[]  @relation("OrderItem_recipeId")
+  RecipeStep_recipeId RecipeStep[] @relation("RecipeStep_recipeId")
+
+  @@id([businessId, id])
+  @@unique([businessId, menuId, version])
+}
+
+model RecipeItem {
+  businessId      String
+  id              String
+  recipeId        String
+  ingredientId    String
+  quantity        Float
+  yieldPercent    Float
+  business        Business   @relation("RecipeItem_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  recipeIdRef     Recipe     @relation("RecipeItem_recipeId", fields: [businessId, recipeId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+  ingredientIdRef Ingredient @relation("RecipeItem_ingredientId", fields: [businessId, ingredientId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([businessId, id])
+}
+
+model OrderItem {
+  businessId  String
+  id          String
+  orderId     String
+  menuId      String
+  portions    Int
+  unitPrice   BigInt?
+  recipeId    String?
+  business    Business      @relation("OrderItem_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  orderIdRef  CustomerOrder @relation("OrderItem_orderId", fields: [businessId, orderId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+  menuIdRef   Menu          @relation("OrderItem_menuId", fields: [businessId, menuId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+  recipeIdRef Recipe?       @relation("OrderItem_recipeId", fields: [businessId, recipeId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([businessId, id])
+}
+
+model StockReservation {
+  businessId      String
+  id              String
+  orderId         String
+  ingredientId    String
+  quantity        Float
+  status          String
+  business        Business      @relation("StockReservation_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  orderIdRef      CustomerOrder @relation("StockReservation_orderId", fields: [businessId, orderId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+  ingredientIdRef Ingredient    @relation("StockReservation_ingredientId", fields: [businessId, ingredientId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([businessId, id])
+  @@index([businessId, ingredientId, status], map: "pawon_stock_allocated")
+}
+
+model CapacityReservation {
+  businessId  String
+  id          String
+  orderId     String
+  assignee    String
+  equipment   String
+  startsAt    DateTime      @db.Timestamptz(3)
+  endsAt      DateTime      @db.Timestamptz(3)
+  deadline    DateTime      @db.Timestamptz(3)
+  portions    Int
+  active      Boolean
+  business    Business      @relation("CapacityReservation_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  orderIdRef  CustomerOrder @relation("CapacityReservation_orderId", fields: [businessId, orderId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+  assigneeRef Member        @relation("CapacityReservation_assignee", fields: [businessId, assignee], references: [businessId, name], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([businessId, id])
+  @@index([businessId, startsAt, endsAt], map: "pawon_window")
+}
+
+model ProductionBatch {
+  businessId String
+  id         String
+  orderId    String
+  actor      String
+  at         DateTime      @db.Timestamptz(3)
+  portions   Int
+  used       Json
+  reason     String?
+  business   Business      @relation("ProductionBatch_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  orderIdRef CustomerOrder @relation("ProductionBatch_orderId", fields: [businessId, orderId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+  actorRef   Member        @relation("ProductionBatch_actor", fields: [businessId, actor], references: [businessId, name], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([businessId, id])
+}
+
+model Delivery {
+  businessId  String
+  id          String
+  orderId     String
+  stage       String
+  method      String
+  destination String
+  recipient   String?
+  packed      Int
+  business    Business      @relation("Delivery_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  orderIdRef  CustomerOrder @relation("Delivery_orderId", fields: [businessId, orderId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([businessId, id])
+  @@index([businessId, stage], map: "pawon_delivery_stage")
+}
+
+model DeliveryEvent {
+  businessId String
+  id         String
+  orderId    String
+  stage      String
+  actor      String
+  action     String
+  at         DateTime      @db.Timestamptz(3)
+  business   Business      @relation("DeliveryEvent_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  orderIdRef CustomerOrder @relation("DeliveryEvent_orderId", fields: [businessId, orderId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+  actorRef   Member        @relation("DeliveryEvent_actor", fields: [businessId, actor], references: [businessId, name], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([businessId, id])
+}
+
+model Notification {
+  businessId String
+  id         String
+  userId     String
+  itemId     String
+  readAt     DateTime @db.Timestamptz(3)
+  business   Business @relation("Notification_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  userIdRef  Member   @relation("Notification_userId", fields: [businessId, userId], references: [businessId, userId], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([businessId, id])
+  @@unique([businessId, userId, itemId])
+}
+
+model MemberPreference {
+  businessId String
+  id         String
+  userId     String
+  size       String
+  business   Business @relation("MemberPreference_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  userIdRef  Member   @relation("MemberPreference_userId", fields: [businessId, userId], references: [businessId, userId], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([businessId, id])
+}
+
+model OrderEvent {
+  businessId String
+  id         String
+  orderId    String
+  revision   Int
+  actorId    String?
+  action     String
+  status     String
+  at         DateTime      @db.Timestamptz(3)
+  business   Business      @relation("OrderEvent_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  orderIdRef CustomerOrder @relation("OrderEvent_orderId", fields: [businessId, orderId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+  actorIdRef Member?       @relation("OrderEvent_actorId", fields: [businessId, actorId], references: [businessId, userId], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([businessId, id])
+  @@index([businessId, orderId, revision], map: "pawon_order_history")
+}
+
+model FeasibilityRun {
+  businessId     String
+  id             String
+  orderId        String
+  revision       Int
+  actorId        String
+  input          Json
+  result         Json
+  at             DateTime      @db.Timestamptz(3)
+  business       Business      @relation("FeasibilityRun_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  orderIdRef     CustomerOrder @relation("FeasibilityRun_orderId", fields: [businessId, orderId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+  actorIdRef     Member        @relation("FeasibilityRun_actorId", fields: [businessId, actorId], references: [businessId, userId], onDelete: NoAction, onUpdate: NoAction)
+  Scenario_runId Scenario[]    @relation("Scenario_runId")
+
+  @@id([businessId, id])
+  @@index([businessId, orderId, at], map: "pawon_simulation_history")
+}
+
+model Scenario {
+  businessId String
+  id         String
+  runId      String
+  label      String
+  changes    Json
+  result     Json
+  business   Business       @relation("Scenario_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  runIdRef   FeasibilityRun @relation("Scenario_runId", fields: [businessId, runId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([businessId, id])
+}
+
+model Decision {
+  businessId String
+  id         String
+  orderId    String
+  actorId    String?
+  action     String
+  revision   Int
+  reason     String?
+  at         DateTime      @db.Timestamptz(3)
+  business   Business      @relation("Decision_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  orderIdRef CustomerOrder @relation("Decision_orderId", fields: [businessId, orderId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+  actorIdRef Member?       @relation("Decision_actorId", fields: [businessId, actorId], references: [businessId, userId], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([businessId, id])
+  @@index([businessId, orderId, revision], map: "pawon_decisions")
+}
+
+model Resource {
+  businessId            String
+  id                    String
+  name                  String
+  units                 Int
+  calendar              Json
+  business              Business     @relation("Resource_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  RecipeStep_resourceId RecipeStep[] @relation("RecipeStep_resourceId")
+
+  @@id([businessId, id])
+}
+
+model RecipeStep {
+  businessId    String
+  id            String
+  recipeId      String
+  stage         String
+  duration      Int
+  resourceId    String?
+  dependsOn     Json
+  business      Business  @relation("RecipeStep_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  recipeIdRef   Recipe    @relation("RecipeStep_recipeId", fields: [businessId, recipeId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+  resourceIdRef Resource? @relation("RecipeStep_resourceId", fields: [businessId, resourceId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([businessId, id])
+}
+
+model Assignment {
+  businessId String
+  id         String
+  taskId     String
+  userId     String
+  business   Business       @relation("Assignment_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  taskIdRef  ProductionTask @relation("Assignment_taskId", fields: [businessId, taskId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+  userIdRef  Member         @relation("Assignment_userId", fields: [businessId, userId], references: [businessId, userId], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([businessId, id])
+}
+
+model Invoice {
+  businessId    String
+  id            String
+  orderId       String
+  customerId    String
+  total         BigInt
+  status        String
+  business      Business      @relation("Invoice_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  orderIdRef    CustomerOrder @relation("Invoice_orderId", fields: [businessId, orderId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+  customerIdRef Customer      @relation("Invoice_customerId", fields: [businessId, customerId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([businessId, id])
+}
+
+model MemberSkill {
+  businessId String
+  id         String
+  userId     String
+  skill      String
+  business   Business @relation("MemberSkill_businessId", fields: [businessId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  userIdRef  Member   @relation("MemberSkill_userId", fields: [businessId, userId], references: [businessId, userId], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([businessId, id])
+}

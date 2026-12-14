@@ -1,0 +1,87 @@
+.account-frame {
+  --sheet-gap:14px;
+  --action-height:50px;
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:24px;
+  min-height:100svh;
+  padding:28px 20px;
+  color:#202822;
+  background:var(--account-bg);
+  font:400 16px/23px Nunito,sans-serif;
+}
+.account-canvas { position:absolute; inset:0; overflow:hidden; z-index:-1; pointer-events:none; }
+.account-canvas > img { position:absolute; inset:0; width:100%; height:100%; }
+.account-pattern,.account-watermark { position:absolute; overflow:clip; pointer-events:none; }
+.account-pattern { width:260px; height:260px; bottom:-41.6px; right:-46.8px; opacity:.23; }
+.account-watermark { width:95px; height:95px; top:-81px; left:155px; opacity:.15; transform:rotate(180deg); }
+.account-scene { position:relative; overflow:hidden; width:min(350px,100%); aspect-ratio:350/182; border-radius:24px; }
+.account-scene img { width:100%; height:100%; object-fit:cover; }
+.account-sheet,.account-sheet form { display:flex; flex-direction:column; gap:var(--sheet-gap); }
+.account-sheet { position:relative; width:min(100%,480px); padding:24px 22px; border:1px solid #e6e9e3; border-radius:24px; background:var(--paper); }
+.account-frame:not(:has(.account-scene)) { justify-content: center; }
+.account-sheet .brand { width:135px; }
+.account-sheet h1 { font:600 28px/34px Lora,Georgia,serif; color:#29472f; overflow-wrap:anywhere; }
+.account-sheet .form-field { gap:7px; min-width:0; }
+.account-sheet .form-field label { font-size:16px; line-height:21px; }
+.account-sheet .form-field input { padding:14px; min-height:53px; min-width:0; border-radius:10px; }
+.account-sheet .form-field input:not([aria-invalid=true]) { border-color:#e5e7e1; }
+.account-sheet input::placeholder { color:#566253; opacity:1; }
+.account-sheet .action { min-height:var(--action-height); border-radius:12px; }
+.account-sheet .action--primary { border-radius:10px; }
+.account-sheet .action--rust { background:#a85c37; color:white; }
+.account-sheet .action--rust:hover { background:#884621; }
+.account-sheet .account-return { color:#514b36; background:#f5f1e7; border-color:#e1d8c6; }
+.account-sheet .account-return:hover { background:#eee8d9; }
+.account-sheet button:disabled { opacity:.7; cursor:wait; }
+.account-sheet [role=alert] { color:#922f20; }
+@media (min-width:960px) {
+  .account-frame {
+    --sheet-gap:18px;
+    --action-height:42px;
+    flex-direction:row;
+    justify-content:center;
+    gap:32px;
+    padding:44px min(5.28vw,76px);
+    background:var(--account-bg);
+  }
+  .account-scene { width:560px; aspect-ratio:560/378; border-radius:32px; }
+
+  .account-sheet { border-radius:32px; padding:40px 44px; flex:none; }
+  .account-sheet h1 { font-size:38px; line-height:46px; }
+  .account-sheet .form-field label { font-size:15px; }
+  .account-pattern { width:430px; height:430px; right:-77.4px; bottom:-68.8px; }
+  .account-watermark { width:140px; height:140px; left:195px; top:-139px; }
+}
+@keyframes account-dissolve { from { opacity:0; } to { opacity:1; } }
+@media (prefers-reduced-motion:no-preference) {
+  .account-frame, .auth, .welcome { animation:account-dissolve 200ms ease-out both; }
+}
+:is(.account-frame--admin,.account-frame--invite) {
+  --sheet-gap:10px;
+  --action-height:52px;
+  background:var(--account-bg);
+}
+:is(.account-frame--admin,.account-frame--invite) .account-sheet {
+  background:transparent;
+  border:0;
+  width:min(100%,350px);
+  padding:12px 0;
+}
+:is(.account-frame--admin,.account-frame--invite) .action { padding-inline:12px; border-radius:12px; gap:8px; }
+:is(.account-frame--admin,.account-frame--invite) .action span { flex:1; }
+:is(.account-frame--admin,.account-frame--invite) .action img { width:20px; height:20px; }
+:is(.account-frame--admin,.account-frame--invite) .action--outline, .account-frame--admin .account-return { color:#3b5c3d; border-color:#e2ded0; background:#fffdf8; }
+:is(.account-frame--admin,.account-frame--invite) .action--outline:hover { background:#f5f1e7; }
+@media(max-width:959px) {
+  :is(.account-frame--admin,.account-frame--invite) { gap:12px; padding:20px; }
+}
+@media(min-width:960px) {
+  :is(.account-frame--admin,.account-frame--invite) { padding-block:48px; }
+  :is(.account-frame--admin,.account-frame--invite) .account-sheet { flex:1; min-width:0; max-width:520px; padding:0; }
+  :is(.account-frame--admin,.account-frame--invite) .account-scene { flex:none; width:min(48%,560px); }
+  :is(.account-frame--admin,.account-frame--invite) .action { font-size:15px; }
+}

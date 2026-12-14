@@ -1,0 +1,74 @@
+.workspace-shell:has(.home-columns) .workspace-top {background:white; padding:10px 20px; height:64px}
+.workspace-shell:has(.home-columns) .workspace-top .brand {width:112px}
+@media(min-width:1024px) {
+  .workspace-shell:has(.home-columns) .workspace-top {padding:12px 24px; height:68px}
+  .workspace-sidebar:before {content:''; position:absolute; pointer-events:none; opacity:.14; width:104px; height:104px; bottom:90px; right:8px; background:
+    url('../../assets/home-d-Group.svg') 8px 9px / 31px 31px no-repeat,
+    url('../../assets/home-d-Group1.svg') 48px 9px / 31px 31px no-repeat,
+    url('../../assets/home-d-Group2.svg') 28px 29px / 31px 31px no-repeat,
+    url('../../assets/home-d-Group.svg') 8px 49px / 31px 31px no-repeat,
+    url('../../assets/home-d-Group4.svg') 48px 49px / 31px 31px no-repeat,
+    url('../../assets/home-d-Group5.svg') 28px 69px / 31px 31px no-repeat}
+}
+.workspace-main:has(.home-columns) {padding:10px 20px 110px; gap:12px; background:white url('../../assets/page2/pemilik-latar-mobile.svg') center/100% 100svh no-repeat fixed; color:#202822}
+.workspace-main .home-day {font:700 14px/17px Nunito,sans-serif; text-transform:uppercase; letter-spacing:.08em; color:#3b5c3d}
+.workspace-main .home-heading h1 {font:600 26px/32px Lora,serif}
+.home-heading > a {display:none}
+.workspace-main:has(.home-columns) h2 {font:700 20px/24px Nunito,sans-serif}
+.workspace-main .dashboard-tools {margin-top:-2px}
+.dashboard-tools > a {position:relative; min-height:155px; font-size:14px; border-color:#c9d9be; gap:7px}
+.dashboard-tools > a:nth-child(1) {border-color:#33543e; background:#35573f}
+.dashboard-tools > a:nth-child(2) {color:#35573f; background:#e4ecdf}
+.dashboard-tools > a:nth-child(3) {border-color:#e9d4af; background:#f3e8d3; color:#785325}
+.dashboard-tools > a:nth-child(4) {border-color:#e9cbbc; background:#f2e2d9; color:#8a4a31}
+.dashboard-tools > a:after {content:''; position:absolute; top:21px; right:12px; width:20px; height:20px; background:url('../../assets/home-m-IconBack.svg') center/contain no-repeat; transform:rotate(180deg)}
+.dashboard-tools > a:nth-child(2):after {background-image:url('../../assets/home-m-IconBack1.svg')}
+.dashboard-tools > a:nth-child(3):after {background-image:url('../../assets/home-m-IconBack2.svg')}
+.dashboard-tools > a:nth-child(4):after {background-image:url('../../assets/home-m-IconBack3.svg')}
+.dashboard-tools > a strong {line-height:19px}
+@media(max-width:550px){.dashboard-tools > a > span:last-child {max-width:132px}}
+.workspace-main .home-columns a.dashboard-orders:hover {background-color:#29472f;box-shadow:inset 0 0 0 2px #62815f}
+.home-columns,.home-columns > div {display:grid; gap:12px; align-content:start; min-width:0}
+.workspace-main .home-columns a {text-decoration:none}
+.home-columns .dashboard-orders {padding:16px 20px; grid-template-columns:minmax(0,1fr) min(42%,132px); gap:12px; min-height:227px; border:0; background-color:#29472f}
+.dashboard-orders picture {position:absolute; right:16px; width:min(38%,132px); top:20px}
+.dashboard-orders picture img {border-radius:26px 26px 16px 16px; width:100%; height:164px; object-fit:cover}
+.home-columns .dashboard-orders > span,.home-columns .dashboard-orders > strong {grid-column:1; line-height:23px}
+.home-columns .dashboard-orders > span:first-child {font-weight:700; line-height:17px}
+.home-columns .dashboard-orders > strong {font-size:38px; line-height:46px}
+.home-columns .dashboard-orders-action {background:white; display:grid; align-items:center; padding:0 15px; min-height:50px}
+.home-shortcuts {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; font-size:14px; font-weight:bold; text-align:center}
+.home-shortcuts a {display:grid; justify-items:center; gap:6px; align-content:start}
+.home-shortcuts span {display:grid; place-items:center; background:white; width:50px; height:50px; border-radius:16px; border:1px solid #e5e7e1}
+.home-block {display:grid; background:white; border-radius:20px; padding:20px; border:1px solid #e5e7e1; min-width:0; overflow-wrap:anywhere}
+.home-block a {display:flex; align-items:center; gap:12px; font-weight:700; padding:14px 0; line-height:23px}
+.home-block a span {flex:1}
+.home-block a:last-child {padding-bottom:0}
+.home-block a + a {border-top:1px solid #e5e7e1}
+.home-block small {display:block; color:#566653; font-size:15px; line-height:21px; margin-top:2px; font-weight:400}
+.home-block.attention {background:linear-gradient(130deg,#fdf8f4,#f7eae1); border:none}
+.home-block.readiness {background:#e9efe3; gap:12px; border:0}
+.readiness > div {display:flex; align-items:center; gap:18px; font-size:19px; font-weight:700}
+.home-ring {display:grid; place-items:center; flex:none; width:92px; height:92px; border-radius:50%; background:conic-gradient(#3b5c3d var(--used),#e5e7e1 0)}
+.home-ring b {display:grid; place-items:center; width:78px; height:78px; background:#e9efe3; border-radius:50%; font-size:22px}
+.home-create {display:grid; place-items:center; background:white; border-radius:12px; border:1px solid #e5e7e1; font-weight:700; color:#29472f; min-height:42px}
+@media(min-width:1024px){
+  .workspace-main:has(.home-columns) {padding:10px 32px 32px; background-image:url('../../assets/page2/pemilik-latar-desktop.svg')}
+  .workspace-main .home-day {font-size:14px}
+  .home-heading {display:flex; justify-content:space-between; align-items:center; gap:12px}
+  .workspace-main .home-heading h1 {font-size:36px; line-height:44px}
+  .workspace-main .home-heading a {display:grid; place-items:center; width:148px; min-height:42px; font-weight:bold; color:white; background:#3b5c3d; border-radius:10px; text-decoration:none}
+  .workspace-main:has(.home-columns) .home-heading + h2 {font-size:24px; line-height:29px}
+  .dashboard-tools > a {min-height:147px}
+  .dashboard-tools > a strong {font-size:18px; line-height:22px}
+  .home-columns {grid-template-columns:minmax(0,1fr) minmax(300px,31.5%); gap:24px}
+  .home-columns > div {gap:20px}
+  .home-columns .dashboard-orders {grid-template-columns:minmax(0,1fr) min(38%,240px); padding:22px 28px; min-height:220px; background-image:url('../../assets/home-d-PesananHariIni.svg')}
+  .home-columns .dashboard-orders > strong {font-size:48px; line-height:58px}
+  .home-columns .dashboard-orders-action {min-height:42px}
+  .dashboard-orders picture {width:min(38%,240px); right:16px}
+  .dashboard-orders picture img {height:180px}
+  .home-block {padding:22px}
+  .workspace-main .home-block h2 {line-height:28px}
+}
+@media(max-width:360px){.home-columns .dashboard-orders {grid-template-columns:minmax(0,1fr) 75px}.dashboard-orders picture{width:72px}.home-columns .dashboard-orders > strong{font-size:30px}.dashboard-tools strong{font-size:14px}}

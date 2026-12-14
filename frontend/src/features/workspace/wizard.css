@@ -1,0 +1,48 @@
+.wizard {min-height:100svh; color:#202822; line-height:22px; background:white url('../../assets/wizard-m-PawonLatarOrganik.svg') center/100% 100% no-repeat}
+.wizard aside {display:none}
+.wizard header {display:flex; height:60px; align-items:center; padding:8px 20px; gap:12px}
+.wizard .brand {width:106px}
+.wizard header button {display:flex; align-items:center; justify-content:center; height:44px; width:110px; gap:6px; background:#f5f1e7; color:#514b36; border:1px solid #e1d8c6; border-radius:12px; font-weight:700}
+.wizard header button img {width:20px}
+.wizard form {display:grid; gap:12px; padding:10px 22px 18px; background:url('../../assets/wizard-m-HeritageKonturTepi.svg') top right / 155px auto no-repeat}
+.wizard h1 {font:700 28px/38px Nunito,sans-serif}
+.wizard h1 + p {color:#49574d}
+.wizard-field,.wizard-hint,.wizard-summary {display:grid; gap:4px; min-width:0}
+.wizard-field {padding:11px 14px; font-weight:700; border-radius:10px; border:1px solid #9ba99c; background:white}
+.wizard-field input,.wizard-field select {font:400 16px/22px Nunito,sans-serif; min-width:0; height:22px; appearance:none}
+.wizard-field:focus-within {outline:2px solid var(--green)}
+.wizard-hint,.wizard-value {padding:8px 0; border-bottom:1px solid #dfe5de}
+.wizard form button {background:#3b5c3d; font-weight:700; color:white; border-radius:10px; min-height:52px; padding:12px 16px}
+.wizard form button.secondary {background:#edf2e8; color:#3b5c3d; text-align:left; border-radius:12px}
+.wizard form button:disabled {opacity:.6}
+.wizard-time,.wizard-value {display:flex; gap:4px; align-items:center}
+.wizard-time input {width:100px}
+.wizard summary {cursor:pointer; color:#3b5c3d; font-weight:bold; padding-block:8px}
+.wizard details .wizard-field {margin-top:10px}
+.wizard [role=alert] {color:#ae3626}
+.wizard-summary {padding:17px 18px; color:#3b5c3d}
+.wizard-summary strong {font-size:22px; line-height:30px}
+.wizard-value {justify-content:space-between; padding:10px 0 11px}
+@media(min-width:1024px){
+  .wizard {display:grid; grid-template-columns:252px minmax(0,1fr); background-image:url('../../assets/wizard-d-PawonLatarOrganik.svg')}
+  .wizard aside {display:grid; align-content:start; gap:44px; padding:24px; background:linear-gradient(106deg,#1c3626,#37573a); color:white; font-weight:700}
+  .wizard aside button {text-align:left; padding-left:36px}
+  .wizard aside .brand {width:140px}
+  .wizard aside .brand-wordmark {filter:brightness(0) invert(1)}
+  .wizard section {margin:24px auto 0; width:min(1120px,calc(100% - 48px))}
+  .wizard header {height:64px; background:white; border-radius:12px}
+  .wizard h1 {font-size:36px; line-height:49px}
+  .wizard form {background-image:url('../../assets/picker-1-HeritageKonturTepi.svg'); background-size:300px auto}
+  .wizard-field {font-size:14px; line-height:19px}
+  .wizard form button {min-height:48px; justify-self:start; min-width:166px}
+  .wizard form button.secondary {width:100%}
+  .wizard-value {padding-block:13px 14px}
+}
+
+@media(max-width:959px) {
+  .wizard header { background:white; position:relative; justify-content:center; }
+  .wizard header button { position:absolute; left:20px; width:44px; }
+  .wizard header button span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .wizard form, .wizard-field { background-color:#fcfaf3; }
+  .wizard-field input, .wizard-field select { min-height:32px; }
+}

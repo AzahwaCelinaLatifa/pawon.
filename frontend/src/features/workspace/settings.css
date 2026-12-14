@@ -1,0 +1,31 @@
+.workspace-main:has(.settings-page) {
+  background:white url('../../assets/page2/pengaturan-bingkai-mobile.svg') center bottom / 100% 100svh no-repeat;
+  background-attachment:fixed; padding:10px 20px 100px; color:#202822;
+}
+.settings-page h1 {font:700 26px/32px Nunito,sans-serif}
+.settings-page > p {color:#566653; line-height:23px; margin:5px 0 12px; position:relative}
+.settings-page > p:after {content:''; position:absolute; left:0; top:28px; width:35px; height:4px; background:url('../../assets/settings-m-HeritageAksenJudul.svg') no-repeat}
+.settings-columns,.settings-modes {display:grid; gap:12px; align-items:start}
+.settings-card {border:1px solid #dfe5de; background:white; padding:16px; border-radius:16px}
+.settings-card h2 {font:700 20px/28px Nunito,sans-serif}
+.workspace-main .settings-page a:not(.action,.workspace-card) {text-decoration:none; display:flex; gap:12px; min-height:50px; align-items:center; font-weight:700; line-height:23px}
+.settings-page a:hover strong {text-decoration:underline}
+.settings-card a {padding:15px 0 13px}
+.settings-card h2 + a {padding-top:12px}
+.settings-card a + a {border-top:1px solid #e5e7e1}
+.settings-card a:last-child {padding-bottom:2px}
+.settings-card a span {display:grid; gap:2px}
+.settings-card small {font-size:16px; font-weight:400; line-height:21px; color:#566653}
+.settings-page a b {margin-left:auto; color:#3b5c3d; font-size:23px}
+.settings-logout {justify-self:start; background:#fcf0eb; color:#bc3222; border:1px solid #e5e7e1; border-radius:10px; padding-inline:14px}
+.settings-extra {margin-top:30px; cursor:pointer}
+@media(min-width:1024px) {
+  .workspace-main:has(.settings-page) {padding:10px 32px 32px; background-image:url('../../assets/page2/pengaturan-bingkai-desktop.svg')}
+  .settings-page h1 {font-size:32px; line-height:40px}
+  .settings-page > p:after {background-image:url('../../assets/settings-d-HeritageAksenJudul.svg')}
+  .settings-columns {grid-template-columns:minmax(0,1fr) minmax(300px,31.5%); gap:24px}
+  .settings-modes {gap:20px}
+  .settings-card {padding:22px}
+  .settings-logout {color:#29472f; background:white}
+  .settings-card small {font-size:15px}
+}

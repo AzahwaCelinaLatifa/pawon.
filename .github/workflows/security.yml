@@ -1,0 +1,39 @@
+name: PAWON local security checks
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --prefix frontend
+      - run: npm ci --ignore-scripts --prefix backend
+      - run: npm run generate --prefix backend
+      - run: npm run lint --prefix frontend
+      - run: npm run build
+      - run: node scripts/release-check.mjs
+      - run: npm test
+      - run: npx --no-install playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npm run test:e2e --prefix frontend -- first-launch.spec.js responsive.spec.js --workers=1
+      - run: npm run test:e2e --prefix frontend -- --workers=1 --grep 'hak halaman|foto menu|respons pemulihan|pendaftaran, verifikasi|tautan pemulihan|akun terverifikasi|pendaftar undangan|demo dengan konfigurasi'
+        env:
+          PAWON_AUTH_FIXTURE: '1'
+          PAWON_CLOUD_FIXTURE: '1'
+      - run: npm run test:e2e --prefix frontend -- --workers=1 --grep 'CAPTCHA sintetis'
+        env:
+          PAWON_AUTH_FIXTURE: '1'
+          PAWON_CAPTCHA_FIXTURE: '1'
+      - run: npm audit --prefix frontend --audit-level=high
+      - run: npm audit --prefix backend --audit-level=high
+

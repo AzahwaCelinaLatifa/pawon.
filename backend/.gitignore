@@ -1,0 +1,4 @@
+.postgres/
+.env
+node_modules/
+.backups/
