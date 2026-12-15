@@ -50,7 +50,7 @@ export async function normalizeImage(bytes,type) {
 
 function allow(actor,kind,method) {
   const allowed = kind==='menu'
-    ? ['GET','POST'].includes(method) && actor.permissions.includes('kitchen')
+    ? actor.permissions.includes('kitchen') && (method==='GET' || (method==='POST' && actor.permissions.includes('menu')))
     : kind==='proof' && (['GET','POST'].includes(method) ? actor.permissions.includes('finance')
       : ['PUT','DELETE'].includes(method) && actor.role==='owner');
   if (!allowed) throw new ApiError(403,'Akses berkas tidak diizinkan.');

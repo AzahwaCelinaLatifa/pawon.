@@ -22,7 +22,7 @@ export function BackupSettings({ workspace }) {
       const file = new FormData(form).get('backup');
       if (!file?.size || file.size > 50 * 1024 * 1024) throw new Error('Pilih berkas cadangan JSON hingga 50 MB.');
       const snapshot = decodeBackup(await file.text());
-      if (!window.confirm('Ganti data demo di browser ini dengan isi cadangan?')) return;
+      if (!window.confirm('Ganti data demo di browser ini dengan data cadangan?')) return;
       update.mutate(() => snapshot, { onSuccess: () => form.reset() });
     } catch (error) { setError(error.message); }
   }

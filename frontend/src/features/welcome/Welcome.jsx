@@ -21,14 +21,14 @@ import nextArrow from '../../assets/arrow-light.svg';
 
 const guide = [
   { image: orders, wide: ordersWide,
-    rows: [[receipt, 'Catat pesanan', 'Menu dan jumlah porsi'], [customer, 'Pilih pelanggan', 'Simpan tujuan pengiriman']],
-    title: 'Kelola pesanan tanpa repot.', summary: 'Simpan menu, jumlah porsi, dan waktu pengiriman untuk setiap pelanggan.' },
+    rows: [[receipt, 'Catat pesanan', 'Produk dan jumlah'], [customer, 'Pilih pelanggan', 'Pilih cara penyerahan']],
+    title: 'Catat pesanan dengan mudah.', summary: 'Catat jumlah pesanan, pilih pelanggan, lalu tentukan cara penyerahan.' },
   { image: capacity, wide: capacityWide,
     rows: [[stock, 'Bahan & alat', 'Periksa kebutuhan produksi'], [clock, 'Waktu & tenaga', 'Kenali kapasitas yang tersedia']],
-    title: 'Kenali kemampuan dapurmu.', summary: 'Periksa bahan, waktu, dan tenaga yang tersedia sebelum menerima pesanan.' },
+    title: 'Cek kemampuan dapur.', summary: 'Periksa bahan, waktu, tenaga, dan modal sebelum menerima pesanan.' },
   { image: workflow, wide: workflowWide,
-    rows: [[kitchen, 'Produksi & pengemasan', 'Pantau proses tiap pesanan'], [wallet, 'Pengiriman & pembayaran', 'Catat sampai pesanan selesai']],
-    title: 'Dapur tertata, usaha berdaya.', summary: 'Pantau proses memasak, pengemasan, pengiriman, dan pembayaran setiap pesanan.' },
+    rows: [[kitchen, 'Produksi & pengemasan', 'Pantau proses tiap pesanan'], [wallet, 'Penyerahan & pembayaran', 'Catat sampai pesanan selesai']],
+    title: 'Atur dapur, kembangkan usaha.', summary: 'Atur harga jual, pantau produksi, dan bandingkan perkiraan laba.' },
 ];
 
 export function Welcome() {

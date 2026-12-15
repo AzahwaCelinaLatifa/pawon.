@@ -76,7 +76,7 @@ createRoot(document.getElementById('root')).render(
           <Route path="bantuan" element={<Help />} />
           <Route path="aksesibilitas" element={<Accessibility />} />
           <Route path="menu" element={<Permission name="kitchen"><MenuBank /></Permission>} />
-          <Route path="menu/baru" element={<Permission name="kitchen"><MenuBank view="new" /></Permission>} />
+          <Route path="menu/baru" element={<Permission name="menu"><MenuBank view="new" /></Permission>} />
           <Route path="menu/resep/:menuId?/:stage?" element={<Permission name="kitchen"><MenuBank view="recipes" /></Permission>} />
           <Route path="jadwal" element={<Schedule />} />
           <Route path="pengiriman" element={<Permission name="kitchen"><Fulfillment /></Permission>} />

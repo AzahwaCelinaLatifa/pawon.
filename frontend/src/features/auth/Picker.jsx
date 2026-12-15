@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { BrandLink } from '../../components/ui/PublicControls.jsx';
+import { RoleAvatar } from '../../components/ui/RoleAvatar.jsx';
 import demoKitchen from '../../assets/page2/demo-ruang.webp';
 import kitchen from '../../assets/page2/pilih-ruang.webp';
 import backIcon from '../../assets/arrow-back.svg';
@@ -20,7 +21,7 @@ export function Picker({ children, description, demo = false }) {
 
 export function BusinessRow({name, role, business, onClick, disabled}) {
   return <button type="button" className="picker-row" onClick={onClick} disabled={disabled}>
-    <b aria-hidden="true">{name.replace(/^Bu /,'').charAt(0).toUpperCase()}</b>
+    <RoleAvatar role={role} size={44} />
     <span><strong>{name + ' · ' + role}</strong><small>{business}</small></span>
     <b aria-hidden="true">›</b>
   </button>;

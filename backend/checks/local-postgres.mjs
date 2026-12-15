@@ -93,7 +93,7 @@ try {
   for(const [index,id] of orders.entries()) {
     const start=due+(index===0?'T07':'T09');
     await commit('create',{table:'orders',row:{id,name:id,due,portions:40,menuId:'m',customerId:'c'}});
-    await commit('offer',{id,plan:{start:start+':00',end:start+':50',deadline:due+'T12:00',assignee:'QA',equipment:'Kompor',extra:0}});
+    await commit('offer',{id,plan:{start:start+':00',end:start+':50',deadline:due+'T12:00',assignee:'QA',equipment:'Kompor',extra:0,schedule:{units:1,portionsPerBatch:40,minutesPerBatch:30,packing:5,transit:5,buffer:0}}});
   }
   const revision=state.revision;
   const keys=orders.map(()=>randomUUID());

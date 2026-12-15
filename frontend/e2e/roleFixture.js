@@ -17,7 +17,7 @@ export async function verifyRoles(page,mockIdentity,user,token) {
     await db.run(async q=>{
       for(const business of [id,other]) {
         const name=business===id?'Dapur Lokal':'Dapur Terpisah';
-        await q('INSERT INTO "Business" (id,name,data) VALUES ($1,$2,$3::jsonb)',[business,name,JSON.stringify({setup:{...setup,name},adminPermissions:['finance']})]);
+        await q('INSERT INTO "Business" (id,name,data) VALUES ($1,$2,$3::jsonb)',[business,name,JSON.stringify({setup:{...setup,name},adminPermissions:['finance','menu']})]);
         await q('INSERT INTO "Member" ("businessId","userId",name,role) VALUES ($1,$2,$3,$4)',[business,randomUUID(),'Pemilik Uji','owner']);
       }
       await q('INSERT INTO "Member" ("businessId","userId",name,role) VALUES ($1,$2,$3,$4)',[id,user.id,'Admin Uji','admin']);
@@ -46,6 +46,15 @@ export async function verifyRoles(page,mockIdentity,user,token) {
     await page.reload();
     await expect(page).toHaveURL('/usaha');
     await expect(page.getByRole('link',{name:'Keuangan',exact:true})).toHaveCount(0);
+    await page.goto('/usaha/menu');
+    await expect(page.getByRole('heading',{name:'Daftar menu'})).toBeVisible();
+    await expect(page.getByRole('link',{name:'Tambah menu'})).toHaveCount(0);
+    await expect(page.getByText('Belum ada menu.',{exact:true})).toBeVisible();
+    await page.goto('/usaha/menu/baru');
+    await expect(page).toHaveURL('/usaha');
+    await page.goto('/usaha/menu-harian');
+    await expect(page.getByText('Atur menu',{exact:true})).toHaveCount(0);
+    await expect(page.getByLabel('Tanggal menu')).toBeVisible();
     await page.goto('/usaha/anggota');
     await expect(page).toHaveURL('/usaha');
     await db.run(q=>q(`UPDATE "Member" SET role='worker' WHERE "businessId"=$1 AND "userId"=$2`,[id,user.id]));

@@ -20,5 +20,7 @@ export default defineConfig(({mode,command})=>{
   headers[csp] = headers[csp].replaceAll('https://vcdlmjogjbwkwsxnagge.supabase.co',origin)
     .replaceAll('wss://vcdlmjogjbwkwsxnagge.supabase.co',origin.replace(/^http/,'ws'));
   delete headers['Strict-Transport-Security'];
-  return { plugins:[react(),tailwind()],server:{proxy,headers},preview:{proxy,headers} };
+  return { plugins:[react(),tailwind()],server:{proxy,headers,
+    warmup:process.env.PAWON_TEST_PORT ? {clientFiles:['./src/app/main.jsx']} : undefined,
+    allowedHosts:['.ngrok-free.dev']},preview:{proxy,headers} };
 });

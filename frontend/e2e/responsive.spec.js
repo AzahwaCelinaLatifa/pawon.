@@ -6,11 +6,11 @@ const pages = {
   jadwal: 'Jadwal produksi', pengiriman: 'Pengemasan dan pengiriman', keuangan: 'Pencatatan keuangan',
   analisis: 'Analisis usaha', notifikasi: 'Notifikasi', lainnya: 'Menu usaha', anggota: 'Tim', kendala: 'Kendala',
   pengaturan: 'Pengaturan', kalkulator: 'Hitung kebutuhan bahan', harga: 'Saran harga jual',
-  kapasitas: 'Cek kapasitas dapur', kelayakan: 'Cek kelayakan pesanan', simulasi: 'Simulasi alternatif',
+  kapasitas: 'Cek kapasitas dapur', kelayakan: 'Cek kemampuan dapur', simulasi: 'Simulasi alternatif',
   'pesan-whatsapp': 'Tempel pesan WhatsApp',
 };
 
-for (const width of [320, 390, 768, 1024, 1280, 1440, 1920]) {
+for (const width of [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920]) {
   test('rute operasional pemilik pada ' + width + ' px', async ({ page }, testInfo) => {
     test.setTimeout(180000);
     const errors = [];

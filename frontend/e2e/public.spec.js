@@ -9,7 +9,7 @@ for (const width of [320, 390, 768, 1024, 1280, 1440, 1920]) {
     await expect(page.locator('.splash-mark')).toBeVisible();
     await expect(page.locator('.splash-word')).toBeVisible();
     await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/favicon.svg');
-    await expect(page.getByRole('heading', { name: 'Kelola pesanan tanpa repot.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Catat pesanan dengan mudah.' })).toBeVisible();
     expect(await page.locator('img').evaluateAll((images) => images.every((image) => image.naturalWidth > 0))).toBeTruthy();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     expect(errors).toEqual([]);
@@ -30,7 +30,8 @@ test('splash menuju panduan lalu pendaftaran', async ({ page }) => {
   await expect(page.getByText('3 dari 3')).toBeVisible();
   await page.getByRole('link', { name: 'Daftar', exact: true }).click();
   await expect(page).toHaveURL('/daftar');
-  await expect(page.getByRole('heading', { name: 'Mulai usaha dapurmu.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Buat akun PAWON' })).toBeVisible();
+  await expect(page.getByText('Gunakan akun ini untuk mengelola usahamu.')).toBeVisible();
 });
 
 test('pendaftaran memvalidasi data dan menjelaskan status layanan', async ({ page }) => {
@@ -43,7 +44,7 @@ test('pendaftaran memvalidasi data dan menjelaskan status layanan', async ({ pag
   await page.getByRole('button', { name: 'Buat akun' }).click();
   await expect(page.getByRole('alert')).toHaveText('Layanan autentikasi belum terhubung.');
   await page.getByRole('link', { name: /sudah punya akun/i }).click();
-  await expect(page.getByRole('heading', { name: 'Selamat datang kembali.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Masuk ke PAWON' })).toBeVisible();
 });
 
 test('foto pada masuk dan daftar berganti otomatis', async ({ page }) => {

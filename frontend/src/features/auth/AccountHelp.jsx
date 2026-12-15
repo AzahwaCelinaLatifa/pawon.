@@ -18,7 +18,7 @@ export function RecoveryPage() {
   const [instructions, setInstructions] = useState(false);
   const { register, setError, handleSubmit, formState: { errors, isSubmitting } } = useForm({ resolver: zodResolver(recoverySchema) });
   if (sent) return <AccountFrame screen="sent" title="Periksa emailmu" description="Jika emailmu terdaftar, tautan untuk membuat kata sandi baru akan dikirim ke alamat itu.">
-    <button type="button" className="action action--rust" aria-expanded={instructions} onClick={() => setInstructions(value=>!value)}>Buka tautan pemulihan</button>
+    <button type="button" className="action action--rust" aria-expanded={instructions} onClick={() => setInstructions(value=>!value)}>Cara membuka tautan</button>
     {instructions && <p>Buka pesan pemulihan dari PAWON di kotak masuk atau folder spam. Pilih tautan di email itu menggunakan browser yang sama.</p>}
   </AccountFrame>;
   return (
@@ -66,7 +66,7 @@ function DemoInvite({ token }) {
 
 function InvalidInvite() {
   return <AccountFrame screen="invalid" title="Undangan tidak berlaku"
-    description="Minta pemilik mengirim undangan baru ke alamat email yang benar." />;
+    description="Minta pemilik mengirim undangan baru." />;
 }
 
 export function InvitePage() {

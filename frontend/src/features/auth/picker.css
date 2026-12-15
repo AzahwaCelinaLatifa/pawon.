@@ -20,9 +20,7 @@
 .picker-row + .picker-row { border-top: 1px solid #e5e7e1; }
 .picker-row:hover { background: #f8faf6; }
 .picker-row:focus-visible { outline-offset: -4px; }
-.picker-row b:first-child { display: grid; place-items: center; font-size: 18px; width: 44px; height: 44px; border-radius: 50%; color: #29472f; background: #e8eee2; flex: none; }
-.picker-row:nth-child(2) b:first-child { background: #f5f1e7; }
-.picker-row:nth-child(3) b:first-child { background: #f7e5dc; }
+.picker-row .role-avatar { flex: none; }
 .picker-row b:last-child { font-size: 22px; color: #3b5c3d; transition: transform .2s var(--ease-out-pawon); }
 .picker-row:hover b:last-child { transform: translateX(3px); }
 .picker-row span { display: grid; gap: 2px; flex: 1; min-width: 0; overflow-wrap: anywhere; }

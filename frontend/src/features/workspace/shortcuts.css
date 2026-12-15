@@ -1,0 +1,78 @@
+.workspace-main[data-page="lainnya"] { --page-art: url('../../assets/more-m-PawonLatarOrganik.svg'); }
+
+.quick-menu, .quick-columns, .quick-stack, .quick-group, .quick-links {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-content: start;
+  min-width: 0;
+}
+.quick-menu { width: min(100%, 1080px); color: var(--green-dark); }
+.quick-links, .quick-group { gap: 9px; }
+.quick-menu .quick-create, .quick-link, .quick-extra summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  min-height: 50px;
+  font-weight: 750;
+  line-height: 1.35;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+.quick-menu svg { flex: none; }
+.quick-menu .quick-create { justify-content: center; }
+.quick-link, .quick-extra summary {
+  --fill: var(--paper);
+  --border: var(--edge);
+  color: var(--green-dark);
+  background: var(--fill);
+  border: 1px solid var(--border);
+}
+.quick-primary .quick-link { min-height: 58px; font-weight: 800; }
+.quick-primary svg {
+  box-sizing: content-box;
+  padding: 7px;
+  border-radius: 10px;
+  background: var(--cream);
+}
+.quick-extra summary { justify-content: space-between; }
+.quick-extra summary::after,
+.quick-extra[open] summary .lucide-plus,
+.quick-extra:not([open]) summary .lucide-minus { display: none; }
+.quick-extra[open] .quick-links { margin-top: 10px; }
+@media (max-width: 1023px) {
+  .quick-menu :is(a, summary), .settings-links a {
+    scroll-margin-block: 80px calc(110px + env(safe-area-inset-bottom));
+  }
+}
+.quick-menu :is(a, summary):focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}
+.quick-link:active, .quick-extra summary:active {
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--fill) 88%, var(--green));
+}
+@media (hover: hover) {
+  .quick-link:hover, .quick-extra summary:hover {
+    border-color: color-mix(in srgb, var(--border) 50%, var(--green));
+    text-decoration: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .quick-link, .quick-extra summary { transition: border-color .15s, background-color .15s; }
+  @media (hover: hover) {
+    .quick-link:hover { translate: 0 -1px; }
+    .quick-link { transition: translate .15s, border-color .15s, background-color .15s; }
+  }
+}
+@media (min-width: 768px) {
+  .quick-primary .quick-links { grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 16px; }
+  .quick-columns, .quick-extra .quick-links { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 22px; }
+  .quick-menu, .quick-stack { gap: 22px; }
+  .quick-menu .quick-create { justify-self: start; padding-inline: 22px; }
+  .quick-primary .quick-link { min-height: 80px; padding: 14px; }
+}

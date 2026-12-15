@@ -12,8 +12,8 @@ export function PaymentProof({profile,paymentId}) {
     return ()=>clearTimeout(timer);
   },[url]);
   async function submit(method,file) {
-    if (method==='DELETE' && !window.confirm('Hapus bukti pembayaran ini secara permanen?')) return;
-    if (method==='PUT' && !window.confirm('Ganti berkas bukti yang tersimpan?')) return;
+    if (method==='DELETE' && !window.confirm('Hapus bukti pembayaran ini permanen?')) return;
+    if (method==='PUT' && !window.confirm('Ganti bukti pembayaran yang tersimpan?')) return;
     setBusy(true);
     setMessage('');
     setUrl('');
@@ -27,22 +27,25 @@ export function PaymentProof({profile,paymentId}) {
   return <details onToggle={e=>{if(!e.currentTarget.open)setUrl('');}}>
     <summary>Bukti pembayaran</summary>
     <fieldset disabled={busy} className="workspace-form">
-      <button type="button" onClick={()=>submit('GET')}>Lihat bukti</button>
-      {url && <img alt="Bukti pembayaran" referrerPolicy="no-referrer" src={url}/>}
-      <label>Unggah bukti<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{
-        const file = e.target.files[0];
-        if (file) submit('POST',file);
-        e.target.value='';
-      }} /></label>
-      {profile.role==='owner' && <>
-        <label>Ganti bukti<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{
-          const file=e.target.files[0];
-          if (file) submit('PUT',file);
+      <div className="workspace-actions">
+        <button type="button" className="action action--soft" onClick={()=>submit('GET')}>Lihat bukti</button>
+        <label className="action action--outline" style={{ cursor: 'pointer' }}>Unggah bukti<input type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={e=>{
+          const file = e.target.files[0];
+          if (file) submit('POST',file);
           e.target.value='';
         }} /></label>
-        <button type="button" onClick={()=>submit('DELETE')}>Hapus bukti</button>
-      </>}
-      <p role="status">{message}</p>
+        {profile.role==='owner' && <>
+          <label className="action action--outline" style={{ cursor: 'pointer' }}>Ganti bukti<input type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={e=>{
+            const file=e.target.files[0];
+            if (file) submit('PUT',file);
+            e.target.value='';
+          }} /></label>
+          <button type="button" className="action action--rust" onClick={()=>submit('DELETE')}>Hapus bukti</button>
+        </>}
+      </div>
+      <span className="form-hint">Format gambar JPG, PNG, atau WebP maksimal 1 MB.</span>
+      {url && <img alt="Bukti pembayaran" referrerPolicy="no-referrer" src={url} style={{ maxWidth: '100%', borderRadius: 12 }}/>}
+      {message && <p role="status">{message}</p>}
     </fieldset>
   </details>;
 }

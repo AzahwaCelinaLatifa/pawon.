@@ -26,6 +26,7 @@ for (const width of [390,1440,320,768,1024]) {
       await page.screenshot({path:info.outputPath(name+'.png'),animations:'disabled'});
     }
     await expect(page.getByRole('heading',{name:'Daftar menu'})).toBeVisible();
+    await expect(page.locator('.bank-story')).toBeVisible();
     await capture('daftar',['h1','.bank-search','.bank-banner','.bank-product','.bank-actions','.bank-story']);
     const search = page.getByRole('searchbox',{name:'Cari menu'});
     await search.fill('Tidak tersedia');

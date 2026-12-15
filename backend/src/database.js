@@ -5,7 +5,7 @@ import { join } from 'node:path';
 const directory = fileURLToPath(new URL('../.postgres', import.meta.url));
 const backups = fileURLToPath(new URL('../.backups', import.meta.url));
 const versions = ['202612120001_pawon','202612120002_signals','202612120003_operational'];
-export const schemaVersion = '202612140001_member_text_size';
+export const schemaVersion = '202612150001_product_setup';
 
 export async function database({ url, memory = false, localDirectory = directory, backupDirectory = backups } = {}) {
   if (url) {
@@ -50,7 +50,9 @@ export async function database({ url, memory = false, localDirectory = directory
     if (!security.ready) {
       await db.exec(await readFile(new URL('../prisma/migrations/202612130005_security/migration.sql',import.meta.url),'utf8'));
     }
-    await db.exec(await readFile(new URL('../prisma/migrations/'+schemaVersion+'/migration.sql',import.meta.url),'utf8'));
+    await db.exec(await readFile(new URL('../prisma/migrations/202612140001_member_text_size/migration.sql',import.meta.url),'utf8'));
+    const {rows:[product]} = await db.query(`SELECT EXISTS (SELECT FROM pg_constraint WHERE conrelid='public."Menu"'::regclass AND conname='menu_recipe_or_estimate') AS ready`);
+    if (!product.ready) await db.exec(await readFile(new URL('../prisma/migrations/'+schemaVersion+'/migration.sql',import.meta.url),'utf8'));
   } catch (error) {
     await db.close();
     throw error;
@@ -73,6 +75,10 @@ export async function checkCurrentMigration(query) {
   ) AND NOT EXISTS (
     SELECT FROM pg_constraint WHERE conrelid='public."MemberPreference"'::regclass
       AND conname='MemberPreference_size_check'
+  ) AND EXISTS (
+    SELECT FROM pg_constraint WHERE conrelid='public."Menu"'::regclass AND conname='menu_recipe_or_estimate' AND convalidated
+  ) AND EXISTS (
+    SELECT FROM pg_constraint WHERE conrelid='public."Delivery"'::regclass AND conname='delivery_handover' AND convalidated
   ) AS ready`);
   if (!constraint?.ready) throw new Error('Periksa migrasi ' + schemaVersion);
 }

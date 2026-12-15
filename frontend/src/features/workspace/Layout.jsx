@@ -4,13 +4,13 @@ import '@fontsource/inter/latin-600.css';
 import profileGlyph from '../../assets/header-profile.svg';
 import exitGlyph from '../../assets/panel-Frame.svg';
 import backIcon from '../../assets/arrow-back.svg';
+import { RoleAvatar } from '../../components/ui/RoleAvatar.jsx';
 import { authClient, authError } from '../../services/auth.js';
 import { useQueryClient } from '@tanstack/react-query';
 import { LogoutDesktopArt } from './LogoutDesktopArt.jsx';
 import { LogoutMobileArt } from './LogoutMobileArt.jsx';
-import alertIcon from '../../assets/header-alert.svg';
 import { useEffect, useState } from 'react';
-import { CalendarDays, ChefHat, ClipboardList, House, LogOut, Menu, Wallet } from 'lucide-react';
+import { Bell, ShieldCheck, Store, CalendarDays, ChefHat, ClipboardList, House, LogOut, Menu, Wallet } from 'lucide-react';
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { BrandLink } from '../../components/ui/PublicControls.jsx';
 import { Heritage } from '../auth/Heritage.jsx';
@@ -29,12 +29,8 @@ import { SimpleHome, TeamHome } from './RoleHome.jsx';
 import taskGlyph from '../../assets/home-d-IconOrders.svg';
 import clockGlyph from '../../assets/home-d-IconClock.svg';
 import issueGlyph from '../../assets/home-d-IconAlert.svg';
-import boxGlyph from '../../assets/home-d-IconBox.svg';
-import { HomeSummary } from './HomeSummary.jsx';
-import orderIcon from '../../assets/dashboard-orders.svg';
-import boxIcon from '../../assets/dashboard-box.svg';
-import clockIcon from '../../assets/dashboard-clock.svg';
-import walletIcon from '../../assets/dashboard-wallet.svg';
+import { dailyActions } from './dailyActions.js';
+import { HomeSummary, Attention } from './HomeSummary.jsx';
 import { capacityForDay } from './calculations.js';
 
 const menus = [
@@ -47,26 +43,18 @@ const menus = [
   { url: '/usaha/lainnya', label: 'Lainnya', Icon: Menu },
 ];
 
+const roleIcons = { owner: Store, admin: ShieldCheck, worker: ChefHat };
 const profileTitle = { owner: 'Profil dan keamanan', admin: 'Profil admin', worker: 'Profil pekerja' };
 
 const sectionByRoute = {
-  pelanggan: 'pesanan', kelayakan: 'pesanan', simulasi: 'pesanan', kapasitas: 'pesanan', 'pesan-whatsapp': 'pesanan',
-  kalkulator: 'dapur', menu: 'dapur', 'menu-harian': 'dapur', stok: 'dapur', belanja: 'dapur', pengiriman: 'dapur',
-  harga: 'lainnya', anggota: 'lainnya', kendala: 'lainnya', pengaturan: 'lainnya', notifikasi: 'lainnya', analisis: 'keuangan',
+  pelanggan:'pesanan','pesan-whatsapp':'pesanan',kelayakan:'dapur',simulasi:'dapur',kapasitas:'dapur',
+  kalkulator:'dapur',menu:'dapur','menu-harian':'dapur',stok:'dapur',belanja:'dapur',pengiriman:'dapur',tugas:'dapur',jadwal:'dapur',
+  harga:'keuangan',anggota:'lainnya',kendala:'lainnya',pengaturan:'lainnya',notifikasi:'lainnya',analisis:'lainnya',
+  bantuan:'lainnya',aksesibilitas:'lainnya',profil:'lainnya',mandiri:'lainnya',tim:'lainnya',
 };
-
-const desktopParent = {
-  pelanggan: 'pesanan', 'pesan-whatsapp': 'pesanan', tugas: 'jadwal',
-  belanja: 'stok', anggota: 'lainnya', bantuan: 'lainnya', notifikasi: 'lainnya',
-  simulasi: 'kapasitas', kelayakan: 'kapasitas', harga: 'lainnya', kalkulator: 'lainnya',
-};
-
 const desktopLinks = [
   ['', 'Beranda', 'Beranda'], ['pesanan', 'Pesanan', 'Pesanan', 'orders'],
-  ['menu-harian', 'Menu harian', 'MenuHarian', 'kitchen'], ['kapasitas', 'Kemampuan dapur', 'KemampuanDapur', 'tools'],
-  ['jadwal', 'Produksi', 'Produksi', 'kitchen'], ['stok', 'Persediaan', 'Persediaan', 'kitchen'],
-  ['keuangan', 'Keuangan', 'Keuangan', 'finance'], ['analisis', 'Analisis usaha', 'AnalisisUsaha', 'finance'],
-  ['pengaturan', 'Pengaturan', 'Pengaturan', 'settings'], ['lainnya', 'Menu lainnya', 'MenuLainnya'],
+  ['dapur','Dapur','Produksi','kitchen'],['keuangan','Keuangan','Keuangan','finance'],['lainnya','Lainnya','MenuLainnya'],
 ];
 const sidebarAssets = import.meta.glob('../../assets/sidebar-*.svg', { eager: true, query: '?url', import: 'default' });
 const mobileAssets = import.meta.glob('../../assets/mobile-*.svg', { eager: true, query: '?url', import: 'default' });
@@ -91,27 +79,26 @@ function resetStaleHover(event) {
   delete event.currentTarget.dataset.routeSource;
 }
 
-function DesktopNav({ profile, simpleSolo }) {
+function DesktopNav({ profile }) {
   const { pathname } = useLocation();
   const links = profile.role === 'worker'
     ? [desktopLinks[0], ['tugas', 'Tugas', 'Pesanan'], ['jadwal', 'Jadwal', 'clock'], ['profil','Profil','Pengaturan'], ['kendala', 'Laporkan kendala', 'issue']]
-    : profile.role === 'admin' && !profile.permissions.includes('finance') && !profile.permissions.includes('tools')
-      ? [['','Beranda admin','Beranda'], desktopLinks[1], ['jadwal','Jadwal tim','Produksi'], ['kendala','Laporan','issue']]
-      : simpleSolo ? [['','Beranda sederhana','Beranda'],['lainnya','Ringkasan','MenuLainnya'],['tugas','Pekerjaan saya','Pesanan'],['belanja','Belanja','Persediaan'],['keuangan','Pembayaran','Keuangan']] : desktopLinks;
+    : desktopLinks;
   return <nav className="desktop-workspace-nav" aria-label="Menu ruang usaha" onClick={suppressStaleHover}
     onPointerMove={clearStaleHover} onPointerLeave={resetStaleHover}>
-    {links.filter(([, , , permission]) => !permission || profile.permissions.includes(permission)).map(([route,label,icon]) =>
-      <NavLink end key={route} className={({isActive}) => isActive || desktopParent[pathname.split('/')[2]] === route || (route === 'lainnya' && /^\/usaha\/menu(\/|$)/.test(pathname)) || (route === 'pengaturan' && ['/usaha/profil','/usaha/mandiri','/usaha/tim'].includes(pathname)) ? 'active' : ''} to={'/usaha' + (route ? '/' + route : '')} aria-label={label}><img alt="" src={icon === "clock" ? clockGlyph : icon === "issue" ? issueGlyph : sidebarAsset(icon)} /><span>{label}</span></NavLink>)}
+    {links.filter(([, , , permission]) => !permission || profile.permissions.includes(permission)).map(([route,label,icon]) => {
+      const segment = pathname.split('/')[2];
+      const matchParent = profile.role !== 'worker' && sectionByRoute[segment]===route;
+      return <NavLink viewTransition end key={route} className={({isActive}) => isActive || matchParent ? 'active' : ''} to={'/usaha' + (route ? '/' + route : '')} aria-label={label}><img alt="" src={icon === "clock" ? clockGlyph : icon === "issue" ? issueGlyph : sidebarAsset(icon)} /><span>{label}</span></NavLink>;
+    })}
   </nav>;
 }
 
-function AppNav({ profile, simpleSolo }) {
+function AppNav({ profile }) {
   const tasks = {url:'/usaha/tugas',label:'Tugas',image:taskGlyph};
   const items = profile.role === 'worker'
     ? [menus[0],tasks,{url:'/usaha/jadwal',label:'Jadwal',image:clockGlyph},{url:'/usaha/profil',label:'Profil',image:profileGlyph}]
-    : profile.role === 'admin' && !profile.permissions.includes('finance') && !profile.permissions.includes('tools')
-      ? [menus[0],menus[1],menus[2],{url:'/usaha/kendala',label:'Kendala',image:issueGlyph}]
-      : simpleSolo ? [menus[0],tasks,{url:'/usaha/belanja',label:'Belanja',image:boxGlyph},{...menus[3], label:'Bayar'}] : menus;
+    : menus;
   const route = useLocation().pathname.split('/')[2];
   const section = sectionByRoute[route] ?? route;
   return (
@@ -119,7 +106,7 @@ function AppNav({ profile, simpleSolo }) {
       onPointerMove={clearStaleHover} onPointerLeave={resetStaleHover}>
       <div className="nav-weave" aria-hidden="true"><Heritage parts={Array(6).fill(navWeave)} /></div>
       {items.filter(({ permission, worker }) => (!permission || profile.permissions.includes(permission)) && (!worker || profile.role === 'worker')).map(({ url, label, Icon, image }) => (
-        <NavLink end to={url} key={url} className={({ isActive }) => isActive || (section && url === '/usaha/' + section) ? 'active' : undefined}><i className="workspace-nav-icon">{image ? <img src={image} alt="" /> : mobileGlyphs[url]
+        <NavLink viewTransition end to={url} key={url} className={({ isActive }) => isActive || (section && url === '/usaha/' + section) ? 'active' : undefined}><i className="workspace-nav-icon">{image ? <img src={image} alt="" /> : mobileGlyphs[url]
           ? <img alt="" src={section === 'lainnya' && url === '/usaha/lainnya' ? navMore
             : section !== 'pesanan' && url === '/usaha/pesanan' ? navOrders
             : mobileAssets['../../assets/mobile-' + mobileGlyphs[url] + '.svg']} />
@@ -165,18 +152,11 @@ export function WorkspaceLayout() {
   }, [profile, workspace.error, session, navigate, cache]);
   if (!profile) return <Navigate to="/akun" replace />;
   const data = workspace.data;
+  const RoleIcon = roleIcons[profile.role] ?? ChefHat;
   const simpleSolo = profile.role === 'owner' && data?.setup.mode === 'solo' && data?.setup.dashboardMode !== 'full';
   const homeTitle = profile.role === 'admin' ? 'Beranda admin' : profile.role === 'worker' ? 'Beranda pekerja' : simpleSolo ? 'Beranda mandiri' : 'Beranda';
   const read = data?.readAlerts?.[profile.role] ?? [];
-  const alerts = [
-    ...(profile.permissions.includes('kitchen') ? (data?.ingredients ?? []).filter((item) => item.stock === 0).map((item) => ({ id: item.id, title: 'Bahan kurang', detail: 'Periksa daftar belanja.' })) : []),
-    ...(profile.permissions.includes('orders') ? (data?.orders ?? []).filter((order) => order.status === 'Draf').map(order => {
-      const remaining = capacityForDay(data,order.due).remaining;
-      const shortage = remaining == null ? 0 : order.portions - remaining;
-      return {id:order.id,title:order.name,detail:shortage > 0 ? 'Kapasitas kurang ' + shortage + ' porsi.' : 'Perlu keputusan.'};
-    }) : []),
-    ...(data?.tasks ?? []).filter((task) => task.assignee === profile.name && !['Selesai', 'Dibatalkan'].includes(task.status)).map((task) => ({ id: task.id, title: task.name, detail: task.status })),
-  ].filter((item) => !read.includes(item.id));
+  const alerts = data ? dailyActions(data,profile,dateInJakarta()).filter(item=>!read.includes(item.id)) : [];
 
   return (
     <div data-text-size={workspace.data?.textSize?.[profile.role]} className={'workspace-shell' + (collapsed ? ' workspace-shell--collapsed' : '')}>
@@ -184,9 +164,9 @@ export function WorkspaceLayout() {
       <aside className="workspace-sidebar">
         <Link className="sidebar-brand" to="/usaha" aria-label="Beranda usaha"><img src={sidebarAsset('Mark')} alt="" /><img src={sidebarAsset('Brand')} alt="" /></Link>
         <button type="button" className="sidebar-toggle" aria-expanded={!collapsed} aria-label={collapsed ? 'Perluas navigasi' : 'Ringkas navigasi'} onClick={() => setCollapsed(!collapsed)}><img src={backIcon} alt="" style={{transform:collapsed ? 'rotate(180deg)' : undefined}} /></button>
-        <AppNav profile={profile} simpleSolo={simpleSolo} />
-        <DesktopNav profile={profile} simpleSolo={simpleSolo} />
-        <Link className="sidebar-exit" to="/keluar"><LogOut size={18} /><span>Keluar</span></Link>
+        <AppNav profile={profile} />
+        <DesktopNav profile={profile} />
+        <Link className="sidebar-exit" to="/keluar" viewTransition><LogOut size={18} /><span>Keluar</span></Link>
       </aside>
       <header className={'workspace-top' + (location.pathname === '/usaha' ? '' : ' workspace-top--detail')}>
         {location.pathname !== '/usaha' && <button className="workspace-back" type="button" aria-label="Kembali" onClick={() => location.key !== 'default' && window.history.state?.idx > 0 ? navigate(-1) : navigate(menuTitle && location.pathname !== '/usaha/menu' ? '/usaha/menu' : '/usaha')}><img alt="" src={backIcon} /></button>}
@@ -201,7 +181,7 @@ export function WorkspaceLayout() {
           const detail = event.target.closest('details');
           if (detail && !detail.contains(event.relatedTarget)) detail.open = false;
         }}>
-          <details name="header-panel"><summary aria-label="Notifikasi"><img alt="" src={alertIcon} /></summary><div className={'header-panel alert-panel' + (alerts.length ? ' has-alerts' : '')}>
+          <details name="header-panel"><summary aria-label="Notifikasi"><Bell size={21} strokeWidth={1.9} aria-hidden="true" /></summary><div className={'header-panel alert-panel' + (alerts.length ? ' has-alerts' : '')}>
             <b>Notifikasi</b>
             {alerts.length ? <><span>{alerts.length} pemberitahuan baru</span>
               {alerts.slice(0, 2).map((item) => <Link className="alert-preview" key={item.id} to="/usaha/notifikasi"><b>{item.title}</b><span>{item.detail}</span></Link>)}
@@ -209,11 +189,11 @@ export function WorkspaceLayout() {
               <><strong>Belum ada notifikasi baru</strong><span>Pembaruan {profile.role === 'worker' ? 'tugas Anda' : profile.role === 'admin' ? 'pekerjaan tim' : 'usaha Anda'} akan muncul di sini.</span></>}
             <button type="button" onClick={closePanel}>Tutup</button>
           </div></details>
-          <details name="header-panel"><summary aria-label="Profil"><img alt="" src={profileGlyph} /></summary><div className="header-panel">
+          <details name="header-panel"><summary aria-label={'Buka profil ' + profile.label}><RoleIcon size={21} strokeWidth={1.9} aria-hidden="true" /></summary><div className="header-panel" data-role={profile.role}>
             <strong>{profile.demo ? 'Profil demo' : 'Profil akun'}</strong>
-            <section className="header-identity"><img alt="" src={profileGlyph} /><span><b>{workspace.data?.setup.name}</b><small>{profile.role === 'owner' && data?.setup.owner || profile.name} · {profile.role === 'owner' && workspace.data?.setup.mode === 'solo' ? 'Mandiri' : profile.role === 'admin' && profile.permissions.includes('finance') && profile.permissions.includes('tools') ? 'Admin lengkap' : profile.label}</small></span></section>
-            {profile.role !== 'admin' && <Link to="/usaha/profil"><img src={profileGlyph} alt="" />{profile.role === 'worker' ? 'Lihat profil' : 'Profil dan keamanan'}</Link>}
-            <Link className="panel-logout" to="/keluar"><img src={exitGlyph} alt="" />Keluar</Link>
+            <section className="header-identity"><RoleAvatar role={profile.role} size={40} /><span><b>{workspace.data?.setup.name}</b><small>{profile.role === 'owner' && data?.setup.owner || profile.name} · {profile.role === 'owner' && workspace.data?.setup.mode === 'solo' ? 'Pemilik · Mandiri' : profile.role === 'admin' && profile.permissions.includes('finance') && profile.permissions.includes('tools') ? 'Admin lengkap' : profile.label}</small></span></section>
+            {profile.role !== 'admin' && <Link to="/usaha/profil" viewTransition><img src={profileGlyph} alt="" />{profile.role === 'worker' ? 'Lihat profil' : 'Profil dan keamanan'}</Link>}
+            <Link className="panel-logout" to="/keluar" viewTransition><img src={exitGlyph} alt="" />Keluar</Link>
             <button type="button" onClick={closePanel}>Tutup</button>
           </div></details>
         </div>
@@ -233,12 +213,21 @@ export function WorkspaceProfile() {
   const workspace = useWorkspace();
   const setup = workspace.data?.setup;
   if (profile.role === 'owner') return <OwnerProfile />;
+  const activeTasks = (workspace.data?.tasks ?? []).filter((task) => task.assignee === profile.name && task.status !== 'Selesai' && task.status !== 'Dibatalkan').length;
   return <><h1>{profileTitle[profile.role]}</h1>
-    <section className="workspace-card"><h2>{profile.name}</h2><p>{profile.label} · {setup?.name}</p>
-      <p>Jam kerja · {setup?.opens}–{setup?.closes} WIB</p>
+    <section className="workspace-card profile-hero-card">
+      <RoleAvatar role={profile.role} size={56} />
+      <div className="profile-hero-meta">
+        <span className="profile-role-pill">{profile.label}</span>
+        <h2>{profile.name}</h2>
+        <p>{setup?.name} · Jam kerja {setup?.opens}–{setup?.closes} WIB</p>
+        <p>{activeTasks} tugas aktif hari ini</p>
+      </div>
     </section>
-    <Link className="action action--primary" to="/usaha/tugas">Buka tugas saya</Link>
-    <Link className="action action--outline" to="/usaha/kendala">Laporkan kendala</Link></>;
+    <div className="workspace-actions">
+      <Link className="action action--primary" to="/usaha/tugas" viewTransition>Buka tugas saya</Link>
+      <Link className="action action--outline" to="/usaha/kendala" viewTransition>Laporkan kendala</Link>
+    </div></>;
 }
 
 export function ConfirmLogout() {
@@ -249,7 +238,15 @@ export function ConfirmLogout() {
   const navigate = useNavigate();
   if (!profile) return <Navigate to="/masuk" replace />;
   return <main className="logout-screen"><LogoutMobileArt /><LogoutDesktopArt />
-    <section className="logout-card"><BrandLink /><h1>Keluar dari akun?</h1>
+    <section className="logout-card"><BrandLink />
+      <div className="logout-identity">
+        <RoleAvatar role={profile.role} size={38} />
+        <div>
+          <strong>{profile.name}</strong>
+          <small>{profile.demo ? 'Mode demo · ' : ''}{profile.label}</small>
+        </div>
+      </div>
+      <h1>Keluar dari akun?</h1>
       <p>{profile.demo ? 'Perubahan di tab demo ini akan dihapus saat keluar.' : 'Kamu bisa masuk kembali menggunakan akun yang sama. Data yang sudah disimpan tetap tersedia.'}</p>
       <button className="action action--rust" onClick={async () => {
         if (profile.businessId) {
@@ -261,10 +258,10 @@ export function ConfirmLogout() {
         }
         end();
         client.clear();
-        navigate('/masuk', { replace: true });
+        navigate('/masuk', { replace: true, viewTransition: true });
       }}>Ya, keluar</button>
       {message && <p role="alert">{message}</p>}
-      <button className="action action--outline" onClick={() => window.history.state?.idx > 0 ? navigate(-1) : navigate('/usaha', { replace: true })}>Tetap di sini</button>
+      <button className="action action--outline" onClick={() => window.history.state?.idx > 0 ? navigate(-1) : navigate('/usaha', { replace: true, viewTransition: true })}>Tetap di sini</button>
     </section></main>;
 }
 
@@ -272,43 +269,26 @@ export function Dashboard() {
   const profile = useSession((state) => state.profile);
   const { data, isError, isPending } = useWorkspace();
   if (isPending) return <p role="status">Memuat beranda…</p>;
-  if (isError) return <p role="alert">Beranda gagal dimuat.</p>;
+  if (isError) return <p role="alert">Beranda belum dimuat. Muat ulang halaman untuk mencoba lagi.</p>;
   const today = dateInJakarta();
   const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Jakarta' }).format(new Date()));
   const greeting = profile.role === 'worker' ? 'bekerja' : hour < 11 ? 'pagi' : hour < 15 ? 'siang' : hour < 19 ? 'sore' : 'malam';
   const capacity = capacityForDay(data, today);
   const simple = profile.role === 'owner' && (data.setup.dashboardMode === 'simple' || (data.setup.mode === 'solo' && data.setup.dashboardMode !== 'full'));
   const team = profile.role !== 'owner';
-  const dateLabel = new Intl.DateTimeFormat('id-ID', {dateStyle:'full',timeZone:'Asia/Jakarta'}).format(new Date());
   const title = 'Selamat ' + greeting + ', ' + (profile.role === 'owner' && data.setup.owner || profile.name) + '.';
-  const tools = [
-    ['Cek kelayakan pesanan', 'Cek sebelum menerima', 'kelayakan', orderIcon],
-    ['Hitung kebutuhan bahan', 'Hitung stok dan belanja', 'kalkulator', boxIcon],
-    ['Cek kapasitas dapur', 'Cek jumlah dan jadwal', 'kapasitas', clockIcon],
-    ['Saran harga jual', 'Tentukan harga dan laba', 'harga', walletIcon],
-  ];
   return (
     <>
-      {simple || team ? <div className="role-title">
+      <div className={simple || team ? 'role-title' : 'home-heading'}>
         <h1>{simple ? 'Hari ini di dapur' : title}</h1>
-        <p>{simple ? (data.setup.owner || profile.name) + ' · ' + (data.setup.mode === 'solo' ? 'Mandiri' : 'Mode Tim') + ' · Tampilan sederhana' : profile.label + ' · ' + dateLabel}</p>
-      </div> : <>
-        <p className="home-day">{dateLabel}</p>
-        <div className="home-heading"><h1>{title}</h1><Link to="/usaha/pesanan?baru=1">+&ensp;Pesanan baru</Link></div>
+      </div>
+      {team ? <>
+        {profile.role==='admin'&&<Attention data={data} profile={profile} today={today}/>}
+        <TeamHome data={data} capacity={capacity} profile={profile} today={today}/>
+      </> : <>
+        <HomeSummary data={data} capacity={capacity} today={today} profile={profile}/>
+        {simple&&<SimpleHome data={data}/>}
       </>}
-      {profile.permissions.includes('tools') && <>
-        <h2>Fitur utama</h2>
-        <div className="workspace-grid dashboard-tools">{tools.filter(([, , url]) => url !== 'harga' || profile.permissions.includes('finance')).map(([title, subtitle, url, icon]) => <Link key={url} className="workspace-card" to={'/usaha/' + url}><span className="dashboard-tool-icon"><img src={icon} alt="" /></span><strong>{title}</strong><span>{subtitle}</span></Link>)}</div>
-      </>}
-      {profile.role === 'admin' && profile.permissions.includes('tools') && <Link className="daily-link" to="/usaha/menu-harian">Menu harian&ensp;›</Link>}
-      {team ? <TeamHome data={data} capacity={capacity} profile={profile} today={today} /> :
-        simple ? <SimpleHome data={data} /> : <HomeSummary data={data} capacity={capacity} today={today} profile={profile} />}
     </>
   );
 }
-
-
-
-
-
-

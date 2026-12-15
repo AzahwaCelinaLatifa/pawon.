@@ -14,8 +14,8 @@ const roleTitles = { owner:'Pemilik', worker:'Pekerja', admin:'Admin' };
 
 function profile(member, data) {
   const permissions = {
-    owner:['orders','kitchen','tools','finance','team','settings','confirm'],
-    admin:['orders','kitchen',...(data.adminPermissions || []).filter(key=>['finance','tools','confirm'].includes(key))],
+    owner:['orders','kitchen','menu','tools','finance','team','settings','confirm'],
+    admin:['orders','kitchen',...(data.adminPermissions || []).filter(key=>['finance','tools','confirm','menu'].includes(key))],
     worker:[],
   };
   return { name:member.name, role:member.role, label:roleTitles[member.role], permissions:permissions[member.role] };
@@ -48,15 +48,18 @@ function present(row) {
   data.textSize = { [actor.role]:data.textSize?.[row.userId] || 'normal' };
   if (!actor.permissions.includes('finance')) {
     delete data.setup.cash;
+    delete data.setup.margin;
     data.payments = [];
-    data.menus = data.menus.map(({price,...menu}) => menu);
+    data.menus = data.menus.map(({price,routine,pricing,estimatedCost,...menu}) => menu);
     data.ingredients = data.ingredients.map(({price,...ingredient}) => ingredient);
     data.movements = data.movements.map(({cost,price,...movement}) => movement);
     data.purchases = data.purchases.map(({price,...item}) => item);
     for (const order of data.orders) {
       delete order.invoice;
       delete order.offer;
-      if (order.reservation) order.reservation = { assignee:order.reservation.assignee, start:order.reservation.start, deadline:order.reservation.deadline, materials:order.reservation.materials };
+      delete order.actual;
+      if (order.production) order.production.batches=order.production.batches.map(({prices,...batch})=>batch);
+      if (order.reservation) order.reservation = { assignee:order.reservation.assignee, start:order.reservation.start, deadline:order.reservation.deadline, end:order.reservation.end,equipment:order.reservation.equipment,materials:order.reservation.materials.map(({id,required})=>({id,required})) };
     }
   }
   if (actor.role === 'worker') {
@@ -65,8 +68,8 @@ function present(row) {
     data.tasks = data.tasks.filter(t => t.assignee === actor.name);
     data.issues = data.issues.filter(t => t.author === actor.name);
     data.orders = data.orders.filter(o => o.reservation?.assignee === actor.name)
-      .map(({id,name,portions,status,due,reservation,production,fulfillment}) =>
-        ({id,name,portions,status,due,reservation,production,fulfillment:fulfillment && {stage:fulfillment.stage}}));
+      .map(({id,name,menuId,unit,portions,status,due,reservation,production,fulfillment}) =>
+        ({id,name,menuId,unit,portions,status,due,reservation,production,fulfillment:fulfillment && {stage:fulfillment.stage}}));
     const ingredients = new Set(data.orders.flatMap(o => o.reservation.materials.map(m => m.id)));
     data.customers = [];
     data.ingredients = data.ingredients.filter(i => ingredients.has(i.id)).map(({id,name,unit}) => ({id,name,unit}));
@@ -74,8 +77,8 @@ function present(row) {
     data.movements = [];
     data.team = [];
     const assigned = new Set(row.data.orders.filter(o=>o.reservation?.assignee===actor.name).map(o=>o.menuId));
-    data.menus = data.menus.filter(menu=>assigned.has(menu.id)).map(({id,name,ingredients,batchSize,instructions,equipmentTime})=>
-      ({id,name,ingredients,batchSize,instructions,equipmentTime}));
+    data.menus = data.menus.filter(menu=>assigned.has(menu.id)).map(({id,name,unit,ingredients,batchSize,instructions,equipmentTime})=>
+      ({id,name,unit,ingredients,batchSize,instructions,equipmentTime}));
     data.dailyMenus = {};
   }
   return { id,revision,profile:actor,data };
@@ -130,7 +133,7 @@ async function change(query,row,user,body) {
     await query('UPDATE "Member" SET active=false WHERE "businessId"=$1 AND "userId"=$2 RETURNING name',[row.id,target.id]);
     row.data.team = row.data.team.filter(item => item.id !== target.id);
   } else {
-    if (operation === 'create' && payload.table === 'menus' && payload.row?.photo && !String(payload.row.photo).startsWith('data:')) {
+    if ((operation === 'completeMenu' || (operation === 'create' && payload.table === 'menus')) && payload.row?.photo && !String(payload.row.photo).startsWith('data:')) {
       requirePermission(row.actor,'kitchen');
       const menuId = z.uuid().parse(payload.row.id);
       const name = String(payload.row.photo).split('/')[1];
@@ -144,7 +147,7 @@ async function change(query,row,user,body) {
       throw new ApiError(422,error instanceof TypeError ? 'Data operasi belum lengkap.' : operation==='confirm' && !row.actor.permissions.includes('finance') ? 'Pesanan belum dapat dikonfirmasi. Hubungi pemilik.' : error.message);
     }
   }
-  if (['permissions','deactivate','memberRole','mode','confirm','stock','pay','refund','allocate','settle'].includes(operation))
+  if (['permissions','deactivate','memberRole','mode','confirm','stock','actual','completeMenu','routine','pay','refund','allocate','settle'].includes(operation))
     await audit(query,row.id,user.id,operation);
   const { team, ...saved } = row.data;
   row.revision++;

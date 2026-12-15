@@ -26,8 +26,8 @@ import arrow from '../../assets/arrow-light.svg';
 const forms = {
   login: {
     schema: loginSchema,
-    title: 'Selamat datang kembali.',
-    description: 'Masuk untuk melanjutkan aktivitas dapurmu.',
+    title: 'Masuk ke PAWON',
+    description: 'Masuk untuk melanjutkan kegiatan usahamu.',
     photos: [
       { mobile:loginArt, wide:loginArtWide },
       { mobile:overviewArt, wide:overviewArtWide },
@@ -37,8 +37,8 @@ const forms = {
   },
   register: {
     schema: registrationSchema,
-    title: 'Mulai usaha dapurmu.',
-    description: 'Buat akun pemilik untuk menata usaha katering.',
+    title: 'Buat akun PAWON',
+    description: 'Gunakan akun ini untuk mengelola usahamu.',
     photos: [
       { mobile:registerArt, wide:registerArtWide },
       { mobile:ownerArt, wide:ownerArtWide },
@@ -76,7 +76,7 @@ export function AuthPage({ mode }) {
   const [params] = useSearchParams();
   const joining = params.get('undangan') === '1';
   const form = joining && mode === 'register'
-    ? { ...forms.register, title:'Buat akun untuk bergabung.', description:'Gunakan email yang menerima undangan dari pemilik usaha.' }
+    ? { ...forms.register, title:'Buat akun untuk bergabung ke tim.', description:'Gunakan email yang menerima undangan dari pemilik usaha.' }
     : forms[mode];
   const mobile = accessArt[mode];
   const desktop = accessArt[mode+'Wide'];

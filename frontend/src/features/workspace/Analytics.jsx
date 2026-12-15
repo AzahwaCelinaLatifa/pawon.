@@ -1,10 +1,14 @@
-import { FeatureStory } from './FeatureStory.jsx';
+import {Insights} from './Insights.jsx';
+import {useSearchParams} from 'react-router';
 import { useState } from 'react';
 import { BarChart, Bar, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend } from 'recharts';
+import { Download } from 'lucide-react';
 import { dateInJakarta } from '../../services/workspace.js';
 import { rupiah } from './calculations.js';
 import { financialSummary } from './financialSummary.js';
+import { downloadFinancialSpreadsheet } from './exportSpreadsheet.js';
 import { useWorkspace } from './useWorkspace.js';
+import { FeatureStory } from './FeatureStory.jsx';
 
 function formatCompactRupiah(value) {
   if (value === 0) return 'Rp0';
@@ -23,10 +27,13 @@ function niceAxisLimit(value) {
 export default function Analytics() {
   const { data, isError } = useWorkspace();
   const today = dateInJakarta();
-  const [from, setFrom] = useState(today.slice(0, 7) + '-01');
-  const [to, setTo] = useState(today);
+  const [params]=useSearchParams();
+  const selected=params.get('tanggal')||today;
+  const [from,setFrom]=useState(selected.slice(0,7)+'-01');
+  const [to,setTo]=useState(selected);
   const [cashView, setCashView] = useState('summary');
-  if (!data) return <p role="status">{isError ? 'Analisis gagal dimuat.' : 'Memuat analisis…'}</p>;
+  const [exportNotice, setExportNotice] = useState('');
+  if (!data) return <p role="status">{isError ? 'Analisis belum dimuat. Muat ulang halaman untuk mencoba lagi.' : 'Memuat analisis…'}</p>;
   const valid = from && to && from <= to;
   const totals = valid && financialSummary(data, from, to);
   const cashBars = totals ? [
@@ -52,8 +59,23 @@ export default function Analytics() {
     <div className="workspace-card workspace-grid">
       <label className="form-field">Mulai tanggal<input type="date" value={from} onChange={(event) => setFrom(event.target.value)} /></label>
       <label className="form-field">Sampai tanggal<input type="date" value={to} onChange={(event) => setTo(event.target.value)} /></label>
+      <div className="analytics-export-box">
+        <span><strong>Ekspor laporan periode</strong><small className="form-hint">Unduh ringkasan penjualan, tagihan, dan arus kas dalam spreadsheet.</small></span>
+        <div className="workspace-actions">
+          <button type="button" className="action action--primary" disabled={!valid} onClick={() => {
+            const file = downloadFinancialSpreadsheet(data, 'xlsx', { from, to });
+            setExportNotice(`Laporan ${file} siap diunduh.`);
+          }}><Download size={16} aria-hidden="true" />Unduh Excel (.xlsx)</button>
+          <button type="button" className="action action--outline" disabled={!valid} onClick={() => {
+            const file = downloadFinancialSpreadsheet(data, 'csv', { from, to });
+            setExportNotice(`Laporan ${file} siap diunduh.`);
+          }}>Unduh CSV</button>
+        </div>
+        {exportNotice && <p className="form-hint" role="status">{exportNotice}</p>}
+      </div>
     </div>
     {!valid ? <p role="alert">Periksa rentang tanggal.</p> : <>
+      <Insights data={data} from={from} to={to} today={today}/>
       <section className="workspace-card cash-chart" data-cash-view={cashView}>
         <header><h2>Arus kas</h2>
           <label className="cash-chart-filter">Tampilan
@@ -62,7 +84,7 @@ export default function Analytics() {
             </select>
           </label>
         </header>
-        <p>Semua batang menggunakan skala yang sama. Periode mengikuti filter tanggal di atas.</p>
+        <p>Semua batang menggunakan skala yang sama.</p>
         {hasCashValues && <div className="cash-chart-pills">
           <span className="cash-chart-pill"><i style={{ background: '#3b5c3d' }} />Masuk<strong>{rupiah(totals.income)}</strong></span>
           <span className="cash-chart-pill"><i style={{ background: '#a55734' }} />Keluar<strong>{rupiah(totals.expense)}</strong></span>
@@ -106,27 +128,27 @@ export default function Analytics() {
               <rect x="26" y="4" width="8" height="30" rx="3" fill="#3b5c3d" fillOpacity="0.45" />
             </svg>
             <p>Belum ada arus kas pada periode ini.</p>
-            <small>Catat pemasukan atau pengeluaran pada menu Keuangan untuk menampilkan diagram batang.</small>
+            <small>Catat transaksi di Keuangan untuk melihat grafik.</small>
           </div>
         )}
       </section>
-      <section className="workspace-card cash-summary"><h2>Dari omzet ke laba</h2><p>Perkiraan berdasarkan pesanan terkonfirmasi dan biaya yang tersimpan saat konfirmasi.</p>
+      <section className="workspace-card cash-summary"><h2>Dari omzet ke laba</h2><p>Perkiraan memakai biaya saat konfirmasi.</p>
         {[
           ['Omzet', totals.invoiceTotal],
           ['Perkiraan biaya', totals.estimatedOrderCount === totals.orderCount ? totals.estimatedCost : null],
           ['Perkiraan laba', totals.estimatedProfit],
-          ['Margin perkiraan', totals.estimatedMargin == null ? null : totals.estimatedMargin.toFixed(1) + '%'],
+          ['Laba dari harga jual (%)', totals.estimatedMargin == null ? null : totals.estimatedMargin.toFixed(1) + '%'],
         ].map(([label, amount]) => (
           <div key={label}>
-            <span>{label}</span><strong>{amount == null ? 'Belum tersedia' : label === 'Margin perkiraan' ? amount : rupiah(amount)}</strong>
+            <span>{label}</span><strong>{amount == null ? 'Belum tersedia' : label === 'Laba dari harga jual (%)' ? amount : rupiah(amount)}</strong>
             {typeof amount === 'number' && <progress aria-label={label} value={Math.abs(amount)} max={Math.max(1, totals.invoiceTotal)} />}
           </div>
         ))}
-        {totals.estimatedOrderCount < totals.orderCount && <p>Biaya estimasi belum tersedia untuk semua pesanan; laba dan margin tidak ditampilkan.</p>}
+        {totals.estimatedOrderCount < totals.orderCount && <p>Biaya belum lengkap. Laba dan persentase laba belum bisa dihitung.</p>}
         <p>Belum termasuk biaya aktual produksi. Arus kas dicatat terpisah dari laba.</p>
       </section>
-      <section className="workspace-card"><h2>Menu terlaris</h2>{totals.menus.length ? totals.menus.map((menu) => <p key={menu.id}>{menu.name} · {menu.portions} porsi</p>) : <p>Belum ada pesanan terkonfirmasi pada periode ini.</p>}</section>
-      <FeatureStory topic="analytics" />
+      <section className="workspace-card"><h2>Menu terlaris</h2>{totals.menus.length ? totals.menus.map((menu) => <p key={menu.id}>{menu.name} · {menu.portions} {data.menus.find(m=>m.id===menu.id)?.unit||'porsi'}</p>) : <p>Belum ada pesanan terkonfirmasi pada periode ini.</p>}</section>
     </>}
+    <FeatureStory topic="analytics" />
   </>;
 }

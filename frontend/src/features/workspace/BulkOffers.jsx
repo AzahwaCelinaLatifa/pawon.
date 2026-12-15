@@ -1,8 +1,9 @@
+import {orderUnit} from './product.js';
 import { useState } from 'react';
 import { confirmOffers } from './orderReview.js';
 import { useWorkspaceUpdate } from './useWorkspace.js';
 
-export function BulkOffers({ orders, single=false }) {
+export function BulkOffers({ data, orders, single=false }) {
   const [selected, setSelected] = useState([]);
   const [approved, setApproved] = useState(false);
   const update = useWorkspaceUpdate();
@@ -17,7 +18,7 @@ export function BulkOffers({ orders, single=false }) {
         onChange={(event) => {
           setSelected(event.target.checked ? [...selected, order.id] : selected.filter((id) => id !== order.id));
           setApproved(false);
-        }} /> {order.name} · {order.portions} porsi</label>)}
+        }} /> {order.name} · {order.portions} {orderUnit(data,order)}</label>)}
       <label><input type="checkbox" checked={approved} onChange={(event) => setApproved(event.target.checked)} /> Semua pelanggan yang dipilih sudah menyetujui penawaran</label>
       <button className="action action--primary" disabled={!approved || selectedOffers.length < minimum || update.isPending} onClick={() =>
         update.command('confirm', { ids:selectedOffers.map(item => item.id), approved }, (current) => confirmOffers(current, selectedOffers.map(({ id }) => id)), { onSuccess: () => { setSelected([]); setApproved(false); } })

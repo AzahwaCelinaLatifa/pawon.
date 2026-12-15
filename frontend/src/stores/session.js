@@ -1,14 +1,14 @@
 import { demoWorkspaceStorageKey } from '../services/workspace.js';
 import { create } from 'zustand';
 
-const ownerPermissions = ['orders', 'kitchen', 'tools', 'finance', 'team', 'settings','confirm'];
+const ownerPermissions = ['orders', 'kitchen', 'menu', 'tools', 'finance', 'team', 'settings','confirm'];
 const profiles = {
   owner: { name: 'Bu Rina', label: 'Pemilik', permissions: ownerPermissions },
   admin: { name: 'Dewi', label: 'Admin', permissions: ['orders', 'kitchen'] },
   worker: { name: 'Sari', label: 'Pekerja', permissions: [] },
 };
 
-export const optionalPermissions = { tools: 'Kalkulator dan pemeriksaan dapur', finance: 'Keuangan, harga dan analisis', confirm:'Konfirmasi pesanan rutin' };
+export const optionalPermissions = { menu: 'Kelola menu dan resep', tools: 'Kalkulator dan pemeriksaan dapur', finance: 'Keuangan, harga dan analisis', confirm:'Konfirmasi pesanan rutin' };
 
 function resolveProfile(role) {
   if (!Object.hasOwn(profiles, role)) return null;

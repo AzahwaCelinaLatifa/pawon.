@@ -21,10 +21,20 @@ for (const width of [390, 1440]) {
       await page.goto('/usaha');
       await page.locator('.workspace-main h1').waitFor();
       await page.evaluate(() => document.fonts.ready);
-      const trigger = page.locator('.workspace-top summary[aria-label="Profil"]');
-      await trigger.click();
+      const label = {owner:'Pemilik',admin:'Admin',worker:'Pekerja'}[role];
+      const trigger = page.getByLabel('Buka profil '+label,{exact:true});
+      const roleIcon = {owner:'store',admin:'shield-check',worker:'chef-hat'}[role];
+      await expect(trigger.locator('.lucide-'+roleIcon)).toBeVisible();
+      await expect(page.locator('.workspace-top-actions summary .lucide-bell')).toBeVisible();
+      for (const button of await page.locator('.workspace-top-actions summary').all()) {
+        const box = await button.boundingBox();
+        expect(Math.min(box.width,box.height)).toBeGreaterThanOrEqual(44);
+      }
+      await trigger.focus();
+      await trigger.press('Enter');
       const profile = page.locator('details[open] .header-panel');
       await expect(profile.getByText('Profil demo')).toBeVisible();
+      await expect(profile.locator('.header-identity')).toContainText(label);
       await expect(profile).toHaveCSS('width', width === 390 ? '288px' : '300px');
       await expect(profile).toHaveCSS('height', role === 'admin' ? '235px' : '291px');
       await profile.screenshot({ path: info.outputPath('profil.png'),animations:'disabled' });

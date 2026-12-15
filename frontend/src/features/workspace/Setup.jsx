@@ -1,3 +1,4 @@
+import { applySetup,businessTypes,handovers,units } from './product.js';
 import { BrandLink } from '../../components/ui/PublicControls.jsx';
 import { ChoiceField } from '../../components/ui/ChoiceField.jsx';
 import back from '../../assets/arrow-back.svg';
@@ -26,7 +27,11 @@ const setupSchema = z.object({
   portions: z.coerce.number().int().positive('Masukkan kapasitas per hari.'),
   dailyReserve: z.coerce.number().int().nonnegative(),
   dailyCutoff: z.string(),
-  cash: z.coerce.number().min(0, 'Modal minimal Rp0.'),
+  cash:z.preprocess(v=>v===''?null:v,z.coerce.number().int().nonnegative().nullable()),
+  businessType:z.enum(businessTypes),unit:z.enum(units),handover:z.enum(handovers),catalog:z.enum(['fixed','daily']),
+  margin:z.preprocess(v=>v===''?null:v,z.coerce.number().min(0).lt(100).nullable()),
+  price:z.union([z.literal(''),z.coerce.number().int().positive()]),
+  cost:z.union([z.literal(''),z.coerce.number().int().nonnegative()]),
 });
 
 export function DemoPicker() {
@@ -46,17 +51,13 @@ export function DemoPicker() {
   </Picker>;
 }
 
-const headings = [
-  ['Kenali usaha Anda','Profil usaha'],
-  ['Siapkan dapur bersama','Waktu dan alat'],
-  ['Menu dan modal awal','Data awal'],
-  ['Periksa data usaha','Mode Tim'],
-];
+const headings = ['Kenali usaha Anda', 'Siapkan dapur bersama', 'Menu dan modal awal', 'Periksa data usaha'];
 
-function SetupForm({ setup, firstMenu }) {
+function SetupForm({ setup, firstMenu, hasMenu }) {
   const businessId = useSession(state => state.profile?.businessId);
   const [params] = useSearchParams();
   const override = ['solo','team'].includes(params.get('mode')) && setup.portions ? params.get('mode') : null;
+  const [quick,setQuick]=useState(false);
   const draftKey = businessId ? 'pawon.setup.' + businessId : 'pawon.demo.setup-draft';
   const [saved] = useState(() => {
     try { return JSON.parse(sessionStorage.getItem(draftKey)); } catch { return null; }
@@ -67,7 +68,7 @@ function SetupForm({ setup, firstMenu }) {
   const navigate = useNavigate();
   const {register,handleSubmit,trigger,getValues,setValue,watch,formState:{errors}} = useForm({
     resolver:zodResolver(setupSchema),
-    defaultValues:{dashboardMode:'simple', dailyReserve:0,dailyCutoff:'',firstMenu,...setup,...saved?.values,
+    defaultValues:{businessType:'Katering',handover:'Antar',unit:'porsi',catalog:'daily',price:'',cost:'',margin:'',dashboardMode:'simple', dailyReserve:0,dailyCutoff:'',firstMenu,...setup,...saved?.values,
       mode:solo ? 'solo' : 'team',workers:solo ? 1 : saved?.values?.workers || setup.workers},
   });
   useEffect(() => {
@@ -78,8 +79,7 @@ function SetupForm({ setup, firstMenu }) {
   },[current,watch,getValues,draftKey]);
   const values = getValues();
   const hours = [values.opens,values.closes].map(t => t?.replace(':','.')).join('–');
-  const caption = solo && current ? 'Mode Mandiri' : headings[current][1];
-  const title = solo && current === 1 ? 'Siapkan dapur sendiri' : headings[current][0];
+  const title = solo && current === 1 ? 'Siapkan dapur sendiri' : headings[current];
   const move = step => { setCurrent(step); window.scrollTo(0,0); };
   async function choose(mode) {
     if (!await trigger(['name','orderType'])) return;
@@ -94,14 +94,40 @@ function SetupForm({ setup, firstMenu }) {
   }
   function finish(alternate) {
     if (solo) setValue('dashboardMode',alternate ? 'full' : 'simple');
-    handleSubmit(data => update.command('setup', data, workspace => ({...workspace,setup:data}), {
+    handleSubmit(({price,cost,...fields}) => {
+      if(!hasMenu && (quick || price!=='' || cost!=='') && (!fields.firstMenu || !price || cost==='')) {
+        setQuick(true);
+        move(0);
+        setProblem('Lengkapi nama produk, harga jual dan estimasi biaya.');
+        return;
+      }
+      const data={...fields};
+      if(!hasMenu && price && cost!=='') data.starter={id:crypto.randomUUID(),price,cost};
+      update.command('setup', data, workspace => applySetup(workspace,data), {
       onSuccess:() => {
         sessionStorage.removeItem(draftKey);
         navigate(alternate && !solo ? '/usaha/anggota' : '/usaha',{replace:true});
       },
-    }), issues => {
+    }); }, issues => {
+      setProblem('Periksa kembali isian dan kapasitas harian.');
+      if(quick) return;
       move(issues.name || issues.orderType ? 0 : issues.cash || issues.firstMenu ? 2 : 1);
     })();
+  }
+  const [problem,setProblem]=useState('');
+  const unit=watch('unit');
+  function selection(key,label,options,disabled=false) {
+    return <label className="wizard-field">{label}<select {...register(key)} disabled={disabled}>
+      {options.map(value=><option key={value}>{value}</option>)}
+    </select></label>;
+  }
+  function productFields() {
+    return <>
+      {field('firstMenu','Menu pertama')}
+      {field('price','Harga jual per '+unit+' (Rp)','number')}
+      {field('cost','Estimasi biaya total per '+unit+' (Rp)','number')}
+      <p>Simpan draf dulu. Lengkapi resep dan jadwal sebelum konfirmasi.</p>
+    </>;
   }
   function field(name,label,type = 'text') {
     return <label className="wizard-field">{label}
@@ -115,9 +141,30 @@ function SetupForm({ setup, firstMenu }) {
       <header><button type="button" aria-label="Kembali" onClick={() => current ? move(current - 1) : navigate('/usaha/pengaturan')}>
         <img src={back} alt="" /></button><BrandLink /></header>
       <form key={current} onSubmit={e => e.preventDefault()} noValidate>
-        <h1>{title}</h1><p>{'Langkah ' + (current + 1) + ' dari 4 · ' + caption}</p>
+        {problem && <p role="alert">{problem}</p>}
+        {quick ? <>
+          <h1>Mulai cepat</h1>
+          {field('name','Nama usaha')}
+          {selection('businessType','Jenis usaha',businessTypes)}
+          {selection('unit','Satuan produk',units)}
+          {productFields()}
+          {field('portions','Kapasitas harian ('+unit+')','number')}
+          {selection('handover','Cara penyerahan',handovers)}
+          <p>Lengkapi jam kerja, alat, dan modal nanti di Pengaturan.</p>
+          {update.error && <p role="alert">{update.error.message}</p>}
+          <button type="button" disabled={update.isPending} onClick={()=>finish(false)}>Simpan dan mulai</button>
+          <button type="button" className="secondary" onClick={()=>setQuick(false)}>Atur lebih lengkap</button>
+        </> : <>
+        <h1>{title}</h1><p>Langkah {current + 1} dari 4</p>
         {current === 0 && <>
           {field('name','Nama usaha')}
+          {!hasMenu&&!setup.portions&&<button type="button" onClick={()=>{
+            setValue('mode','solo');setSolo(true);setValue('cash','');setValue('catalog','fixed');setQuick(true);
+          }}>Mulai cepat dengan satu produk</button>}
+          {selection('businessType','Jenis usaha',businessTypes)}
+          {selection('unit','Satuan kapasitas',units,hasMenu)}
+          {selection('handover','Cara penyerahan',handovers)}
+          <label className="wizard-field">Katalog<select {...register('catalog')}><option value="fixed">Produk tetap</option><option value="daily">Menu harian</option></select></label>
           <ChoiceField className="wizard-choice" label="Jenis pesanan" name="orderType" options={[
             { value:'Harian dan acara', label:'Harian dan acara' },
             { value:'Harian', label:'Harian' },
@@ -137,8 +184,8 @@ function SetupForm({ setup, firstMenu }) {
           {solo ? <p className="wizard-hint">Sisihkan waktu untuk belanja, memasak, mengemas dan mengantar.</p> : field('workers','Orang yang tersedia','number')}
           <details open={!setup.portions || Boolean(errors.portions || errors.dailyReserve)}>
             <summary>Kapasitas dan pesanan harian</summary>
-            {field('portions','Kapasitas harian (porsi)','number')}
-            {field('dailyReserve','Cadangan pesanan harian (porsi)','number')}
+            {field('portions','Kapasitas harian ('+unit+')','number')}
+            {field('dailyReserve','Cadangan pesanan harian ('+unit+')','number')}
             {field('dailyCutoff','Jam tutup pesanan harian (WIB)','time')}
             {!solo && <ChoiceField className="wizard-choice" label="Tampilan beranda" name="dashboardMode" options={[
               { value:'simple', label:'Sederhana' },
@@ -148,8 +195,9 @@ function SetupForm({ setup, firstMenu }) {
           <button onClick={proceed} type="button">Lanjutkan</button>
         </>}
         {current === 2 && <>
-          {field('firstMenu','Menu pertama')}
-          {field('cash','Kas yang tersedia','number')}
+          {!hasMenu&&productFields()}
+          {field('cash','Kas awal sebelum transaksi (Rp)','number')}
+          {field('margin','Target laba dari harga jual (%) · opsional','number')}
           <button type="button" onClick={proceed}>Periksa data usaha</button>
         </>}
         {current === 3 && <>
@@ -157,10 +205,11 @@ function SetupForm({ setup, firstMenu }) {
             <p>{solo ? 'Dikelola sendiri pukul ' + hours + '.' : [Number(values.workers) === 3 ? 'Tiga orang' : values.workers + ' orang',values.equipment === '2 kompor dan 1 meja kemas' ? 'Dua kompor' : values.equipment,hours].filter(Boolean).join(' · ')}</p>
           </div>
           {!solo && <div className="wizard-value"><b>Menu</b>{values.firstMenu || '—'}</div>}
-          <div className="wizard-value"><b>Kas awal</b>{rupiah(Number(values.cash)).replace(/\s/g,'')}</div>
+          <div className="wizard-value"><b>Kas awal</b>{values.cash==null||values.cash===''?'Belum diisi':rupiah(Number(values.cash)).replace(/\s/g,'')}</div>
           {update.error && <p role="alert">{update.error.message}</p>}
           <button type="button" disabled={update.isPending} onClick={() => finish(false)}>{solo ? 'Mulai dengan tampilan sederhana' : 'Mulai kelola usaha'}</button>
           <button type="button" disabled={update.isPending} className="secondary" onClick={() => finish(true)}>{solo ? 'Gunakan tampilan lengkap' : 'Undang anggota'}</button>
+        </>}
         </>}
       </form>
     </section>
@@ -173,7 +222,7 @@ export function Setup() {
   if (!profile?.permissions.includes('settings')) return <Navigate to="/usaha" replace />;
   if (workspace.isError) return <p role="alert">Data usaha gagal dimuat. <Link className="action action--outline" to="/akun">Kembali ke akun</Link></p>;
   if (!workspace.data) return <p role="status">Memuat pengaturan usaha…</p>;
-  return <SetupForm setup={workspace.data.setup} firstMenu={workspace.data.menus[0]?.name ?? ''} />;
+  return <SetupForm hasMenu={Boolean(workspace.data.menus.length)} setup={workspace.data.setup} firstMenu={workspace.data.menus[0]?.name ?? ''} />;
 }
 
 

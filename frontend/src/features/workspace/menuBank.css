@@ -13,8 +13,6 @@
 .menu-bank, .menu-editor { font: 400 16px / 1.45 Nunito, sans-serif; overflow-wrap: anywhere; min-width: 0; }
 .menu-bank :where(h1, h2, p), .menu-editor :where(h1, h2, p) { margin: 0; }
 .workspace-main .menu-bank h1 { font: 700 24px / 1.25 Nunito, sans-serif; }
-.menu-bank > p { color: #566253; margin: 4px 0 14px; padding-bottom: 10px; position: relative; }
-.menu-bank > p::after { content: ""; position: absolute; bottom: 0; left: 0; width: 100%; height: 4px; background: url('../../assets/settings-m-HeritageAksenJudul.svg') left top / 350px 4px no-repeat; }
 .bank-columns, .bank-columns aside, .bank-card, .recipe-bank { display: grid; gap: 14px; align-items: start; align-content: start; grid-template-columns: minmax(0, 1fr); }
 .bank-card { padding: 16px; border: 1px solid #e2e8dc; border-radius: 16px; background: white; box-shadow: var(--card-shadow); }
 .bank-search { padding: 0 14px 0 42px; width: 100%; min-width: 0; height: 44px; border: 1px solid #e2e8dc; border-radius: 10px; background: white url('../../assets/order-search.svg') 13px center / 20px 20px no-repeat; font-size: 15px; }
@@ -51,7 +49,6 @@
   }
   .workspace-shell:has(.menu-bank, .menu-editor) .workspace-top--detail > span { text-transform: none; font: 700 15px / 1.4 Nunito, sans-serif; }
   .workspace-main .menu-bank h1 { font-size: 26px; line-height: 1.25; }
-  .menu-bank > p::after { background-image: url('../../assets/settings-d-HeritageAksenJudul.svg'); background-size: 1124px 4px; }
   .bank-columns { grid-template-columns: minmax(0, 1fr) minmax(270px, 31.5%); gap: 22px; }
   .bank-card { padding: 18px 20px; }
   .bank-columns aside { gap: 18px; }
@@ -65,7 +62,6 @@
   .bank-story img { width: 112px; height: 156px; max-width: 42%; }
 }
 .workspace-main .menu-editor h1 { font: 700 26px / 1.25 Nunito, sans-serif; }
-.menu-editor > p { line-height: 1.45; margin: 8px 0 14px; color: var(--muted); }
 .menu-editor form, .menu-entry, .menu-editor aside { display: grid; gap: 12px; align-content: start; grid-template-columns: minmax(0, 1fr); }
 .menu-entry > label, .menu-kind { display: grid; gap: 5px; font-size: 14px; line-height: 1.35; font-weight: 700; }
 .menu-entry > label input { border-radius: 10px; border: 1px solid #dbe3d5; background: #faf8f1; min-width: 0; width: 100%; height: 42px; padding: 0 12px; font: 400 15px / 1.4 Nunito, sans-serif; }
@@ -108,7 +104,6 @@
       url('../../assets/205ec70a04da89eb.svg') center bottom / 100% auto no-repeat, #fcfaf4;
   }
   .menu-editor { width: min(1080px, 100%); margin-inline: auto; }
-  .menu-editor > p { margin: 6px 0 16px; }
   .menu-editor form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
   .menu-entry, .menu-editor aside { border-radius: 16px; border: 1px solid #e3e6dc; box-shadow: 0 6px 18px #2237240d; padding: 20px 22px; gap: 14px; align-self: start; background: white; }
   .menu-entry { background: linear-gradient(white, #f7f4ec 725px, white); }

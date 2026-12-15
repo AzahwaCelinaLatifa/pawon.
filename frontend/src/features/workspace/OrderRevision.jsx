@@ -16,8 +16,8 @@ export function OrderRevision({ workspace, order }) {
 
   return <details className="workspace-card"><summary>Revisi dan variasi pesanan</summary>
     <form className="workspace-form" onSubmit={save}>
-      <label className="form-field">Jumlah porsi revisi<input name="portions" type="number" min="1" defaultValue={order.portions} required /></label>
-      <label className="form-field">Tanggal pengiriman revisi<input name="due" type="date" defaultValue={order.due} required /></label>
+      <label className="form-field">Jumlah {menu.unit||'porsi'} revisi<input name="portions" type="number" min="1" defaultValue={order.portions} required /></label>
+      <label className="form-field">Tanggal penyerahan revisi<input name="due" type="date" defaultValue={order.due} required /></label>
       <label className="form-field">Penanggung tagihan<select name="payerId" defaultValue={order.payerId ?? ''}>
         <option value="">Pelanggan pada pesanan</option>
         {workspace.customers.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}

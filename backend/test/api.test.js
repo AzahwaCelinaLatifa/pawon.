@@ -53,7 +53,7 @@ test('health memeriksa migrasi terakhir dan menahan skema lama',async t => {
   const result = await service.get('/api/health').expect(200);
   assert.equal(result.body.schema,schemaVersion);
   await temp.run(q=>q('ALTER TABLE "MemberPreference" DROP CONSTRAINT member_preference_size_valid'));
-  await assert.rejects(checkSchema(temp),/member_text_size/);
+  await assert.rejects(checkSchema(temp),/product_setup/);
   await service.get('/api/health').expect(503);
 });
 
@@ -84,7 +84,7 @@ test('DP draf, cicilan, pelunasan dan refund tercatat sekali setelah konfirmasi'
   await write(state,'pay',pay('dp','DP',5000)).expect(422);
   await write(state,'orderStatus',{id:'o',status:'Dibatalkan'}).expect(422);
   await write(state,'revise',{id:'o',revision:{due,portions:1,payerId:'',notes:'',variations:{}}}).expect(422);
-  const plan={start:due+'T07:00',end:due+'T08:00',deadline:due+'T09:00',extra:50000,assignee:'Rina',equipment:'Kompor'};
+  const plan={schedule:{units:1,portionsPerBatch:40,minutesPerBatch:30,packing:5,transit:5,buffer:0},start:due+'T07:00',end:due+'T08:00',deadline:due+'T09:00',extra:50000,assignee:'Rina',equipment:'Kompor'};
   await save('offer',{id:'o',plan});
   await save('confirm',{ids:['o'],approved:true});
   state=(await api.get(path).set('Authorization','Rina').expect(200)).body;
@@ -115,7 +115,7 @@ test('reservasi atomik, hasil masak, pembayaran, refund dan laporan',async () =>
   await commit('create',{table:'customers',row:{id:'c',name:'Budi',subscription:'Tidak'}});
   await commit('create',{table:'ingredients',row:{id:'rice',name:'Beras',unit:'g',price:10,stock:500}});
   await commit('create',{table:'menus',row:{id:'m',name:'Nasi',price:5000,wholeBatch:false,batchSize:1,bufferPercent:0,ingredients:[{id:'rice',quantity:100,yieldPercent:100}]}});
-  const plan={start:due+'T07:00',end:due+'T08:00',deadline:due+'T09:00',extra:0,assignee:'Rina',equipment:'Kompor'};
+  const plan={schedule:{units:1,portionsPerBatch:40,minutesPerBatch:30,packing:5,transit:5,buffer:0},start:due+'T07:00',end:due+'T08:00',deadline:due+'T09:00',extra:0,assignee:'Rina',equipment:'Kompor'};
   for (const id of ['a','b']) {
     await commit('create',{table:'orders',row:{id,name:id,customerId:'c',menuId:'m',portions:3,due,invoice:1,status:'Dikonfirmasi'}});
     if(id==='a') {
@@ -161,4 +161,58 @@ test('reservasi atomik, hasil masak, pembayaran, refund dan laporan',async () =>
     JOIN "CapacityReservation" c USING ("businessId","orderId")
     WHERE i."businessId"=$1 AND i."orderId"='a'`,[state.id]));
   assert.deepEqual(check,{total:15000,stage:'Diserahkan',status:'consumed',active:false});
+});
+
+test('bakery Mandiri dari produk estimasi hingga laba aktual, tanpa menggandakan kas',async()=>{
+  let state=await create();
+  const save=async(op,payload)=>{
+    const response=await write(state,op,payload);
+    assert.equal(response.status,200,op+' '+response.body.message);
+    state=response.body;
+  };
+  const menuId=crypto.randomUUID(),due='2027-01-20';
+  await save('setup',{...state.data.setup,mode:'solo',businessType:'Bakery',handover:'Sajikan',catalog:'fixed',portions:12,
+    unit:'loyang',cash:null,firstMenu:'Brownies',starter:{id:menuId,cost:30000,price:60000}});
+  assert.equal(state.data.menus[0].estimated,true);
+  await save('create',{table:'customers',row:{id:'c',name:'Toko uji',subscription:'Tidak'}});
+  await save('create',{table:'orders',row:{id:'o',name:'Pagi',customerId:'c',menuId,portions:3,due,handover:'Sajikan'}});
+  const plan={schedule:{units:1,portionsPerBatch:2,minutesPerBatch:25,packing:5,transit:0,buffer:5},
+    start:due+'T07:00',end:due+'T08:00',deadline:due+'T09:00',extra:5000,assignee:'Rina',equipment:'Oven A'};
+  await write(state,'offer',{id:'o',plan}).expect(422);
+  await save('setup',{...state.data.setup,cash:50000});
+  await save('create',{table:'ingredients',row:{id:'coklat',name:'Cokelat',unit:'g',price:100,stock:1000}});
+  await save('completeMenu',{row:{id:menuId,name:'Brownies',unit:'loyang',price:60000,wholeBatch:false,batchSize:2,
+    bufferPercent:0,ingredients:[{id:'coklat',quantity:100,yieldPercent:100}]}});
+  await save('routine',{id:menuId,routine:{...plan,quantity:3,start:'07:00',end:'08:00',deadline:'09:00'}});
+  await write(state,'offer',{id:'o',plan:{...plan,schedule:null}}).expect(400);
+  await save('offer',{id:'o',plan});
+  await save('confirm',{ids:['o'],approved:true});
+  await save('create',{table:'payments',row:{id:'out',type:'Pengeluaran',due,amount:7000,name:'Kemasan',expenseFor:'o'}});
+  await save('task',{id:'production-o',status:'Sedang dikerjakan'});
+  await save('production',{id:'production-o',result:{sequence:0,portions:3,reason:'',used:{coklat:320}}});
+  await save('fulfillment',{id:'o',change:{action:'pack',packed:3,method:'Sajikan'}});
+  await save('fulfillment',{id:'o',change:{action:'receive',recipient:'Toko uji'}});
+  await save('actual',{id:'o',costs:{labor:0,packaging:7000,delivery:0,overhead:0,equipmentCost:0}});
+  const read=(await api.get('/api/businesses/'+state.id).set('Authorization','Rina').expect(200)).body.data;
+  assert.equal(read.payments.length,1);
+  assert.equal(read.menus[0].unit,'loyang');
+  assert.equal(read.menus[0].recipeVersion,2);
+  assert.equal(read.orders[0].fulfillment.method,'Sajikan');
+  assert.equal(read.orders[0].production.batches[0].prices.coklat,100);
+  assert.equal(read.orders[0].actual.costs.packaging,7000);
+  assert.equal(read.ingredients[0].stock,680);
+});
+
+test('penerimaan langsung menambah stok dan membukukan pembelian tunai sekali',async()=>{
+  const state=await create();
+  const first=(await write(state,'create',{table:'ingredients',row:{id:'t',name:'Tepung',unit:'g',price:20,stock:100}}).expect(200)).body;
+  const payload={table:'purchases',receiveNow:true,row:{id:'beli',ingredientId:'t',quantity:100,price:30,terms:'cash'}};
+  const requestId=crypto.randomUUID();
+  for(let i=0;i<2;i++){
+    const response=await write(first,'create',payload,'Rina',requestId).expect(200);
+    assert.equal(response.body.data.ingredients[0].stock,200);
+    assert.equal(response.body.data.ingredients[0].price,25);
+    assert.equal(response.body.data.payments.length,1);
+    assert.equal(response.body.data.payments[0].amount,3000);
+  }
 });

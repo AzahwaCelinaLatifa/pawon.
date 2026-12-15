@@ -42,7 +42,7 @@ export function MemberInvites({ businessId, team }) {
             update.command('memberRole',{userId:member.id,role});
         }} />
       <button className="action action--outline" disabled={update.isPending} onClick={() => {
-      if (window.confirm('Nonaktifkan akses ' + member.name + '?')) update.command('deactivate',{userId:member.id});
+      if (window.confirm('Nonaktifkan akses ' + member.name + '? Anggota tidak bisa masuk ke ruang usaha.')) update.command('deactivate',{userId:member.id});
     }}>Nonaktifkan {member.name}</button></section>)}
     {update.error && <p role="alert">{update.error.message}</p>}
   </section>;

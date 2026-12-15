@@ -62,3 +62,8 @@
   .wizard form, .wizard-field { background-color: #fcfaf3; }
   .wizard-field input, .wizard-field select { min-height: 30px; }
 }
+
+.wizard .wizard-field select { width:100%; min-height:36px; padding:4px 28px 4px 0; background:transparent url('../../assets/dropdown-chevron.svg') center right / 20px no-repeat; color:var(--ink); font-size:16px; }
+.wizard .wizard-field input {font-size:16px}
+.wizard form button {min-height:48px}
+.wizard form [role=alert] {color:var(--danger);font-size:14px}

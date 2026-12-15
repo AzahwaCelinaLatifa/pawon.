@@ -18,11 +18,11 @@ export function reviseDraft(workspace, orderId, revision) {
   const order = workspace.orders.find(({ id }) => id === orderId);
   if (order?.status !== 'Draf') throw new Error('Kembalikan penawaran ke draf sebelum mengubahnya.');
   const menu = workspace.menus.find(({ id }) => id === order.menuId);
-  if (!menu || !Number.isInteger(revision.portions) || revision.portions <= 0 || !revision.due) throw new Error('Isi tanggal dan jumlah porsi yang valid.');
+  if (!menu || !Number.isInteger(revision.portions) || revision.portions <= 0 || !revision.due) throw new Error('Isi tanggal dan jumlah produk yang valid.');
   if (revision.payerId && !workspace.customers.some(({ id }) => id === revision.payerId)) throw new Error('Pilih penanggung tagihan yang tersedia.');
   const paid = netPaid(workspace, order);
   if (paid > 0 && ((revision.payerId || order.customerId) !== (order.payerId || order.customerId) || paid > menu.price * revision.portions))
-    throw new Error('Periksa DP dan refund sebelum mengubah penanggung atau jumlah porsi.');
+    throw new Error('Periksa DP dan refund sebelum mengubah penanggung atau jumlah produk.');
   for (const [index, selection] of Object.entries(revision.variations)) {
     const original = workspace.ingredients.find(({ id }) => id === menu.ingredients[index]?.id);
     if (!original) throw new Error('Resep berubah. Buka ulang formulir revisi.');

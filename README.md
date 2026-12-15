@@ -4,7 +4,13 @@
 
 Pilih **Masuk → Jelajahi mode demo** untuk mencoba peran tanpa akun. Perubahan demo berlaku pada tab tersebut sampai keluar. Pengguna terverifikasi hanya melihat keanggotaan aktif. Rilis publik menunggu uji staging, proyek produksi kosong dan konfigurasi hosting. Jangan menerapkan migrasi atau menjalankan server dengan kredensial proyek lama untuk tes ini.
 
-PAWON membantu usaha katering mengatur pesanan, dapur, stok, tim dan keuangan. Aplikasi React berada di `frontend`. REST API Express, skema Prisma, migrasi PostgreSQL dan pengujian server berada di `backend`.
+**Dapur tertata, usaha berdaya.** PAWON membantu usaha kuliner berbasis pesanan mengecek kapasitas, menyiapkan modal dan menjaga keuntungan. Gunakan untuk nasi kotak, kue, roti, snack box, minuman, atau produk beku sesuai pesanan.
+
+Untuk mencoba, buka **Masuk → Jelajahi mode demo → Pemilik → Cek kemampuan dapur**. Masukkan 200 porsi dan buka **Bandingkan pilihan**. Data simulasi tetap terpisah sampai Anda membuat draf dan menyetujui penawaran.
+
+[Catatan produk](docs/product-refinement.md) · [Peta fitur](docs/feature-map.md) · [Aturan keputusan](docs/decision-engine.md) · [Keuangan](docs/business-logic.md) · [Database](docs/database.md) · [Hasil tes](docs/testing.md)
+
+Aplikasi React berada di `frontend`. REST API Express, skema Prisma, migrasi PostgreSQL dan pengujian server berada di `backend`.
 
 ## Jalankan di laptop
 

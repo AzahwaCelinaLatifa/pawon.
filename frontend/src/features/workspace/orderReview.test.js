@@ -7,7 +7,7 @@ const workspace = {
   setup: { cash: 10000, portions: 50 }, menus: [{ id: 'm', price: 1000, ingredients: [{ id: 'b', quantity: 1 }] }],
   ingredients: [{ id: 'b', name: 'Beras', stock: 30, price: 100 }], tasks: [], payments: [], orders: [draft],
 };
-const plan = { start: '2027-01-02T07:00', end: '2027-01-02T08:00', deadline: '2027-01-02T09:00', assignee: 'Sari', equipment: 'Kompor 1', extra: 500 };
+const plan={schedule:{units:1,portionsPerBatch:40,minutesPerBatch:30,packing:5,transit:5,buffer:0}, start: '2027-01-02T07:00', end: '2027-01-02T08:00', deadline: '2027-01-02T09:00', assignee: 'Sari', equipment: 'Kompor 1', extra: 500 };
 
 describe('Penawaran dan tagihan', () => {
   it('menunda reservasi hingga persetujuan dan menolak konfirmasi ganda', () => {

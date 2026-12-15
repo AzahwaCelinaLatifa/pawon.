@@ -1,5 +1,11 @@
 # Peta halaman PAWON
 
+## Perubahan hasil QA · 15 Desember 2026
+
+- [Hak akses](../frontend/src/features/workspace/AccessSettings.jsx) dan [sesi demo](../frontend/src/stores/session.js) memakai pilihan Kelola menu dan resep. [Rute](../frontend/src/app/main.jsx) memeriksa izin menu untuk editor. [Kebijakan API](../backend/src/policy.js) dan [unggahan](../backend/src/media.js) mengecek hak terkini setiap permintaan. Izin tambahan berlaku bagi semua Admin dalam usaha yang sama.
+- [Katalog](../frontend/src/features/workspace/MenuBank.jsx), [versi resep](../frontend/src/features/workspace/RecipeVersions.jsx) dan [menu harian](../frontend/src/features/workspace/Daily.jsx) tetap dapat dibaca Admin. Aksi edit memerlukan menu. [Editor](../frontend/src/features/workspace/MenuEditor.jsx) dapat mengulang penyimpanan setelah respons hilang. Di [pesanan](../frontend/src/features/workspace/Records.jsx) dan [cek kemampuan](../frontend/src/features/workspace/CheckPanel.jsx), tombol membuat produk mengikuti izin yang sama. Simpan harga di [Saran Harga Jual](../frontend/src/features/workspace/Pricing.jsx) dan simpan patokan butuh finance dan menu.
+- Dapur dan Lainnya memakai selector `.quick-link` dan `.quick-extra summary` dengan latar putih `--paper` pada [shortcuts.css](../frontend/src/features/workspace/shortcuts.css). Urutan tautan diatur di [Shortcuts.jsx](../frontend/src/features/workspace/Shortcuts.jsx). Token palet dan lebar dasar ada di [global.css](../frontend/src/styles/global.css). [workspace.css](../frontend/src/styles/workspace.css) menangani header, navigasi, pesanan dan pengaturan saat lebar efektif di bawah 320 px. Perubahan di situ berdampak pada seluruh ruang usaha.
+
 Buka folder **PAWON** di VS Code. Tekan **Ctrl+P**, ketik `docs/page-map.md`, lalu **Ctrl+Shift+V** untuk pratinjau atau **Ctrl+K V** untuk panel di samping. Klik nama berkas di tabel. Di editor, gunakan **Ctrl+F** untuk mencari nama fungsi, selector atau teks yang disebutkan. Di VS Code, **Ctrl+klik** pada tautan Markdown juga membuka berkas.
 
 **Mulai dari perubahan yang ingin dibuat.** Untuk mengubah kartu pesanan, cari `OrdersPage` lalu `.order-line`. Untuk mengubah input pesanan baru, cari `descriptions.orders` dan `RecordForm`. Mengubah `.workspace-card` tanpa pembatas dapat ikut mengubah stok, tagihan, tugas dan halaman lain.
@@ -20,6 +26,12 @@ Buka folder **PAWON** di VS Code. Tekan **Ctrl+P**, ketik `docs/page-map.md`, la
 [Indeks URL](#indeks-url) · [Komponen bersama](#komponen-bersama) · [Gaya global](#gaya-global) · [Sumber data](#sumber-data) · [Batas implementasi](#batas-implementasi) · [Aset](#aset) · [Indeks Figma](#indeks-figma)
 
 [Audit Page 2](frontend-audit.md) · [Pembersihan aset](cleanup-report.md)
+
+## Revisi untuk kegiatan harian
+
+[Peta fitur](feature-map.md) · [Ringkasan perubahan](product-refinement.md) · [Aturan keputusan](decision-engine.md) · [Bukti pengujian](testing.md)
+
+Per 15 Desember 2026, bagian **Berkas revisi** di tiap halaman menunjukkan perubahan alur. [assistant.css](../frontend/src/features/workspace/assistant.css) mengatur kartu kapasitas, hasil pemeriksaan, kolom harga, pilihan simulasi dan beranda. Perubahan pada `.check-layout`, `.check-fields` dan `.check-note` juga terlihat di pemakai yang lain. Gunakan pembatas komponen saat mengubah satu tampilan. Tautan Figma merujuk ke rancangan asal. Hierarki yang direvisi mengikuti kebutuhan operasional.
 
 ## Cara membaca peta
 
@@ -106,17 +118,16 @@ Buka folder **PAWON** di VS Code. Tekan **Ctrl+P**, ketik `docs/page-map.md`, la
 | `MenuPhoto` | [MenuPhoto.jsx](../frontend/src/features/workspace/MenuPhoto.jsx) | Gambar produk di menu dan pesanan. Gambar asli dimuat dengan akses sementara, data WebP lokal hanya untuk demo. |
 | `Row` | [RoleHome.jsx](../frontend/src/features/workspace/RoleHome.jsx) | Baris pintasan SimpleHome dan TeamHome, termasuk label, ikon dan keterangan. |
 | `ToolForm` | [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) | Form dan hasil lima alat. Perubahan tanpa syarat type menyentuh kelima route. |
-| `FeaturePhoto` | [FeaturePhoto.jsx](../frontend/src/features/workspace/FeaturePhoto.jsx) | Memilih foto sesuai lebar 1024 px untuk pesanan, menu, bantuan, beranda tim dan FeatureStory. |
-| `FeatureStory` | [FeatureStory.jsx](../frontend/src/features/workspace/FeatureStory.jsx) | Entri foto serta judul pendamping stok, produksi, keuangan, pengemasan dan analisis. |
+| `FeaturePhoto` | [FeaturePhoto.jsx](../frontend/src/features/workspace/FeaturePhoto.jsx) | Memilih foto sesuai lebar 1024 px untuk pesanan, menu, bantuan, beranda tim, dan foto editorial operasional melalui `FeatureStory`. |
+| `FeatureStory` | [FeatureStory.jsx](../frontend/src/features/workspace/FeatureStory.jsx) | Foto editorial untuk persediaan, tugas, jadwal standar, pengemasan, keuangan dan analisis. Tugas pribadi pekerja dan jadwal ringkas tidak menampilkan foto tim. |
 
 ### Navigasi per aktor
 
 | Kondisi | Mobile | Desktop |
 | --- | --- | --- |
 | Pekerja | Beranda, tugas, jadwal, profil | Beranda, tugas, jadwal, profil, laporkan kendala |
-| Admin tanpa finance dan tools | Beranda, pesanan, dapur, kendala | Beranda admin, pesanan, jadwal tim, laporan kendala |
-| Pemilik Mandiri sederhana | Beranda, tugas, belanja, bayar | Beranda sederhana, ringkasan, pekerjaan saya, belanja, pembayaran |
-| Lainnya | Beranda, pesanan, dapur, keuangan, lainnya. Tersaring izin | desktopLinks tersaring izin. Tombol sidebar-toggle mengatur collapsed |
+| Pemilik Mandiri atau Tim | Beranda, Pesanan, Dapur, Keuangan, Lainnya | Lima kelompok yang sama. Sidebar dapat diringkas. |
+| Admin | Beranda, Pesanan, Dapur, Keuangan bila diberi izin, Lainnya | DesktopNav menyaring kelompok dengan izin yang sama. |
 
 Ubah header di [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) pada `workspace-top`, `menuTitle`, `homeTitle` dan `workspace-top-actions`. Tombol kembali mempertimbangkan riwayat. Bagian `sectionByRoute` memetakan subhalaman ke tab induk. Buka [tabel panel](#panel-notifikasi-dan-profil) untuk overlay. [Kembali ke daftar isi](#daftar-isi).
 
@@ -176,16 +187,16 @@ Peta memuat **64 entri edit**. Tabel berikut mencatat 21 entri dengan batas khus
 | [Dapur dan pintasan operasional](#dapur-dan-pintasan-operasional) | Frame Bank data hanya acuan terdekat. Dapur berupa kumpulan pintasan. |
 | [Susun menu dan tambah komponen](#susun-menu-dan-tambah-komponen) | Tambah komponen menyatu dalam form, tanpa lembar bawah. |
 | [Menu harian dan bagikan](#menu-harian-dan-bagikan) | Belum ada pengiriman langsung atau layar berbagi mandiri. |
-| [Target margin dan harga pilihan](#target-margin-dan-harga-pilihan) | Perubahan biaya dan target memakai satu form. Belum ada panel rincian biaya terpisah. |
+| [Target margin dan harga pilihan](#target-margin-dan-harga-pilihan) | Rincian biaya selain bahan tersedia. Perubahan harga tidak mengubah tagihan lama. |
 | [Cek kelayakan dan pilih pesanan](#cek-kelayakan-dan-pilih-pesanan) | Hasil cepat berupa indikasi. Keputusan resmi melalui penawaran dan konfirmasi. |
-| [Simulasi alternatif](#simulasi-alternatif) | Simulasi halaman ini hanya di memori. Belum ada riwayat tersimpan atau pengajuan jadwal dari kartu. |
+| [Simulasi alternatif](#simulasi-alternatif) | Perbandingan alternatif tidak diarsipkan setelah panel ditutup. |
 | [Persediaan dan tambah bahan](#persediaan-dan-tambah-bahan) | Bank bahan menyatu dengan persediaan. |
 | [Batch dan hasil memasak](#batch-dan-hasil-memasak) | Tautan Periksa pengemasan dapat muncul untuk Pekerja setelah selesai, meskipun tujuan memerlukan kitchen. |
 | [Kendala dan laporan pekerja](#kendala-dan-laporan-pekerja) | Belum ada rincian tindak lanjut kendala dapur. Masalah pengiriman punya alur sendiri. |
 | [Anggota dan hak akses](#anggota-dan-hak-akses) | Izin tambahan berlaku bagi kelompok Admin dalam usaha. Belum ada izin per individu seperti contoh Dewi. |
 | [Buat dan cabut undangan](#buat-dan-cabut-undangan) | Kode asli dibagikan manual. Tautan contoh hanya untuk demo. |
 | [Kas masuk dan pengeluaran](#kas-masuk-dan-pengeluaran) | Saldo kas tercatat, proyeksi sisa tagihan dan riwayat transaksi. Pengeluaran memakai kategori yang dicatat pada nama transaksi sesuai kontrak backend. |
-| [Analisis dan rincian per tanggal](#analisis-dan-rincian-per-tanggal) | Ringkasan arus kas dan estimasi laba memakai data workspace; biaya aktual produksi dan ketepatan waktu belum tersedia. |
+| [Analisis dan rincian per tanggal](#analisis-dan-rincian-per-tanggal) | Biaya aktual memerlukan harga saat produksi dan biaya pesanan lengkap. Ketepatan waktu belum tersedia. |
 | [Profil pekerja dan cabang admin](#profil-pekerja-dan-cabang-admin) | Admin tidak mendapat tautan profil di panel. Jika membuka URL langsung, judul mengikuti peran. |
 
 ### Desain tanpa halaman tersendiri
@@ -195,7 +206,7 @@ Peta memuat **64 entri edit**. Tabel berikut mencatat 21 entri dengan batas khus
 | [Splash](#f48) | Saat memulihkan ruang, [ResumeBusiness.jsx](../frontend/src/features/auth/ResumeBusiness.jsx) menampilkan logo dan status. Saat aplikasi dibuka, [Welcome.jsx](../frontend/src/features/welcome/Welcome.jsx) menampilkan splash, lalu panduan dan pendaftaran. |
 | [Kondisi sistem](#f47), [kosong](#f80), [loading](#f81), [error](#f82), [berhasil](#f83) | Pesan lokal di [ResumeBusiness.jsx](../frontend/src/features/auth/ResumeBusiness.jsx), [Records.jsx](../frontend/src/features/workspace/Records.jsx), [AccountSession.jsx](../frontend/src/features/auth/AccountSession.jsx), [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx). Belum ada kumpulan halaman status global. |
 | [Penawaran kedaluwarsa](#f101) | Tidak ada layar khusus di [OrdersPage.jsx](../frontend/src/features/workspace/OrdersPage.jsx), [OrderReview.jsx](../frontend/src/features/workspace/OrderReview.jsx). |
-| Pilih tipe, pesan lagi, kalender pesanan | Dialog di [OrdersPage.jsx](../frontend/src/features/workspace/OrdersPage.jsx) lalu select di form. Belum ada alur mandiri Pesan lagi. Kalender membuka agenda dan tugas di [ProductionCalendar.jsx](../frontend/src/features/workspace/ProductionCalendar.jsx). |
+| Pilih tipe, pesan lagi, kalender pesanan | Dialog di [OrdersPage.jsx](../frontend/src/features/workspace/OrdersPage.jsx) lalu select di form. Salin dari detail pesanan untuk membuka draf baru. Kalender membuka agenda dan tugas di [ProductionCalendar.jsx](../frontend/src/features/workspace/ProductionCalendar.jsx). |
 | Izin dan keputusan berisiko | Belum ada antarmuka override pemilik dengan alasan. Tombol konfirmasi rutin mengikuti izin confirm. Akses Tim dan pengaturan tetap untuk Pemilik walaupun desain Admin lengkap memuat variasi lain. |
 
 [Rancangan final v2.2](https://docs.google.com/document/d/1lcH7vN4Z-Xc-PuTsmTcEl7D2Y4rJvLEkNxy4zvaDX7w/edit) menggunakan versi v2.2 pada isi dokumen, sementara judul Drive masih menyebut v2.1. [Kembali ke daftar isi](#daftar-isi).
@@ -519,11 +530,13 @@ Ubah descriptions di DemoPicker, daftar nama dan peran di demoProfiles. choose m
 
 **Ada** · `/usaha/onboarding` · Pemilik, Mandiri atau Tim
 
-Setup menjaga izin. current 0 nama dan mode, 1 jam, alat, pekerja dan kapasitas, 2 menu serta kas, 3 tinjauan dan finish. Draf per tab.
+Usaha pertama dapat memakai Mulai cepat. Harga dan biaya membuat satu produk estimasi. Atur lengkap membuka empat langkah persiapan.
+
+**Berkas revisi** · [Setup.jsx](../frontend/src/features/workspace/Setup.jsx) · [product.js](../frontend/src/features/workspace/product.js) · [wizard.css](../frontend/src/features/workspace/wizard.css)
 
 | Bagian | Buka di VS Code |
 | --- | --- |
-| JSX utama | [Setup.jsx](../frontend/src/features/workspace/Setup.jsx) → `SetupForm` (baris 55) |
+| JSX utama | [Setup.jsx](../frontend/src/features/workspace/Setup.jsx) → `SetupForm` |
 | Perubahan Page 2 | Header mobile berlogo di tengah dengan tombol kembali ikon-only 44 px dan label aksesibel. Opsi tetap memakai radio. |
 | Cakupan file | Periksa juga [Jelajahi mode demo](#jelajahi-mode-demo) bila mengubah bagian bersama di berkas ini. |
 | Komponen dan cakupan | [PublicControls.jsx](../frontend/src/components/ui/PublicControls.jsx) · [Gaya dasar](#gaya-global) [global.css](../frontend/src/styles/global.css) |
@@ -614,13 +627,15 @@ Ubah judul dan tautan beranda di MissingPage. Uji alamat yang tidak cocok dengan
 
 **Ada** · `/usaha` · Pemilik, tampilan Lengkap, Mandiri atau Tim
 
-Hari, judul, Pesanan baru dan tools ada di Dashboard. Ubah ringkasan, perhatian, kapasitas dan jadwal di HomeSummary.
+Dashboard mengatur konteks peran. HomeSummary menampilkan sisa kapasitas, pemeriksaan pesanan, empat pintasan, perhatian dan ringkasan harian. Pada katalog dengan satuan atau kapasitas berbeda, DailyCapacity menampilkan pilihan produk di `.daily-hero select`. Produk terpilih diteruskan ke pemeriksaan lewat `?menu=…`. Tampilan Sederhana memakai komponen yang sama.
+
+**Berkas revisi** · [HomeSummary.jsx](../frontend/src/features/workspace/HomeSummary.jsx) · [dailyActions.js](../frontend/src/features/workspace/dailyActions.js) · [assistant.css](../frontend/src/features/workspace/assistant.css)
 
 | Bagian | Buka di VS Code |
 | --- | --- |
-| JSX utama | [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) → `Dashboard` (baris 251) |
-| Perubahan Page 2 | Foto produksi mobile 132 × 164 dan desktop hingga 240 × 180. Jumlah porsi mengikuti data usaha. |
-| Berkas terkait | [operations.css](../frontend/src/features/workspace/operations.css) |
+| JSX utama | [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) → `Dashboard` |
+| Perubahan Page 2 | Foto asli dan token warna dipertahankan. Susunan baru mengutamakan keputusan dan satuan usaha. |
+| Berkas terkait | [assistant.css](../frontend/src/features/workspace/assistant.css) |
 | Cakupan file | Periksa juga [Konfirmasi keluar](#konfirmasi-keluar), [Panel notifikasi dan profil](#panel-notifikasi-dan-profil), [Profil pekerja dan cabang admin](#profil-pekerja-dan-cabang-admin) bila mengubah bagian bersama di berkas ini. |
 | Komponen dan cakupan | [HomeSummary.jsx](../frontend/src/features/workspace/HomeSummary.jsx) · [Kerangka usaha](#komponen-bersama) [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) + [workspace.css](../frontend/src/styles/workspace.css) |
 | Logika dan data | [calculations.js](../frontend/src/features/workspace/calculations.js), [workspace.js](../frontend/src/services/workspace.js), [useWorkspace.js](../frontend/src/features/workspace/useWorkspace.js), [businessApi.js](../frontend/src/services/businessApi.js) · [alur usaha dan demo](#sumber-data) |
@@ -628,15 +643,15 @@ Hari, judul, Pesanan baru dan tools ada di Dashboard. Ubah ringkasan, perhatian,
 
 | Yang ingin diubah | File dan bagian yang dicari |
 | --- | --- |
-| Layout lokal | [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) → `Dashboard` · `.home-columns` |
-| Warna dan latar | [home.css](../frontend/src/features/workspace/home.css), [workspace.css](../frontend/src/styles/workspace.css) · `.home-columns` · token bersama di [global.css](../frontend/src/styles/global.css) · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Tipografi | [home.css](../frontend/src/features/workspace/home.css) → `.workspace-main .home-heading h1` · teks di [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) · font dasar di [global.css](../frontend/src/styles/global.css) · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Ukuran dan jarak | [home.css](../frontend/src/features/workspace/home.css) + [workspace.css](../frontend/src/styles/workspace.css) · `.home-columns` dan `.dashboard-orders` untuk padding, gap atau ukuran · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Kartu atau blok konten | [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) · `.dashboard-orders` di [home.css](../frontend/src/features/workspace/home.css) + [workspace.css](../frontend/src/styles/workspace.css). · [operations.css](../frontend/src/features/workspace/operations.css) |
+| Layout lokal | [HomeSummary.jsx](../frontend/src/features/workspace/HomeSummary.jsx) · .owner-daily dan .daily-hero di [assistant.css](../frontend/src/features/workspace/assistant.css) |
+| Warna dan latar | [home.css](../frontend/src/features/workspace/home.css), [workspace.css](../frontend/src/styles/workspace.css) · `.owner-daily` · token bersama di [global.css](../frontend/src/styles/global.css) · [assistant.css](../frontend/src/features/workspace/assistant.css) |
+| Tipografi | [home.css](../frontend/src/features/workspace/home.css) → `.workspace-main .home-heading h1` · teks di [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) · font dasar di [global.css](../frontend/src/styles/global.css) · [assistant.css](../frontend/src/features/workspace/assistant.css) |
+| Ukuran dan jarak | [home.css](../frontend/src/features/workspace/home.css) + [workspace.css](../frontend/src/styles/workspace.css) · `.owner-daily` dan `.daily-hero` untuk padding, gap atau ukuran · [assistant.css](../frontend/src/features/workspace/assistant.css) |
+| Kartu atau blok konten | [HomeSummary.jsx](../frontend/src/features/workspace/HomeSummary.jsx) · .owner-daily dan .daily-hero di [assistant.css](../frontend/src/features/workspace/assistant.css) |
 | Tombol atau tautan | [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) · `.home-heading` di [home.css](../frontend/src/features/workspace/home.css) + [workspace.css](../frontend/src/styles/workspace.css) |
 | Foto dan ilustrasi | [pemilik-desktop.webp](../frontend/src/assets/page2/pemilik-desktop.webp) · [pemilik-mobile.webp](../frontend/src/assets/page2/pemilik-mobile.webp) · [aset home.css](#aset-homecss) · [aset workspace.css](#aset-workspacecss) · [aset Layout](#aset-layout) · [aset HomeSummary](#aset-homesummary) · [aset operations.css](#aset-operationscss) |
-| Desktop | [home.css](../frontend/src/features/workspace/home.css), [workspace.css](../frontend/src/styles/workspace.css) · Grid .home-columns dan gambar desktop · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Mobile | [home.css](../frontend/src/features/workspace/home.css), [workspace.css](../frontend/src/styles/workspace.css) · .home-shortcuts dan .home-ring · [operations.css](../frontend/src/features/workspace/operations.css) |
+| Desktop | [home.css](../frontend/src/features/workspace/home.css), [workspace.css](../frontend/src/styles/workspace.css) · Grid .owner-daily dan gambar desktop · [assistant.css](../frontend/src/features/workspace/assistant.css) |
+| Mobile | [home.css](../frontend/src/features/workspace/home.css), [workspace.css](../frontend/src/styles/workspace.css) · .daily-hero dan .daily-main · [assistant.css](../frontend/src/features/workspace/assistant.css) |
 | Animasi dan interaksi | [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) → `Dashboard` · [workspace.css](../frontend/src/styles/workspace.css) untuk transisi bersama |
 | Modal dan dropdown | [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) · Panel profil dan notifikasi ada di header bersama. |
 
@@ -646,11 +661,13 @@ Hari, judul, Pesanan baru dan tools ada di Dashboard. Ubah ringkasan, perhatian,
 
 **Ada** · `/usaha` · Pemilik, tampilan Sederhana, Mandiri atau Tim
 
-solo mengganti label dan pintasan. Row membentuk tiap baris. expand menyimpan dashboardMode full. Judul dan alat tetap di Dashboard.
+HomeSummary juga dipakai di sini. SimpleHome menambahkan kegiatan dan pintasan operasional. Judul beranda tidak disertai label peran atau jam usaha. Identitas tetap tersedia di panel profil.
+
+**Berkas revisi** · [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) · [HomeSummary.jsx](../frontend/src/features/workspace/HomeSummary.jsx) · [RoleHome.jsx](../frontend/src/features/workspace/RoleHome.jsx) · [assistant.css](../frontend/src/features/workspace/assistant.css)
 
 | Bagian | Buka di VS Code |
 | --- | --- |
-| JSX utama | [RoleHome.jsx](../frontend/src/features/workspace/RoleHome.jsx) → `SimpleHome` (baris 21) · [router](../frontend/src/app/main.jsx) |
+| JSX utama | [RoleHome.jsx](../frontend/src/features/workspace/RoleHome.jsx) → `SimpleHome` · [router](../frontend/src/app/main.jsx) |
 | Berkas terkait | [operations.css](../frontend/src/features/workspace/operations.css) |
 | Cakupan file | Periksa juga [Admin standar dan izin tambahan](#admin-standar-dan-izin-tambahan), [Tugas hari ini untuk pekerja](#tugas-hari-ini-untuk-pekerja) bila mengubah bagian bersama di berkas ini. |
 | Komponen dan cakupan | [Kerangka usaha](#komponen-bersama) [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) + [workspace.css](../frontend/src/styles/workspace.css) |
@@ -681,11 +698,13 @@ solo mengganti label dan pintasan. Row membentuk tiap baris. expand menyimpan da
 
 **Ada** · `/usaha` · Admin, Mode Tim, standar atau izin tambahan
 
-Cabang selain worker memuat produksi, pengiriman berikutnya dan antrean. Dashboard menambah alat dengan tools, harga membutuhkan finance. confirm terpisah.
+Attention menampilkan tindakan sesuai izin di atas TeamHome untuk Admin. Periksa kedua tingkat akses keuangan.
+
+**Berkas revisi** · [HomeSummary.jsx](../frontend/src/features/workspace/HomeSummary.jsx) · [RoleHome.jsx](../frontend/src/features/workspace/RoleHome.jsx) · [dailyActions.js](../frontend/src/features/workspace/dailyActions.js)
 
 | Bagian | Buka di VS Code |
 | --- | --- |
-| JSX utama | [RoleHome.jsx](../frontend/src/features/workspace/RoleHome.jsx) → `TeamHome` (baris 45) · [router](../frontend/src/app/main.jsx) |
+| JSX utama | [RoleHome.jsx](../frontend/src/features/workspace/RoleHome.jsx) → `TeamHome` · [router](../frontend/src/app/main.jsx) |
 | Perubahan Page 2 | Foto administrasi per perangkat dan ukuran panel petunjuk. Alat ekstra tetap mengikuti izin. |
 | Berkas terkait | [FeaturePhoto.jsx](../frontend/src/features/workspace/FeaturePhoto.jsx), [operations.css](../frontend/src/features/workspace/operations.css) |
 | Cakupan file | Periksa juga [Pemilik sederhana Tim dan Mandiri](#pemilik-sederhana-tim-dan-mandiri), [Tugas hari ini untuk pekerja](#tugas-hari-ini-untuk-pekerja) bila mengubah bagian bersama di berkas ini. |
@@ -717,11 +736,13 @@ Cabang selain worker memuat produksi, pengiriman berikutnya dan antrean. Dashboa
 
 **Ada** · `/usaha` · Pekerja, Mode Tim
 
-Cabang worker menampilkan tugas sendiri hari ini, tugas aktif dan kemajuan. Row menentukan isi dan ikon per tugas.
+TeamHome mengutamakan tugas dan kendala. Aktivitas mengikuti penugasan tanpa rincian keuangan.
+
+**Berkas revisi** · [RoleHome.jsx](../frontend/src/features/workspace/RoleHome.jsx) · [ProductionResult.jsx](../frontend/src/features/workspace/ProductionResult.jsx)
 
 | Bagian | Buka di VS Code |
 | --- | --- |
-| JSX utama | [RoleHome.jsx](../frontend/src/features/workspace/RoleHome.jsx) → `TeamHome` (baris 45) · [router](../frontend/src/app/main.jsx) |
+| JSX utama | [RoleHome.jsx](../frontend/src/features/workspace/RoleHome.jsx) → `TeamHome` · [router](../frontend/src/app/main.jsx) |
 | Perubahan Page 2 | Foto pekerjaan dapur pada panel petunjuk. Isi tugas mengikuti penugasan. |
 | Berkas terkait | [FeaturePhoto.jsx](../frontend/src/features/workspace/FeaturePhoto.jsx), [operations.css](../frontend/src/features/workspace/operations.css) |
 | Cakupan file | Periksa juga [Pemilik sederhana Tim dan Mandiri](#pemilik-sederhana-tim-dan-mandiri), [Admin standar dan izin tambahan](#admin-standar-dan-izin-tambahan) bila mengubah bagian bersama di berkas ini. |
@@ -786,11 +807,13 @@ Records meneruskan props. Ubah pencarian pelanggan, filter Semua/Harian/Khusus d
 
 **Sebagian** · `/usaha/pesanan?baru=1` · Pemilik dan Admin dengan orders · Mandiri untuk Pemilik, Tim sesuai peran
 
-Ubah descriptions.orders dan save di Records. OrdersPage menempatkan createForm di Pesanan baru. **Batas** — Form harian dan khusus masih berbagi isian yang sama.
+RecordForm menampilkan QuickCheck saat jumlah, produk dan tanggal tersedia. Dari simulasi gunakan `?baru=1&menu=…&jumlah=…&tanggal=…`. Untuk pesanan ulang gunakan `?baru=1&salin=…`. Form harian dan khusus berbagi isian.
+
+**Berkas revisi** · [Records.jsx](../frontend/src/features/workspace/Records.jsx) · [OrdersPage.jsx](../frontend/src/features/workspace/OrdersPage.jsx) · [CheckPanel.jsx](../frontend/src/features/workspace/CheckPanel.jsx) · [decision.js](../frontend/src/features/workspace/decision.js)
 
 | Bagian | Buka di VS Code |
 | --- | --- |
-| JSX utama | [Records.jsx](../frontend/src/features/workspace/Records.jsx) → `RecordForm` (baris 37) · [router](../frontend/src/app/main.jsx) |
+| JSX utama | [Records.jsx](../frontend/src/features/workspace/Records.jsx) → `RecordForm` · [router](../frontend/src/app/main.jsx) |
 | Perubahan Page 2 | Dialog Pilih jenis pesanan mengikuti frame 93. Tombol harian atau khusus mengisi Tipe pesanan. Form yang sudah terbuka tetap dapat disunting tanpa mengulang pemilihan. |
 | Latar dialog | [Mobile](../frontend/src/assets/page2/pilih-tipe-mobile.svg) · [desktop](../frontend/src/assets/page2/pilih-tipe-desktop.svg). Atur lewat `.order-kind-sheet::backdrop` di [workspace.css](../frontend/src/styles/workspace.css). |
 | Berkas terkait | [operations.css](../frontend/src/features/workspace/operations.css), [records.css](../frontend/src/features/workspace/records.css) |
@@ -850,11 +873,13 @@ Cari selected === order.id. OrderRevision mengatur porsi, tanggal, pembayar, cat
 
 **Sebagian** · `/usaha/pesanan` · Pemilik dan Admin dengan finance · Mandiri untuk Pemilik, Tim sesuai peran
 
-Pilih Draf, Ditawarkan atau Dikonfirmasi. submit memeriksa jadwal dan biaya. Persetujuan pelanggan dan confirm diperlukan untuk konfirmasi. OrderReview juga ada di cek kelayakan. **Batas** — Belum ada layar penawaran kedaluwarsa atau override batas laba.
+OrderReview membuka Planner. Periksa rencana, catat penawaran, lalu konfirmasi sesudah persetujuan. Pembatalan dan draf revisi dilakukan sebelum produksi. Tidak ada opsi mengabaikan batas laba.
+
+**Berkas revisi** · [OrderReview.jsx](../frontend/src/features/workspace/OrderReview.jsx) · [CheckPanel.jsx](../frontend/src/features/workspace/CheckPanel.jsx) · [orderReview.js](../frontend/src/features/workspace/orderReview.js) · [decision.js](../frontend/src/features/workspace/decision.js)
 
 | Bagian | Buka di VS Code |
 | --- | --- |
-| JSX utama | [OrderReview.jsx](../frontend/src/features/workspace/OrderReview.jsx) → `OrderReview` (baris 9) · [router](../frontend/src/app/main.jsx) |
+| JSX utama | [OrderReview.jsx](../frontend/src/features/workspace/OrderReview.jsx) → `OrderReview` · [router](../frontend/src/app/main.jsx) |
 | Berkas terkait | [operations.css](../frontend/src/features/workspace/operations.css) |
 | Komponen dan cakupan | [OrdersPage.jsx](../frontend/src/features/workspace/OrdersPage.jsx), [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx), [Records.jsx](../frontend/src/features/workspace/Records.jsx) · [Kerangka usaha](#komponen-bersama) [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) + [workspace.css](../frontend/src/styles/workspace.css) |
 | Logika dan data | [orderReview.js](../frontend/src/features/workspace/orderReview.js), [calculations.js](../frontend/src/features/workspace/calculations.js), [businessApi.js](../frontend/src/services/businessApi.js), [useWorkspace.js](../frontend/src/features/workspace/useWorkspace.js), [workspace.js](../frontend/src/services/workspace.js) · [alur usaha dan demo](#sumber-data) |
@@ -977,13 +1002,13 @@ Cari descriptions.customers untuk nama dan langganan. RecordForm membuat input. 
 
 **Sebagian** · `/usaha/dapur` · Pemilik dan Admin dengan kitchen · Mandiri untuk Pemilik, Tim sesuai peran
 
-Ubah array kitchen untuk susunan tujuh tautan. Hub menerima type kitchen. Stok juga menjadi bank bahan. **Batas** — Frame Bank data hanya acuan terdekat. Dapur berupa kumpulan pintasan.
+Atur urutan di Hub. Menu harian mengikuti jenis katalog. Cek kapasitas dan Hitung bahan memerlukan izin tools. Cek pesanan dan simulasi tetap tersedia di Persiapan. Tim dan akses mengikuti izin team dan mode usaha. Acuan Figma untuk bank data hanya referensi.
 
 | Bagian | Buka di VS Code |
 | --- | --- |
-| JSX utama | [Overview.jsx](../frontend/src/features/workspace/Overview.jsx) → `Hub` (baris 14) · [router](../frontend/src/app/main.jsx) |
-| Perubahan Page 2 | Keterangan data dapur dan latar baru. Daftar pintasan lama dipertahankan. |
-| Berkas terkait | [operations.css](../frontend/src/features/workspace/operations.css) |
+| JSX utama | [Overview.jsx](../frontend/src/features/workspace/Overview.jsx) → `Hub` · [router](../frontend/src/app/main.jsx) |
+| Perubahan Page 2 | Tiga pintasan utama dan kelompok Persiapan serta Produksi dan tim. |
+| Berkas terkait | [Shortcuts.jsx](../frontend/src/features/workspace/Shortcuts.jsx) dan [shortcuts.css](../frontend/src/features/workspace/shortcuts.css) dipakai Dapur dan Menu usaha. |
 | Cakupan file | Periksa juga [Daftar notifikasi dan status baca](#daftar-notifikasi-dan-status-baca) bila mengubah bagian bersama di berkas ini. |
 | Komponen dan cakupan | [Kerangka usaha](#komponen-bersama) [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) + [workspace.css](../frontend/src/styles/workspace.css) |
 | Logika dan data | [session.js](../frontend/src/stores/session.js) |
@@ -991,16 +1016,16 @@ Ubah array kitchen untuk susunan tujuh tautan. Hub menerima type kitchen. Stok j
 
 | Yang ingin diubah | File dan bagian yang dicari |
 | --- | --- |
-| Layout lokal | [Overview.jsx](../frontend/src/features/workspace/Overview.jsx) → `Hub` · `.workspace-grid` |
-| Warna dan latar | [workspace.css](../frontend/src/styles/workspace.css) · `.workspace-grid` · token bersama di [global.css](../frontend/src/styles/global.css) · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Tipografi | [workspace.css](../frontend/src/styles/workspace.css) → `h1` · teks di [Overview.jsx](../frontend/src/features/workspace/Overview.jsx) · font dasar di [global.css](../frontend/src/styles/global.css) · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Ukuran dan jarak | [workspace.css](../frontend/src/styles/workspace.css) · `.workspace-grid` dan `.workspace-card` untuk padding, gap atau ukuran · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Kartu atau blok konten | [Overview.jsx](../frontend/src/features/workspace/Overview.jsx) · `.workspace-card` di [workspace.css](../frontend/src/styles/workspace.css). Kelas bersama. · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Tombol atau tautan | [Overview.jsx](../frontend/src/features/workspace/Overview.jsx) · `a` di [workspace.css](../frontend/src/styles/workspace.css) |
-| Foto dan ilustrasi | [ikon navigasi](#aset-layout) · [aset workspace.css](#aset-workspacecss) · [aset operations.css](#aset-operationscss) |
-| Desktop | [workspace.css](../frontend/src/styles/workspace.css) · minmax di .workspace-grid · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Mobile | [workspace.css](../frontend/src/styles/workspace.css) · Grid otomatis mengikuti lebar · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Animasi dan interaksi | [Overview.jsx](../frontend/src/features/workspace/Overview.jsx) → `Hub` · [workspace.css](../frontend/src/styles/workspace.css) untuk transisi bersama |
+| Layout lokal | [Overview.jsx](../frontend/src/features/workspace/Overview.jsx) · .quick-primary dan .quick-columns |
+| Warna dan latar | [shortcuts.css](../frontend/src/features/workspace/shortcuts.css) · data-tone dan [token global](../frontend/src/styles/global.css) |
+| Tipografi | [shortcuts.css](../frontend/src/features/workspace/shortcuts.css) · .quick-link serta label di [Shortcuts.jsx](../frontend/src/features/workspace/Shortcuts.jsx) |
+| Ukuran dan jarak | [shortcuts.css](../frontend/src/features/workspace/shortcuts.css) · padding dan gap di .quick-links |
+| Kartu atau blok konten | [Shortcuts.jsx](../frontend/src/features/workspace/Shortcuts.jsx) · QuickLink dan ShortcutGroup |
+| Tombol atau tautan | [Overview.jsx](../frontend/src/features/workspace/Overview.jsx) · pilihan paths |
+| Foto dan ilustrasi | Ikon Lucide di [Shortcuts.jsx](../frontend/src/features/workspace/Shortcuts.jsx) dan [Overview.jsx](../frontend/src/features/workspace/Overview.jsx). Latar di [operations.css](../frontend/src/features/workspace/operations.css). |
+| Desktop | [shortcuts.css](../frontend/src/features/workspace/shortcuts.css) · .quick-columns memakai dua kolom mulai 768 px. |
+| Mobile | [shortcuts.css](../frontend/src/features/workspace/shortcuts.css) · Satu kolom. Label bisa membungkus. |
+| Animasi dan interaksi | [shortcuts.css](../frontend/src/features/workspace/shortcuts.css) · focus-visible, active dan prefers-reduced-motion |
 | Modal dan dropdown | [Overview.jsx](../frontend/src/features/workspace/Overview.jsx) · Kartu berupa Link. |
 
 [Kembali ke Menu, resep, dan bahan](#menu-resep-dan-bahan) · [Kembali ke daftar isi](#daftar-isi)
@@ -1038,13 +1063,15 @@ Ubah array kitchen untuk susunan tujuh tautan. Hub menerima type kitchen. Stok j
 
 ### Susun menu dan tambah komponen
 
-**Sebagian** · `/usaha/menu/baru` · Pemilik dan Admin dengan kitchen · Mandiri untuk Pemilik, Tim sesuai peran
+**Sebagian** · `/usaha/menu/baru` · Pemilik dan Admin dengan izin menu · Mandiri untuk Pemilik, Tim sesuai peran
 
-Cabang view new. .menu-kind memilih paket atau satuan, .menu-parts berisi baris dinamis, .menu-recipe untuk bahan dan .menu-upload untuk foto pengguna. Harga mengikuti finance. **Batas** — Tambah komponen menyatu dalam form, tanpa lembar bawah.
+Buka `?salin=…` untuk menyalin komposisi atau `?lengkapi=…` untuk melengkapi produk estimasi. Pilih satuan dan kapasitas harian produk untuk satuan campuran.
+
+**Berkas revisi** · [MenuEditor.jsx](../frontend/src/features/workspace/MenuEditor.jsx) · [MenuBank.jsx](../frontend/src/features/workspace/MenuBank.jsx) · [product.js](../frontend/src/features/workspace/product.js)
 
 | Bagian | Buka di VS Code |
 | --- | --- |
-| JSX utama | [MenuEditor.jsx](../frontend/src/features/workspace/MenuEditor.jsx) → `MenuEditor` (baris 12) · [router](../frontend/src/app/main.jsx) |
+| JSX utama | [MenuEditor.jsx](../frontend/src/features/workspace/MenuEditor.jsx) → `MenuEditor` · [router](../frontend/src/app/main.jsx) |
 | Berkas terkait | [operations.css](../frontend/src/features/workspace/operations.css) |
 | Komponen dan cakupan | [MenuBank.jsx](../frontend/src/features/workspace/MenuBank.jsx) · [Kerangka usaha](#komponen-bersama) [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) + [workspace.css](../frontend/src/styles/workspace.css) |
 | Logika dan data | [menuPhoto.js](../frontend/src/features/workspace/menuPhoto.js), [cloud.js](../frontend/src/services/cloud.js), [calculations.js](../frontend/src/features/workspace/calculations.js), [useWorkspace.js](../frontend/src/features/workspace/useWorkspace.js), [businessApi.js](../frontend/src/services/businessApi.js), [workspace.js](../frontend/src/services/workspace.js) · [alur usaha dan demo](#sumber-data) |
@@ -1161,7 +1188,7 @@ stage versi memanggil History. Ubah urutan versi aktif, versi sebelumnya dan wak
 
 ### Susun versi resep
 
-**Ada** · `/usaha/menu/resep/:menuId/baru` · Pemilik dan Admin dengan kitchen · Mandiri untuk Pemilik, Tim sesuai peran
+**Ada** · `/usaha/menu/resep/:menuId/baru` · Pemilik dan Admin dengan izin menu · Mandiri untuk Pemilik, Tim sesuai peran
 
 stage baru membuka VersionForm. Ubah takaran bahan, petunjuk dan alat. save menuju riwayat setelah sukses.
 
@@ -1234,7 +1261,7 @@ Cabang calculator memanggil calculateIngredients. Tautan harga meneruskan menu d
 | JSX utama | [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) → `ToolForm` (baris 53) · [router](../frontend/src/app/main.jsx) |
 | Perubahan Page 2 | Setelah dihitung, ringkasan porsi dan bahan menggantikan form. Panel tindakan memuat harga dan belanja sesuai izin. Ubah menu dan jumlah membuka kembali nilai yang sama. |
 | Berkas terkait | [operations.css](../frontend/src/features/workspace/operations.css) |
-| Cakupan file | Batasi ke `type` bernilai `calculator`. Struktur di luar percabangan dipakai kelima alat. |
+| Cakupan file | Batasi ke `type` bernilai `calculator`. ToolForm dipakai untuk kebutuhan bahan dan kapasitas. |
 | Komponen dan cakupan | [Kerangka usaha](#komponen-bersama) [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) + [workspace.css](../frontend/src/styles/workspace.css) |
 | Logika dan data | [calculations.js](../frontend/src/features/workspace/calculations.js), [workspace.js](../frontend/src/services/workspace.js), [useWorkspace.js](../frontend/src/features/workspace/useWorkspace.js), [businessApi.js](../frontend/src/services/businessApi.js) · [alur usaha dan demo](#sumber-data) |
 | Desain Figma | [25 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-24595) [25 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-88620) · [145 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-52038) [145 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-88939) · [191 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-167474) [191 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-169268) · [194 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-173281) [194 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-174399) · [195 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-173578) [195 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-174718) · [Indeks Page 2](#alur-utama) |
@@ -1245,7 +1272,7 @@ Cabang calculator memanggil calculateIngredients. Tautan harga meneruskan menu d
 | Warna dan latar | [workspace.css](../frontend/src/styles/workspace.css), [global.css](../frontend/src/styles/global.css) · `.tool-form` · token bersama di [global.css](../frontend/src/styles/global.css) · [operations.css](../frontend/src/features/workspace/operations.css) |
 | Tipografi | [workspace.css](../frontend/src/styles/workspace.css) → `.tool-heading` · teks di [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) · font dasar di [global.css](../frontend/src/styles/global.css) · [operations.css](../frontend/src/features/workspace/operations.css) |
 | Ukuran dan jarak | [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css) · `.tool-form` dan `.workspace-card` untuk padding, gap atau ukuran · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Kartu atau blok konten | [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) · `.workspace-card` di [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css). Selector hasil dipakai kelima alat. · [operations.css](../frontend/src/features/workspace/operations.css) |
+| Kartu atau blok konten | [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) · `.workspace-card` di [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css). Periksa juga aturan bersama untuk kartu. · [operations.css](../frontend/src/features/workspace/operations.css) |
 | Tombol atau tautan | [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) · `.action--primary` di [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css) + [global.css](../frontend/src/styles/global.css) |
 | Foto dan ilustrasi | [calculator-latar.svg](../frontend/src/assets/calculator-latar.svg), [kalkulator-bingkai-desktop.svg](../frontend/src/assets/page2/kalkulator-bingkai-desktop.svg) · [aset operations.css](#aset-operationscss) · [ikon navigasi](#aset-layout) |
 | Desktop | [workspace.css](../frontend/src/styles/workspace.css), [global.css](../frontend/src/styles/global.css) · Lebar maksimum .tool-form dan daftar hasil · [operations.css](../frontend/src/features/workspace/operations.css) |
@@ -1263,31 +1290,33 @@ Cabang calculator memanggil calculateIngredients. Tautan harga meneruskan menu d
 
 **Sebagian** · `/usaha/harga` · Pemilik dan Admin dengan finance · Mandiri untuk Pemilik, Tim sesuai peran
 
-Pilih type pricing. ?menu=…&cost=… mengisi nilai awal. recommendPrice memberi rekomendasi. selectedPrice dan savePrice mengatur harga pilihan. **Batas** — Perubahan biaya dan target memakai satu form. Belum ada panel rincian biaya terpisah.
+Pricing memilih produk atau hitungan tanpa menu. `?menu=…&cost=…&jumlah=…` meneruskan hasil kalkulator. Calculator menampilkan impas, pembulatan, margin, markup, laba dan harga pilihan.
+
+**Berkas revisi** · [Pricing.jsx](../frontend/src/features/workspace/Pricing.jsx) · [CheckPanel.jsx](../frontend/src/features/workspace/CheckPanel.jsx) · [economics.js](../frontend/src/features/workspace/economics.js) · [assistant.css](../frontend/src/features/workspace/assistant.css)
 
 | Bagian | Buka di VS Code |
 | --- | --- |
-| JSX utama | [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) → `ToolForm` (baris 53) · [router](../frontend/src/app/main.jsx) |
-| Perubahan Page 2 | Form biaya dan margin berlatar krem. Hasil berwarna kuning muda setelah dihitung. Kedua panel sama lebar di desktop dan bertumpuk di mobile. |
-| Berkas terkait | [operations.css](../frontend/src/features/workspace/operations.css) |
-| Cakupan file | Batasi ke `type` bernilai `pricing`. Struktur di luar percabangan dipakai kelima alat. |
+| JSX utama | [Pricing.jsx](../frontend/src/features/workspace/Pricing.jsx) → `Calculator` · [router](../frontend/src/app/main.jsx) |
+| Perubahan Page 2 | Kartu harga, biaya dan perbandingan harga pilihan. Satu kolom di ponsel dan dua kolom saat tersedia ruang. |
+| Berkas terkait | [assistant.css](../frontend/src/features/workspace/assistant.css) |
+| Cakupan file | Calculator hanya dipakai di Harga Jual. CostInputs juga dipakai saat penawaran. |
 | Komponen dan cakupan | [Kerangka usaha](#komponen-bersama) [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) + [workspace.css](../frontend/src/styles/workspace.css) |
 | Logika dan data | [calculations.js](../frontend/src/features/workspace/calculations.js), [workspace.js](../frontend/src/services/workspace.js), [useWorkspace.js](../frontend/src/features/workspace/useWorkspace.js), [businessApi.js](../frontend/src/services/businessApi.js) · [alur usaha dan demo](#sumber-data) |
 | Desain Figma | [73 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-36299) [73 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-89273) · [185 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-160941) [185 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-163851) · [186 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-161246) [186 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-164189) · [187 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-161551) [187 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-164527) · [188 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-161856) [188 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-164865) · [189 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-162118) [189 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-165199) · [193 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-170897) [193 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-171159) · [196 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-175705) [196 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-176010) · [197 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-176315) [197 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-178125) · [Indeks Page 2](#alur-utama) |
 
 | Yang ingin diubah | File dan bagian yang dicari |
 | --- | --- |
-| Layout lokal | [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) → `ToolForm` · `.tool-pricing` |
-| Warna dan latar | [workspace.css](../frontend/src/styles/workspace.css) · `.tool-pricing` · token bersama di [global.css](../frontend/src/styles/global.css) · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Tipografi | [workspace.css](../frontend/src/styles/workspace.css) → `.tool-heading` · teks di [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) · font dasar di [global.css](../frontend/src/styles/global.css) · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Ukuran dan jarak | [workspace.css](../frontend/src/styles/workspace.css) · `.tool-pricing` dan `.tool-form` untuk padding, gap atau ukuran · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Kartu atau blok konten | [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) · `.tool-form` di [workspace.css](../frontend/src/styles/workspace.css). Selector hasil dipakai kelima alat. · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Tombol atau tautan | [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) · `.action--primary` di [global.css](../frontend/src/styles/global.css) |
+| Layout lokal | [Pricing.jsx](../frontend/src/features/workspace/Pricing.jsx) → `Calculator` · `.price-hero` |
+| Warna dan latar | [workspace.css](../frontend/src/styles/workspace.css) · `.price-hero` · token bersama di [global.css](../frontend/src/styles/global.css) · [assistant.css](../frontend/src/features/workspace/assistant.css) |
+| Tipografi | [workspace.css](../frontend/src/styles/workspace.css) → `.tool-heading` · teks di [Pricing.jsx](../frontend/src/features/workspace/Pricing.jsx) · font dasar di [global.css](../frontend/src/styles/global.css) · [assistant.css](../frontend/src/features/workspace/assistant.css) |
+| Ukuran dan jarak | [workspace.css](../frontend/src/styles/workspace.css) · `.price-hero` dan `.price-hero` untuk padding, gap atau ukuran · [assistant.css](../frontend/src/features/workspace/assistant.css) |
+| Kartu atau blok konten | [Pricing.jsx](../frontend/src/features/workspace/Pricing.jsx) · `.price-hero` di [workspace.css](../frontend/src/styles/workspace.css). Periksa juga aturan bersama untuk kartu. · [assistant.css](../frontend/src/features/workspace/assistant.css) |
+| Tombol atau tautan | [Pricing.jsx](../frontend/src/features/workspace/Pricing.jsx) · `.action--primary` di [global.css](../frontend/src/styles/global.css) |
 | Foto dan ilustrasi | [harga-bingkai-mobile.svg](../frontend/src/assets/page2/harga-bingkai-mobile.svg), [harga-bingkai-desktop.svg](../frontend/src/assets/page2/harga-bingkai-desktop.svg) · [aset operations.css](#aset-operationscss) · [ikon navigasi](#aset-layout) |
-| Desktop | [workspace.css](../frontend/src/styles/workspace.css) · Lebar .tool-form serta .workspace-actions · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Mobile | [workspace.css](../frontend/src/styles/workspace.css) · .tool-form .form-field dan tombol hasil · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Animasi dan interaksi | [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) → `ToolForm` · [workspace.css](../frontend/src/styles/workspace.css) untuk transisi bersama |
-| Modal dan dropdown | [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) · Select menu, input margin dan biaya. Batal menghapus result. |
+| Desktop | [workspace.css](../frontend/src/styles/workspace.css) · Lebar .price-hero serta .workspace-actions · [assistant.css](../frontend/src/features/workspace/assistant.css) |
+| Mobile | [workspace.css](../frontend/src/styles/workspace.css) · .price-hero .form-field dan tombol hasil · [assistant.css](../frontend/src/features/workspace/assistant.css) |
+| Animasi dan interaksi | [Pricing.jsx](../frontend/src/features/workspace/Pricing.jsx) → `Calculator` · [workspace.css](../frontend/src/styles/workspace.css) untuk transisi bersama |
+| Modal dan dropdown | [Pricing.jsx](../frontend/src/features/workspace/Pricing.jsx) · Pilih produk dan pembulatan. |
 
 [Kembali ke Saran Harga Jual](#saran-harga-jual) · [Kembali ke daftar isi](#daftar-isi)
 
@@ -1299,14 +1328,16 @@ Pilih type pricing. ?menu=…&cost=… mengisi nilai awal. recommendPrice member
 
 **Ada** · `/usaha/kapasitas` · Pemilik dan Admin dengan tools · Mandiri untuk Pemilik, Tim sesuai peran
 
-Cabang capacity meminta tanggal dan porsi. capacityForDay mengisi sisa. nextDate mencari alternatif. Pengaturan kapasitas di onboarding.
+ToolForm menampilkan sisa menurut tanggal dan produk. Teruskan pilihan ke simulasi untuk memeriksa alat, tenaga, waktu, stok dan biaya.
+
+**Berkas revisi** · [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) · [calculations.js](../frontend/src/features/workspace/calculations.js) · [product.js](../frontend/src/features/workspace/product.js)
 
 | Bagian | Buka di VS Code |
 | --- | --- |
-| JSX utama | [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) → `ToolForm` (baris 53) · [router](../frontend/src/app/main.jsx) |
+| JSX utama | [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) → `ToolForm` · [router](../frontend/src/app/main.jsx) |
 | Perubahan Page 2 | Persentase dan sisa porsi mengikuti tanggal. Data alat dan tenaga diambil dari pengaturan usaha. |
 | Berkas terkait | [operations.css](../frontend/src/features/workspace/operations.css) |
-| Cakupan file | Batasi ke `type` bernilai `capacity`. Struktur di luar percabangan dipakai kelima alat. |
+| Cakupan file | Batasi ke `type` bernilai `capacity`. ToolForm dipakai untuk kebutuhan bahan dan kapasitas. |
 | Komponen dan cakupan | [Kerangka usaha](#komponen-bersama) [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) + [workspace.css](../frontend/src/styles/workspace.css) |
 | Logika dan data | [calculations.js](../frontend/src/features/workspace/calculations.js), [workspace.js](../frontend/src/services/workspace.js), [useWorkspace.js](../frontend/src/features/workspace/useWorkspace.js), [businessApi.js](../frontend/src/services/businessApi.js) · [alur usaha dan demo](#sumber-data) |
 | Desain Figma | [26 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-24892) [26 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-89613) · [192 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-167784) [192 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-169605) · [Indeks Page 2](#alur-utama) |
@@ -1317,7 +1348,7 @@ Cabang capacity meminta tanggal dan porsi. capacityForDay mengisi sisa. nextDate
 | Warna dan latar | [workspace.css](../frontend/src/styles/workspace.css), [global.css](../frontend/src/styles/global.css) · `.tool-capacity` · token bersama di [global.css](../frontend/src/styles/global.css) · [operations.css](../frontend/src/features/workspace/operations.css) |
 | Tipografi | [workspace.css](../frontend/src/styles/workspace.css) → `.tool-heading` · teks di [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) · font dasar di [global.css](../frontend/src/styles/global.css) · [operations.css](../frontend/src/features/workspace/operations.css) |
 | Ukuran dan jarak | [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css) · `.tool-capacity` dan `.tool-form` untuk padding, gap atau ukuran · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Kartu atau blok konten | [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) · `.tool-form` di [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css). Selector hasil dipakai kelima alat. · [operations.css](../frontend/src/features/workspace/operations.css) |
+| Kartu atau blok konten | [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) · `.tool-form` di [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css). Periksa juga aturan bersama untuk kartu. · [operations.css](../frontend/src/features/workspace/operations.css) |
 | Tombol atau tautan | [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) · `.action--primary` di [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css) + [global.css](../frontend/src/styles/global.css) |
 | Foto dan ilustrasi | [kapasitas-bingkai-mobile.svg](../frontend/src/assets/page2/kapasitas-bingkai-mobile.svg), [kapasitas-bingkai-desktop.svg](../frontend/src/assets/page2/kapasitas-bingkai-desktop.svg) · [aset operations.css](#aset-operationscss) · [ikon navigasi](#aset-layout) |
 | Desktop | [workspace.css](../frontend/src/styles/workspace.css), [global.css](../frontend/src/styles/global.css) · Lebar form dan ringkasan · [operations.css](../frontend/src/features/workspace/operations.css) |
@@ -1331,31 +1362,33 @@ Cabang capacity meminta tanggal dan porsi. capacityForDay mengisi sisa. nextDate
 
 **Sebagian** · `/usaha/kelayakan` · Pemilik dan Admin dengan tools · Mandiri untuk Pemilik, Tim sesuai peran
 
-Cabang decision memisahkan cek cepat dan pesanan selected. OrderReview juga membutuhkan finance. Ubah keterangan modal di hasil decision. **Batas** — Hasil cepat berupa indikasi. Keputusan resmi melalui penawaran dan konfirmasi.
+DecisionTool memilih draf atau penawaran melalui `?pesanan=…`. Planner, Result dan Compare menghitung jadwal dan pilihan. Izin tools membuka halaman. Akses finance diperlukan untuk biaya dan penawaran, confirm untuk reservasi.
+
+**Berkas revisi** · [CheckPanel.jsx](../frontend/src/features/workspace/CheckPanel.jsx) · [decision.js](../frontend/src/features/workspace/decision.js) · [planning.js](../frontend/src/features/workspace/planning.js) · [orderReview.js](../frontend/src/features/workspace/orderReview.js) · [assistant.css](../frontend/src/features/workspace/assistant.css)
 
 | Bagian | Buka di VS Code |
 | --- | --- |
-| JSX utama | [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) → `ToolForm` (baris 53) · [router](../frontend/src/app/main.jsx) |
-| Perubahan Page 2 | Form dan hasil memakai grid desktop dengan kartu putih. Pemeriksaan resmi tetap pada penawaran. |
-| Berkas terkait | [operations.css](../frontend/src/features/workspace/operations.css) |
-| Cakupan file | Batasi ke `type` bernilai `decision`. Struktur di luar percabangan dipakai kelima alat. |
+| JSX utama | [CheckPanel.jsx](../frontend/src/features/workspace/CheckPanel.jsx) → `Planner` · [router](../frontend/src/app/main.jsx) |
+| Perubahan Page 2 | Selector ringkas di atas planner; grid halaman desktop satu kolom agar form dan hasil memakai lebar konten. Grid internal form dan hasil tetap dua kolom. Satu kolom di ponsel. |
+| Berkas terkait | [assistant.css](../frontend/src/features/workspace/assistant.css) |
+| Cakupan file | Planner juga dipakai saat meninjau pesanan dan simulasi. Periksa kedua jalur. |
 | Komponen dan cakupan | [OrderReview.jsx](../frontend/src/features/workspace/OrderReview.jsx) · [Kerangka usaha](#komponen-bersama) [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) + [workspace.css](../frontend/src/styles/workspace.css) |
 | Logika dan data | [calculations.js](../frontend/src/features/workspace/calculations.js), [workspace.js](../frontend/src/services/workspace.js), [orderReview.js](../frontend/src/features/workspace/orderReview.js), [businessApi.js](../frontend/src/services/businessApi.js), [useWorkspace.js](../frontend/src/features/workspace/useWorkspace.js) · [alur usaha dan demo](#sumber-data) |
 | Desain Figma | [15 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-22074) [15 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-71789) · [16 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-22296) [16 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-78941) · [60 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-33327) [60 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-79277) · [61 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-33596) [61 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-81330) · [62 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-33860) [62 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-81622) · [85 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-39480) [85 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-70659) · [91 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-40841) [91 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-104350) · [190 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-167167) [190 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-168915) · [Indeks Page 2](#alur-utama) |
 
 | Yang ingin diubah | File dan bagian yang dicari |
 | --- | --- |
-| Layout lokal | [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) → `ToolForm` · `.tool-decision` |
-| Warna dan latar | [workspace.css](../frontend/src/styles/workspace.css) · `.tool-decision` · token bersama di [global.css](../frontend/src/styles/global.css) · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Tipografi | [workspace.css](../frontend/src/styles/workspace.css) → `.tool-heading` · teks di [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) · font dasar di [global.css](../frontend/src/styles/global.css) · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Ukuran dan jarak | [workspace.css](../frontend/src/styles/workspace.css) · `.tool-decision` dan `.workspace-card` untuk padding, gap atau ukuran · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Kartu atau blok konten | [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) · `.workspace-card` di [workspace.css](../frontend/src/styles/workspace.css). Selector hasil dipakai kelima alat. · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Tombol atau tautan | [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) · `.action--primary` di [global.css](../frontend/src/styles/global.css) |
+| Layout lokal | [CheckPanel.jsx](../frontend/src/features/workspace/CheckPanel.jsx) → `Planner` · `.check-layout` |
+| Warna dan latar | [workspace.css](../frontend/src/styles/workspace.css) · `.check-layout` · token bersama di [global.css](../frontend/src/styles/global.css) · [assistant.css](../frontend/src/features/workspace/assistant.css) |
+| Tipografi | [workspace.css](../frontend/src/styles/workspace.css) → `.tool-heading` · teks di [CheckPanel.jsx](../frontend/src/features/workspace/CheckPanel.jsx) · font dasar di [global.css](../frontend/src/styles/global.css) · [assistant.css](../frontend/src/features/workspace/assistant.css) |
+| Ukuran dan jarak | [workspace.css](../frontend/src/styles/workspace.css) · `.check-layout` dan `.workspace-card` untuk padding, gap atau ukuran · [assistant.css](../frontend/src/features/workspace/assistant.css) |
+| Kartu atau blok konten | [CheckPanel.jsx](../frontend/src/features/workspace/CheckPanel.jsx) · `.workspace-card` di [workspace.css](../frontend/src/styles/workspace.css). Periksa juga aturan bersama untuk kartu. · [assistant.css](../frontend/src/features/workspace/assistant.css) |
+| Tombol atau tautan | [CheckPanel.jsx](../frontend/src/features/workspace/CheckPanel.jsx) · `.action--primary` di [global.css](../frontend/src/styles/global.css) |
 | Foto dan ilustrasi | [kelayakan-bingkai-mobile.svg](../frontend/src/assets/page2/kelayakan-bingkai-mobile.svg), [kelayakan-bingkai-desktop.svg](../frontend/src/assets/page2/kelayakan-bingkai-desktop.svg) · [aset operations.css](#aset-operationscss) · [ikon navigasi](#aset-layout) |
-| Desktop | [workspace.css](../frontend/src/styles/workspace.css) · Lebar form serta pemeriksaan · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Mobile | [workspace.css](../frontend/src/styles/workspace.css) · Jarak pilihan dan .tool-heading · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Animasi dan interaksi | [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) → `ToolForm` · [workspace.css](../frontend/src/styles/workspace.css) untuk transisi bersama |
-| Modal dan dropdown | [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) · Select pesanan, menu, tanggal dan porsi. Rincian di OrderReview. |
+| Desktop | [workspace.css](../frontend/src/styles/workspace.css) · Lebar form serta pemeriksaan · [assistant.css](../frontend/src/features/workspace/assistant.css) |
+| Mobile | [workspace.css](../frontend/src/styles/workspace.css) · Jarak pilihan dan .tool-heading · [assistant.css](../frontend/src/features/workspace/assistant.css) |
+| Animasi dan interaksi | [CheckPanel.jsx](../frontend/src/features/workspace/CheckPanel.jsx) → `Planner` · [workspace.css](../frontend/src/styles/workspace.css) untuk transisi bersama |
+| Modal dan dropdown | [CheckPanel.jsx](../frontend/src/features/workspace/CheckPanel.jsx) · Pilih produk, pesanan atau pelaksana. Rincian memakai details dan summary. |
 
 [Kembali ke Cek Kemampuan Dapur dan simulasi](#cek-kemampuan-dapur-dan-simulasi) · [Kembali ke daftar isi](#daftar-isi)
 
@@ -1363,31 +1396,33 @@ Cabang decision memisahkan cek cepat dan pesanan selected. OrderReview juga memb
 
 **Sebagian** · `/usaha/simulasi` · Pemilik dan Admin dengan tools · Mandiri untuk Pemilik, Tim sesuai peran
 
-Cabang scenarios menyimpan hasil simulate dalam array scenarios. Ubah kartu di scenarios.map. **Batas** — Simulasi halaman ini hanya di memori. Belum ada riwayat tersimpan atau pengajuan jadwal dari kartu.
+Gunakan `?menu=…&jumlah=…&tanggal=…` untuk memulai. Pilih alternatif dan periksa kembali. Perbandingan bertahan selama panel terbuka. Simulasi tidak mengubah stok atau kas.
+
+**Berkas revisi** · [CheckPanel.jsx](../frontend/src/features/workspace/CheckPanel.jsx) · [decision.js](../frontend/src/features/workspace/decision.js) · [planning.js](../frontend/src/features/workspace/planning.js) · [assistant.css](../frontend/src/features/workspace/assistant.css)
 
 | Bagian | Buka di VS Code |
 | --- | --- |
-| JSX utama | [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) → `ToolForm` (baris 53) · [router](../frontend/src/app/main.jsx) |
-| Perubahan Page 2 | Bagian jumlah dan jadwal dipisah secara visual. Hasil skenario menggunakan grid desktop. |
-| Berkas terkait | [operations.css](../frontend/src/features/workspace/operations.css) |
-| Cakupan file | Batasi ke `type` bernilai `scenarios`. Struktur di luar percabangan dipakai kelima alat. |
+| JSX utama | [CheckPanel.jsx](../frontend/src/features/workspace/CheckPanel.jsx) → `Planner` · [router](../frontend/src/app/main.jsx) |
+| Perubahan Page 2 | Panel kondisi, pemakaian kapasitas, rincian dan perbandingan alternatif. Satu kolom di ponsel dan dua kolom saat tersedia ruang. |
+| Berkas terkait | [assistant.css](../frontend/src/features/workspace/assistant.css) |
+| Cakupan file | Planner juga dipakai saat meninjau pesanan dan simulasi. Periksa kedua jalur. |
 | Komponen dan cakupan | [Kerangka usaha](#komponen-bersama) [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) + [workspace.css](../frontend/src/styles/workspace.css) |
 | Logika dan data | [calculations.js](../frontend/src/features/workspace/calculations.js), [workspace.js](../frontend/src/services/workspace.js), [useWorkspace.js](../frontend/src/features/workspace/useWorkspace.js), [businessApi.js](../frontend/src/services/businessApi.js) · [alur usaha dan demo](#sumber-data) |
 | Desain Figma | [17 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-22591) [17 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-79571) · [95 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-41629) [95 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-79853) · [96 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-41871) [96 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-80166) · [97 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-42090) [97 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-80456) · [98 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-42317) [98 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-80754) · [192 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-167784) [192 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-169605) · [Indeks Page 2](#alur-utama) |
 
 | Yang ingin diubah | File dan bagian yang dicari |
 | --- | --- |
-| Layout lokal | [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) → `ToolForm` · `.tool-scenarios` |
-| Warna dan latar | [workspace.css](../frontend/src/styles/workspace.css), [global.css](../frontend/src/styles/global.css) · `.tool-scenarios` · token bersama di [global.css](../frontend/src/styles/global.css) · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Tipografi | [workspace.css](../frontend/src/styles/workspace.css) → `.tool-heading` · teks di [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) · font dasar di [global.css](../frontend/src/styles/global.css) · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Ukuran dan jarak | [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css) · `.tool-scenarios` dan `.workspace-card` untuk padding, gap atau ukuran · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Kartu atau blok konten | [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) · `.workspace-card` di [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css). Selector hasil dipakai kelima alat. · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Tombol atau tautan | [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) · `.action--primary` di [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css) + [global.css](../frontend/src/styles/global.css) |
+| Layout lokal | [CheckPanel.jsx](../frontend/src/features/workspace/CheckPanel.jsx) → `Planner` · `.check-layout` |
+| Warna dan latar | [workspace.css](../frontend/src/styles/workspace.css), [global.css](../frontend/src/styles/global.css) · `.check-layout` · token bersama di [global.css](../frontend/src/styles/global.css) · [assistant.css](../frontend/src/features/workspace/assistant.css) |
+| Tipografi | [workspace.css](../frontend/src/styles/workspace.css) → `.tool-heading` · teks di [CheckPanel.jsx](../frontend/src/features/workspace/CheckPanel.jsx) · font dasar di [global.css](../frontend/src/styles/global.css) · [assistant.css](../frontend/src/features/workspace/assistant.css) |
+| Ukuran dan jarak | [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css) · `.check-layout` dan `.workspace-card` untuk padding, gap atau ukuran · [assistant.css](../frontend/src/features/workspace/assistant.css) |
+| Kartu atau blok konten | [CheckPanel.jsx](../frontend/src/features/workspace/CheckPanel.jsx) · `.workspace-card` di [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css). Periksa juga aturan bersama untuk kartu. · [assistant.css](../frontend/src/features/workspace/assistant.css) |
+| Tombol atau tautan | [CheckPanel.jsx](../frontend/src/features/workspace/CheckPanel.jsx) · `.action--primary` di [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css) + [global.css](../frontend/src/styles/global.css) |
 | Foto dan ilustrasi | [capacity-latar.svg](../frontend/src/assets/capacity-latar.svg), [simulasi-bingkai-desktop.svg](../frontend/src/assets/page2/simulasi-bingkai-desktop.svg) · [aset operations.css](#aset-operationscss) · [ikon navigasi](#aset-layout) |
-| Desktop | [workspace.css](../frontend/src/styles/workspace.css), [global.css](../frontend/src/styles/global.css) · Lebar daftar skenario · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Mobile | [workspace.css](../frontend/src/styles/workspace.css), [global.css](../frontend/src/styles/global.css) · Jarak kartu perbandingan · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Animasi dan interaksi | [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) → `ToolForm` · [workspace.css](../frontend/src/styles/workspace.css) untuk transisi bersama |
-| Modal dan dropdown | [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) · Pilih menu dan tanggal lalu hitung berulang. Kartu pada halaman yang sama. |
+| Desktop | [workspace.css](../frontend/src/styles/workspace.css), [global.css](../frontend/src/styles/global.css) · Lebar daftar skenario · [assistant.css](../frontend/src/features/workspace/assistant.css) |
+| Mobile | [workspace.css](../frontend/src/styles/workspace.css), [global.css](../frontend/src/styles/global.css) · Jarak kartu perbandingan · [assistant.css](../frontend/src/features/workspace/assistant.css) |
+| Animasi dan interaksi | [CheckPanel.jsx](../frontend/src/features/workspace/CheckPanel.jsx) → `Planner` · [workspace.css](../frontend/src/styles/workspace.css) untuk transisi bersama |
+| Modal dan dropdown | [CheckPanel.jsx](../frontend/src/features/workspace/CheckPanel.jsx) · Pilih produk, pesanan atau pelaksana. Rincian memakai details dan summary. |
 
 [Kembali ke Cek Kemampuan Dapur dan simulasi](#cek-kemampuan-dapur-dan-simulasi) · [Kembali ke daftar isi](#daftar-isi)
 
@@ -1404,8 +1439,8 @@ Ubah descriptions.ingredients untuk nama, satuan, stok dan biaya. RecordForm dip
 | Bagian | Buka di VS Code |
 | --- | --- |
 | JSX utama | [Records.jsx](../frontend/src/features/workspace/Records.jsx) → `Records` (baris 119) · [router](../frontend/src/app/main.jsx) |
-| Perubahan Page 2 | Pencarian, empat kolom jumlah, batang sisa stok, dan akses riwayat tiap bahan. Menggunakan reservedStock. |
-| Berkas terkait | [FeatureStory.jsx](../frontend/src/features/workspace/FeatureStory.jsx), [FeaturePhoto.jsx](../frontend/src/features/workspace/FeaturePhoto.jsx), [operations.css](../frontend/src/features/workspace/operations.css), [records.css](../frontend/src/features/workspace/records.css) |
+| Perubahan Page 2 | Pencarian, empat kolom jumlah, batang sisa stok, akses riwayat tiap bahan, dan foto editorial `ingredients`. Menggunakan reservedStock. |
+| Berkas terkait | [operations.css](../frontend/src/features/workspace/operations.css), [records.css](../frontend/src/features/workspace/records.css) |
 | Cakupan file | Untuk isi form ini, cari `descriptions.ingredients`. Perubahan pada `RecordForm` juga berlaku pada form koleksi lain. |
 | Komponen dan cakupan | [StockHistory.jsx](../frontend/src/features/workspace/StockHistory.jsx) · [Kerangka usaha](#komponen-bersama) [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) + [workspace.css](../frontend/src/styles/workspace.css) |
 | Logika dan data | [purchases.js](../frontend/src/features/workspace/purchases.js), [useWorkspace.js](../frontend/src/features/workspace/useWorkspace.js), [businessApi.js](../frontend/src/services/businessApi.js), [workspace.js](../frontend/src/services/workspace.js) · [alur usaha dan demo](#sumber-data) |
@@ -1419,7 +1454,7 @@ Ubah descriptions.ingredients untuk nama, satuan, stok dan biaya. RecordForm dip
 | Ukuran dan jarak | [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css) · `.workspace-list` dan `.workspace-card` untuk padding, gap atau ukuran · [operations.css](../frontend/src/features/workspace/operations.css), [records.css](../frontend/src/features/workspace/records.css) |
 | Kartu atau blok konten | [Records.jsx](../frontend/src/features/workspace/Records.jsx) · `.workspace-card` di [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css). Kelas bersama. · [operations.css](../frontend/src/features/workspace/operations.css), [records.css](../frontend/src/features/workspace/records.css) |
 | Tombol atau tautan | [Records.jsx](../frontend/src/features/workspace/Records.jsx) · `.action--primary` di [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css) + [global.css](../frontend/src/styles/global.css) |
-| Foto dan ilustrasi | [stok-desktop.webp](../frontend/src/assets/page2/stok-desktop.webp) · [stok-mobile.webp](../frontend/src/assets/page2/stok-mobile.webp) · [ikon navigasi](#aset-layout) · [aset workspace.css](#aset-workspacecss) · [aset global.css](#aset-globalcss) · [aset FeatureStory](#aset-featurestory) · [aset operations.css](#aset-operationscss) · [aset records.css](#aset-recordscss) |
+| Foto dan ilustrasi | [ikon navigasi](#aset-layout) · [aset workspace.css](#aset-workspacecss) · [aset global.css](#aset-globalcss) · [aset operations.css](#aset-operationscss) · [aset records.css](#aset-recordscss) |
 | Desktop | [workspace.css](../frontend/src/styles/workspace.css), [global.css](../frontend/src/styles/global.css) · Lebar daftar dan form · [operations.css](../frontend/src/features/workspace/operations.css), [records.css](../frontend/src/features/workspace/records.css) |
 | Mobile | [workspace.css](../frontend/src/styles/workspace.css), [global.css](../frontend/src/styles/global.css) · Jarak nama dan jumlah · [operations.css](../frontend/src/features/workspace/operations.css), [records.css](../frontend/src/features/workspace/records.css) |
 | Animasi dan interaksi | [Records.jsx](../frontend/src/features/workspace/Records.jsx) → `Records` · [workspace.css](../frontend/src/styles/workspace.css) untuk transisi bersama |
@@ -1493,11 +1528,13 @@ Filter tanggal mengambil draf dan penawaran. calculateIngredients menyusun kebut
 
 **Ada** · `/usaha/belanja` · Pemilik dan Admin dengan kitchen · Mandiri untuk Pemilik, Tim sesuai peran
 
-Ubah form save, tombol receive dan settle menurut received, paid serta terms. Pembayaran perlu finance.
+Pilih penerimaan langsung bila barang sudah tiba. Pembelian dan penerimaan dicatat dalam satu operasi. Untuk pengiriman tertunda, terima dari daftar pembelian.
+
+**Berkas revisi** · [Records.jsx](../frontend/src/features/workspace/Records.jsx) · [Purchases.jsx](../frontend/src/features/workspace/Purchases.jsx) · [production.js](../frontend/src/features/workspace/production.js)
 
 | Bagian | Buka di VS Code |
 | --- | --- |
-| JSX utama | [Purchases.jsx](../frontend/src/features/workspace/Purchases.jsx) → `Purchases` (baris 7) · [router](../frontend/src/app/main.jsx) |
+| JSX utama | [Purchases.jsx](../frontend/src/features/workspace/Purchases.jsx) → `Purchases` · [router](../frontend/src/app/main.jsx) |
 | Berkas terkait | [operations.css](../frontend/src/features/workspace/operations.css) |
 | Komponen dan cakupan | [Daily.jsx](../frontend/src/features/workspace/Daily.jsx) · [Kerangka usaha](#komponen-bersama) [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) + [workspace.css](../frontend/src/styles/workspace.css) |
 | Logika dan data | [purchases.js](../frontend/src/features/workspace/purchases.js), [calculations.js](../frontend/src/features/workspace/calculations.js), [useWorkspace.js](../frontend/src/features/workspace/useWorkspace.js), [businessApi.js](../frontend/src/services/businessApi.js), [workspace.js](../frontend/src/services/workspace.js) · [alur usaha dan demo](#sumber-data) |
@@ -1532,9 +1569,9 @@ Ubah descriptions.tasks, rows dan changeStatus. Pemilik dan Admin menambah tugas
 | Bagian | Buka di VS Code |
 | --- | --- |
 | JSX utama | [Records.jsx](../frontend/src/features/workspace/Records.jsx) → `Records` (baris 119) · [router](../frontend/src/app/main.jsx) |
-| Perubahan Page 2 | Tab status dalam satu bidang hijau, kartu per tugas, pintasan jadwal dan kendala di bawah daftar. Pemeriksaan akses dan progres produksi tetap pada fungsi asal. |
+| Perubahan Page 2 | Tab status, kartu per tugas, pintasan jadwal serta kendala, dan foto editorial `tasks`; pemeriksaan akses dan progres produksi tetap pada fungsi asal. |
 | Pekerja | Cabang `personalTasks` menggunakan judul Tugas saya, nama dan tanggal setempat di Jakarta tanpa panel foto tim. |
-| Berkas terkait | [FeatureStory.jsx](../frontend/src/features/workspace/FeatureStory.jsx), [FeaturePhoto.jsx](../frontend/src/features/workspace/FeaturePhoto.jsx), [operations.css](../frontend/src/features/workspace/operations.css), [records.css](../frontend/src/features/workspace/records.css) |
+| Berkas terkait | [operations.css](../frontend/src/features/workspace/operations.css), [records.css](../frontend/src/features/workspace/records.css) |
 | Cakupan file | Untuk isi form ini, cari `descriptions.tasks`. Perubahan pada `RecordForm` juga berlaku pada form koleksi lain. |
 | Komponen dan cakupan | [ProductionResult.jsx](../frontend/src/features/workspace/ProductionResult.jsx) · [Kerangka usaha](#komponen-bersama) [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) + [workspace.css](../frontend/src/styles/workspace.css) |
 | Logika dan data | [production.js](../frontend/src/features/workspace/production.js), [workspace.js](../frontend/src/services/workspace.js), [useWorkspace.js](../frontend/src/features/workspace/useWorkspace.js), [businessApi.js](../frontend/src/services/businessApi.js) · [alur usaha dan demo](#sumber-data) |
@@ -1548,7 +1585,7 @@ Ubah descriptions.tasks, rows dan changeStatus. Pemilik dan Admin menambah tugas
 | Ukuran dan jarak | [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css) · `.workspace-list` dan `.workspace-card` untuk padding, gap atau ukuran · [operations.css](../frontend/src/features/workspace/operations.css), [records.css](../frontend/src/features/workspace/records.css) |
 | Kartu atau blok konten | [Records.jsx](../frontend/src/features/workspace/Records.jsx) · `.workspace-card` di [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css). Kelas bersama. · [operations.css](../frontend/src/features/workspace/operations.css), [records.css](../frontend/src/features/workspace/records.css) |
 | Tombol atau tautan | [Records.jsx](../frontend/src/features/workspace/Records.jsx) · `.action--outline` di [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css) + [global.css](../frontend/src/styles/global.css) |
-| Foto dan ilustrasi | [produksi-desktop.webp](../frontend/src/assets/page2/produksi-desktop.webp) · [produksi-mobile.webp](../frontend/src/assets/page2/produksi-mobile.webp) · [ikon navigasi](#aset-layout) · [aset workspace.css](#aset-workspacecss) · [aset global.css](#aset-globalcss) · [aset FeatureStory](#aset-featurestory) · [aset operations.css](#aset-operationscss) · [aset records.css](#aset-recordscss) |
+| Foto dan ilustrasi | [ikon navigasi](#aset-layout) · [aset workspace.css](#aset-workspacecss) · [aset global.css](#aset-globalcss) · [aset operations.css](#aset-operationscss) · [aset records.css](#aset-recordscss) |
 | Desktop | [workspace.css](../frontend/src/styles/workspace.css), [global.css](../frontend/src/styles/global.css) · Lebar daftar dan tautan jadwal · [operations.css](../frontend/src/features/workspace/operations.css), [records.css](../frontend/src/features/workspace/records.css) |
 | Mobile | [workspace.css](../frontend/src/styles/workspace.css), [global.css](../frontend/src/styles/global.css) · Jarak nama dan aksi · [operations.css](../frontend/src/features/workspace/operations.css), [records.css](../frontend/src/features/workspace/records.css) |
 | Animasi dan interaksi | [Records.jsx](../frontend/src/features/workspace/Records.jsx) → `Records` · [workspace.css](../frontend/src/styles/workspace.css) untuk transisi bersama |
@@ -1595,8 +1632,8 @@ Schedule menyaring tugas menurut peran, hari dan status. Ubah pemilihan minggu d
 | Bagian | Buka di VS Code |
 | --- | --- |
 | JSX utama | [Records.jsx](../frontend/src/features/workspace/Records.jsx) → `Schedule` (baris 188) · [router](../frontend/src/app/main.jsx) |
-| Perubahan Page 2 | Lajur tujuh hari, filter status dan kartu di `.schedule-day`. Pekerja dan Admin standar memakai daftar ringkas `.schedule-compact` dan panel Pilih hari dan status. Pemilik dan Admin dengan izin tools melihat [FeatureStory.jsx](../frontend/src/features/workspace/FeatureStory.jsx). Kalender bulanan hanya menampilkan tugas pesanan dengan reservasi berjam; tugas lain tetap muncul di agenda. Acara memilih tanggal. |
-| Aset agenda | [Ikon waktu](../frontend/src/assets/home-d-IconClock.svg) di [operations.css](../frontend/src/features/workspace/operations.css). Panel produksi menggunakan [foto mobile](../frontend/src/assets/page2/produksi-mobile.webp) dan [foto desktop](../frontend/src/assets/page2/produksi-desktop.webp). |
+| Perubahan Page 2 | Lajur tujuh hari, filter status dan kartu di `.schedule-day`. Pekerja dan Admin standar memakai daftar ringkas `.schedule-compact` dan panel Pilih hari dan status tanpa foto tim. Pemilik/Admin dengan jadwal standar melihat foto editorial `tasks`. Kalender bulanan hanya menampilkan tugas pesanan dengan reservasi berjam; tugas lain tetap muncul di agenda. Acara memilih tanggal. |
+| Aset agenda | [Ikon waktu](../frontend/src/assets/home-d-IconClock.svg) di [operations.css](../frontend/src/features/workspace/operations.css). |
 | Berkas terkait | [operations.css](../frontend/src/features/workspace/operations.css), [records.css](../frontend/src/features/workspace/records.css) |
 | Cakupan file | Ubah fungsi Schedule untuk jadwal. Form data lain berada di berkas yang sama. |
 | Komponen dan cakupan | [ProductionCalendar.jsx](../frontend/src/features/workspace/ProductionCalendar.jsx) · [Kerangka usaha](#komponen-bersama) [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) + [workspace.css](../frontend/src/styles/workspace.css) |
@@ -1659,7 +1696,7 @@ Cari descriptions.issues. save menambah laporan. rows menyaring penulis bagi Pek
 
 **Sebagian** · `/usaha/anggota` · Pemilik, Mandiri atau Tim
 
-Cabang team memuat AccessSettings. optionalPermissions memberi label tools, finance dan confirm. MemberInvites mengatur peran. Form tambah langsung hanya di demo. **Batas** — Izin tambahan berlaku bagi kelompok Admin dalam usaha. Belum ada izin per individu seperti contoh Dewi.
+Cabang team memuat AccessSettings. optionalPermissions memberi label menu, tools, finance dan confirm. MemberInvites mengatur peran. Form tambah langsung hanya di demo. **Batas** — Izin tambahan berlaku bagi kelompok Admin dalam usaha. Belum ada izin per individu seperti contoh Dewi.
 
 | Bagian | Buka di VS Code |
 | --- | --- |
@@ -1792,8 +1829,8 @@ Fulfillment memilih pesanan terkonfirmasi. Shipment memuat lokasi dan jumlah. ro
 | Bagian | Buka di VS Code |
 | --- | --- |
 | JSX utama | [Fulfillment.jsx](../frontend/src/features/workspace/Fulfillment.jsx) → `Shipment` (baris 7) · [router](../frontend/src/app/main.jsx) |
-| Perubahan Page 2 | Ringkasan pesanan terkonfirmasi, foto, panel responsif dan lingkaran progres per pesanan. Admin pada tahap persiapan melihat batang progres `.team-packing` seperti frame 119. Sebelum konfirmasi, `.packing-progress` mengikuti jumlah kemasan yang diketik. Setelahnya angka berasal dari data tersimpan. |
-| Berkas terkait | [FeatureStory.jsx](../frontend/src/features/workspace/FeatureStory.jsx), [FeaturePhoto.jsx](../frontend/src/features/workspace/FeaturePhoto.jsx), [operations.css](../frontend/src/features/workspace/operations.css) |
+| Perubahan Page 2 | Ringkasan pesanan terkonfirmasi, panel responsif, lingkaran progres per pesanan, dan foto editorial `packing`. Admin pada tahap persiapan melihat batang progres `.team-packing` seperti frame 119. Sebelum konfirmasi, `.packing-progress` mengikuti jumlah kemasan yang diketik. Setelahnya angka berasal dari data tersimpan. |
+| Berkas terkait | [operations.css](../frontend/src/features/workspace/operations.css) |
 | Cakupan file | Periksa juga [Pengiriman dan serah terima](#pengiriman-dan-serah-terima) bila mengubah bagian bersama di berkas ini. |
 | Komponen dan cakupan | [Kerangka usaha](#komponen-bersama) [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) + [workspace.css](../frontend/src/styles/workspace.css) |
 | Logika dan data | [fulfillment.js](../frontend/src/features/workspace/fulfillment.js), [useWorkspace.js](../frontend/src/features/workspace/useWorkspace.js), [businessApi.js](../frontend/src/services/businessApi.js), [workspace.js](../frontend/src/services/workspace.js) · [alur usaha dan demo](#sumber-data) |
@@ -1807,7 +1844,7 @@ Fulfillment memilih pesanan terkonfirmasi. Shipment memuat lokasi dan jumlah. ro
 | Ukuran dan jarak | [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css) · `.workspace-form` dan `.workspace-card` untuk padding, gap atau ukuran · [operations.css](../frontend/src/features/workspace/operations.css) |
 | Kartu atau blok konten | [Fulfillment.jsx](../frontend/src/features/workspace/Fulfillment.jsx) · `.workspace-card` di [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css). Kelas bersama. · [operations.css](../frontend/src/features/workspace/operations.css) |
 | Tombol atau tautan | [Fulfillment.jsx](../frontend/src/features/workspace/Fulfillment.jsx) · `.action--outline` di [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css) + [global.css](../frontend/src/styles/global.css) |
-| Foto dan ilustrasi | [kemas-desktop.webp](../frontend/src/assets/page2/kemas-desktop.webp) · [kemas-mobile.webp](../frontend/src/assets/page2/kemas-mobile.webp) · [ikon navigasi](#aset-layout) · [aset workspace.css](#aset-workspacecss) · [aset global.css](#aset-globalcss) · [aset FeatureStory](#aset-featurestory) · [aset operations.css](#aset-operationscss) |
+| Foto dan ilustrasi | [ikon navigasi](#aset-layout) · [aset workspace.css](#aset-workspacecss) · [aset global.css](#aset-globalcss) · [aset operations.css](#aset-operationscss) |
 | Desktop | [workspace.css](../frontend/src/styles/workspace.css), [global.css](../frontend/src/styles/global.css) · Lebar form per pesanan · [operations.css](../frontend/src/features/workspace/operations.css) |
 | Mobile | [workspace.css](../frontend/src/styles/workspace.css), [global.css](../frontend/src/styles/global.css) · Jumlah dan lokasi · [operations.css](../frontend/src/features/workspace/operations.css) |
 | Animasi dan interaksi | [Fulfillment.jsx](../frontend/src/features/workspace/Fulfillment.jsx) → `Shipment` · [workspace.css](../frontend/src/styles/workspace.css) untuk transisi bersama |
@@ -1819,12 +1856,14 @@ Fulfillment memilih pesanan terkonfirmasi. Shipment memuat lokasi dan jumlah. ro
 
 **Ada** · `/usaha/pengiriman` · Pemilik dan Admin dengan kitchen · Mandiri untuk Pemilik, Tim sesuai peran
 
-Di Shipment cari shipment.stage, method dan openIssue. Saat Dikirim, pilih diterima lengkap atau terlambat/kotak kurang sebelum mengisi data tindak lanjut. Atur keberangkatan, pengambilan dan penerima. Tujuan dan catatan lama ada di Fulfillment.
+Pilih proses sesuai cara penyerahan. Alamat dibutuhkan untuk Antar. Ambil sendiri dan Sajikan di tempat melewati pengantaran.
+
+**Berkas revisi** · [Fulfillment.jsx](../frontend/src/features/workspace/Fulfillment.jsx) · [fulfillment.js](../frontend/src/features/workspace/fulfillment.js) · [product.js](../frontend/src/features/workspace/product.js)
 
 | Bagian | Buka di VS Code |
 | --- | --- |
-| JSX utama | [Fulfillment.jsx](../frontend/src/features/workspace/Fulfillment.jsx) → `Fulfillment` (baris 85) · [router](../frontend/src/app/main.jsx) |
-| Berkas terkait | [FeatureStory.jsx](../frontend/src/features/workspace/FeatureStory.jsx), [FeaturePhoto.jsx](../frontend/src/features/workspace/FeaturePhoto.jsx), [operations.css](../frontend/src/features/workspace/operations.css) |
+| JSX utama | [Fulfillment.jsx](../frontend/src/features/workspace/Fulfillment.jsx) → `Fulfillment` · [router](../frontend/src/app/main.jsx) |
+| Berkas terkait | [operations.css](../frontend/src/features/workspace/operations.css) |
 | Cakupan file | Periksa juga [Pengemasan dan checklist penerima](#pengemasan-dan-checklist-penerima) bila mengubah bagian bersama di berkas ini. |
 | Komponen dan cakupan | [Kerangka usaha](#komponen-bersama) [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) + [workspace.css](../frontend/src/styles/workspace.css) |
 | Logika dan data | [fulfillment.js](../frontend/src/features/workspace/fulfillment.js), [useWorkspace.js](../frontend/src/features/workspace/useWorkspace.js), [businessApi.js](../frontend/src/services/businessApi.js), [workspace.js](../frontend/src/services/workspace.js) · [alur usaha dan demo](#sumber-data) |
@@ -1838,7 +1877,7 @@ Di Shipment cari shipment.stage, method dan openIssue. Saat Dikirim, pilih diter
 | Ukuran dan jarak | [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css) · `.workspace-card` dan `.workspace-form` untuk padding, gap atau ukuran · [operations.css](../frontend/src/features/workspace/operations.css) |
 | Kartu atau blok konten | [Fulfillment.jsx](../frontend/src/features/workspace/Fulfillment.jsx) · `.workspace-form` di [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css). Kelas bersama. · [operations.css](../frontend/src/features/workspace/operations.css) |
 | Tombol atau tautan | [Fulfillment.jsx](../frontend/src/features/workspace/Fulfillment.jsx) · `.action--primary` di [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css) + [global.css](../frontend/src/styles/global.css) |
-| Foto dan ilustrasi | [kemas-desktop.webp](../frontend/src/assets/page2/kemas-desktop.webp) · [kemas-mobile.webp](../frontend/src/assets/page2/kemas-mobile.webp) · [ikon navigasi](#aset-layout) · [aset workspace.css](#aset-workspacecss) · [aset global.css](#aset-globalcss) · [aset FeatureStory](#aset-featurestory) · [aset operations.css](#aset-operationscss) |
+| Foto dan ilustrasi | [ikon navigasi](#aset-layout) · [aset workspace.css](#aset-workspacecss) · [aset global.css](#aset-globalcss) · [aset operations.css](#aset-operationscss) |
 | Desktop | [workspace.css](../frontend/src/styles/workspace.css), [global.css](../frontend/src/styles/global.css) · Kelompok tujuan dan riwayat · [operations.css](../frontend/src/features/workspace/operations.css) |
 | Mobile | [workspace.css](../frontend/src/styles/workspace.css), [global.css](../frontend/src/styles/global.css) · Input tindak lanjut · [operations.css](../frontend/src/features/workspace/operations.css) |
 | Animasi dan interaksi | [Fulfillment.jsx](../frontend/src/features/workspace/Fulfillment.jsx) → `Shipment` · pilih kondisi penerimaan untuk membuka form serah terima atau laporan masalah · [workspace.css](../frontend/src/styles/workspace.css) untuk transisi bersama |
@@ -1854,13 +1893,15 @@ Di Shipment cari shipment.stage, method dan openIssue. Saat Dikirim, pilih diter
 
 **Sebagian** · `/usaha/keuangan` · Pemilik dan Admin dengan finance · Mandiri untuk Pemilik, Tim sesuai peran
 
-Cabang payments menempatkan ringkasan kas, catatan Piutang/Pengeluaran/Riwayat, pintasan transaksi, tagihan, lalu riwayat. Saldo kas menghitung saldo awal ditambah transaksi yang tanggalnya sudah tiba. Detail “Lihat proyeksi kas” memisahkan saldo tersebut dari sisa tagihan terkonfirmasi yang jatuh tempo mulai hari ini dan penerimaan bertanggal mendatang; proyeksi ini tidak memperkirakan pengeluaran masa depan yang belum dicatat. Form transaksi umum menggunakan `descriptions.payments`, sedangkan `ExpenseForm` menyediakan kategori, jumlah, dan tanggal untuk M41. Kategori disimpan sebagai `payments.name` karena kontrak backend belum memiliki kolom kategori terpisah. Pintasan pembayaran menuju daftar tagihan. Uang muka menuju formulir DP untuk draf atau penawaran.
+CapitalSummary memisahkan kas, alokasi, utang dan dana bebas. Formulir pengeluaran mengaitkan biaya selain bahan ke pesanan.
+
+**Berkas revisi** · [Records.jsx](../frontend/src/features/workspace/Records.jsx) · [Insights.jsx](../frontend/src/features/workspace/Insights.jsx) · [economics.js](../frontend/src/features/workspace/economics.js)
 
 | Bagian | Buka di VS Code |
 | --- | --- |
-| JSX utama | [Records.jsx](../frontend/src/features/workspace/Records.jsx) → `Records` (baris 119) · [router](../frontend/src/app/main.jsx) |
-| Perubahan Page 2 | Saldo kas berjalan, catatan ringkas Piutang/Pengeluaran/Riwayat, pintasan transaksi, proyeksi penerimaan terpisah dari uang yang sudah diterima, tautan analisis bagi pemegang izin keuangan dan daftar tagihan. Form M41 mencatat kategori, jumlah dan tanggal dengan petunjuk input. |
-| Berkas terkait | [FeatureStory.jsx](../frontend/src/features/workspace/FeatureStory.jsx), [FeaturePhoto.jsx](../frontend/src/features/workspace/FeaturePhoto.jsx), [operations.css](../frontend/src/features/workspace/operations.css), [records.css](../frontend/src/features/workspace/records.css) |
+| JSX utama | [Records.jsx](../frontend/src/features/workspace/Records.jsx) → `Records` · [router](../frontend/src/app/main.jsx) |
+| Perubahan Page 2 | Saldo kas berjalan, catatan ringkas Piutang/Pengeluaran/Riwayat, pintasan transaksi, proyeksi penerimaan terpisah dari uang yang sudah diterima, tautan analisis bagi pemegang izin keuangan, daftar tagihan, dan foto editorial `payments`. Form M41 mencatat kategori, jumlah dan tanggal dengan petunjuk input. |
+| Berkas terkait | [operations.css](../frontend/src/features/workspace/operations.css), [records.css](../frontend/src/features/workspace/records.css) |
 | Cakupan file | `descriptions.payments` mengatur form transaksi umum. `ExpenseForm` di [Records.jsx](../frontend/src/features/workspace/Records.jsx) mengubah kategori menjadi `name` dan memakai tipe `Pengeluaran`; perubahan tidak menambah properti backend. |
 | Komponen dan cakupan | [Invoices.jsx](../frontend/src/features/workspace/Invoices.jsx), [CollectivePayments.jsx](../frontend/src/features/workspace/CollectivePayments.jsx), [PaymentProof.jsx](../frontend/src/features/workspace/PaymentProof.jsx) · [Kerangka usaha](#komponen-bersama) [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) + [workspace.css](../frontend/src/styles/workspace.css) |
 | Logika dan data | [calculations.js](../frontend/src/features/workspace/calculations.js), [cashProjection.js](../frontend/src/features/workspace/cashProjection.js), [invoices.js](../frontend/src/features/workspace/invoices.js), [workspace.js](../frontend/src/services/workspace.js), [useWorkspace.js](../frontend/src/features/workspace/useWorkspace.js), [businessApi.js](../frontend/src/services/businessApi.js) · [alur usaha dan demo](#sumber-data) |
@@ -1874,7 +1915,7 @@ Cabang payments menempatkan ringkasan kas, catatan Piutang/Pengeluaran/Riwayat, 
 | Ukuran dan jarak | [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css) · `.workspace-list` dan `.workspace-card` untuk padding, gap atau ukuran · [operations.css](../frontend/src/features/workspace/operations.css), [records.css](../frontend/src/features/workspace/records.css) |
 | Kartu atau blok konten | [Records.jsx](../frontend/src/features/workspace/Records.jsx) · `.workspace-card` di [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css). Kelas bersama. · [operations.css](../frontend/src/features/workspace/operations.css), [records.css](../frontend/src/features/workspace/records.css) |
 | Tombol atau tautan | [Records.jsx](../frontend/src/features/workspace/Records.jsx) · `.action--primary` di [workspace.css](../frontend/src/styles/workspace.css) + [global.css](../frontend/src/styles/global.css) + [global.css](../frontend/src/styles/global.css) |
-| Foto dan ilustrasi | [keuangan-desktop.webp](../frontend/src/assets/page2/keuangan-desktop.webp) · [keuangan-mobile.webp](../frontend/src/assets/page2/keuangan-mobile.webp) · [ikon navigasi](#aset-layout) · [aset workspace.css](#aset-workspacecss) · [aset global.css](#aset-globalcss) · [aset FeatureStory](#aset-featurestory) · [aset operations.css](#aset-operationscss) · [aset records.css](#aset-recordscss) |
+| Foto dan ilustrasi | [ikon navigasi](#aset-layout) · [aset workspace.css](#aset-workspacecss) · [aset global.css](#aset-globalcss) · [aset operations.css](#aset-operationscss) · [aset records.css](#aset-recordscss) |
 | Desktop | [workspace.css](../frontend/src/styles/workspace.css), [global.css](../frontend/src/styles/global.css) · Lebar daftar dan tagihan · [operations.css](../frontend/src/features/workspace/operations.css), [records.css](../frontend/src/features/workspace/records.css) |
 | Mobile | [workspace.css](../frontend/src/styles/workspace.css), [global.css](../frontend/src/styles/global.css) · Susunan nominal dan tanggal · [operations.css](../frontend/src/features/workspace/operations.css), [records.css](../frontend/src/features/workspace/records.css) |
 | Animasi dan interaksi | [Records.jsx](../frontend/src/features/workspace/Records.jsx) → `Records` · [workspace.css](../frontend/src/styles/workspace.css) untuk transisi bersama |
@@ -1982,13 +2023,15 @@ submit membedakan GET, POST, PUT dan DELETE. Gambar berasal dari URL sementara u
 
 **Sebagian** · `/usaha/analisis` · Pemilik dan Admin dengan finance · Mandiri untuk Pemilik, Tim sesuai peran
 
-Dua tanggal membatasi financialSummary. Diagram batang arus kas memakai skala bersama dan dapat ditampilkan sebagai ringkasan atau per tanggal; filter tanggal tetap berlaku. Estimasi omzet/biaya/laba/margin dan daftar terlaris tetap tersedia. **Batas** — Estimasi biaya memakai nilai reservasi yang disimpan saat konfirmasi; laba dan margin tidak ditampilkan bila biaya belum lengkap. Biaya aktual produksi dan ketepatan waktu belum dihitung. Halaman ini tidak memakai endpoint reports secara langsung.
+Analytics mengatur tanggal dan grafik. Insights memisahkan laba estimasi dan aktual per pesanan. ActualCosts mencatat total biaya selain bahan setelah penyerahan. Ketepatan waktu belum dihitung di sini.
+
+**Berkas revisi** · [Analytics.jsx](../frontend/src/features/workspace/Analytics.jsx) · [Insights.jsx](../frontend/src/features/workspace/Insights.jsx) · [economics.js](../frontend/src/features/workspace/economics.js) · [assistant.css](../frontend/src/features/workspace/assistant.css)
 
 | Bagian | Buka di VS Code |
 | --- | --- |
-| JSX utama | [Analytics.jsx](../frontend/src/features/workspace/Analytics.jsx) → `Analytics` (baris 9) · [router](../frontend/src/app/main.jsx) |
-| Perubahan Page 2 | Diagram batang arus kas horizontal berskala bersama dan pilihan Ringkasan/Per tanggal dengan filter tanggal. Nilai nol menampilkan keadaan kosong, bukan garis tipis. Arus kas dipisahkan dari estimasi laba; laba tidak ditampilkan jika biaya belum lengkap. |
-| Berkas terkait | [FeatureStory.jsx](../frontend/src/features/workspace/FeatureStory.jsx), [FeaturePhoto.jsx](../frontend/src/features/workspace/FeaturePhoto.jsx), [operations.css](../frontend/src/features/workspace/operations.css) |
+| JSX utama | [Analytics.jsx](../frontend/src/features/workspace/Analytics.jsx) → `Analytics` · [router](../frontend/src/app/main.jsx) |
+| Perubahan Page 2 | Diagram batang arus kas horizontal berskala bersama dan pilihan Ringkasan/Per tanggal dengan filter tanggal. Nilai nol menampilkan keadaan kosong, bukan garis tipis. Arus kas dipisahkan dari estimasi laba; laba tidak ditampilkan jika biaya belum lengkap. Foto editorial `analytics` tetap tampil. |
+| Berkas terkait | [operations.css](../frontend/src/features/workspace/operations.css) |
 | Komponen dan cakupan | [Kerangka usaha](#komponen-bersama) [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) + [workspace.css](../frontend/src/styles/workspace.css) |
 | Logika dan data | [financialSummary.js](../frontend/src/features/workspace/financialSummary.js), [calculations.js](../frontend/src/features/workspace/calculations.js), [workspace.js](../frontend/src/services/workspace.js), [useWorkspace.js](../frontend/src/features/workspace/useWorkspace.js), [businessApi.js](../frontend/src/services/businessApi.js) · [alur usaha dan demo](#sumber-data) |
 | Desain Figma | [42 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-29106) [42 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-101675) · [76 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-37123) [76 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-101980) · [157 M](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-54676) [157 D](https://www.figma.com/design/W11bJK9Uh2AKEDNiGbfd1a/pawon?node-id=297-102294) · [Indeks Page 2](#alur-utama) |
@@ -2001,7 +2044,7 @@ Dua tanggal membatasi financialSummary. Diagram batang arus kas memakai skala be
 | Ukuran dan jarak | [workspace.css](../frontend/src/styles/workspace.css) · `.workspace-grid` dan `.workspace-card` untuk padding, gap atau ukuran · [operations.css](../frontend/src/features/workspace/operations.css) |
 | Kartu atau blok konten | [Analytics.jsx](../frontend/src/features/workspace/Analytics.jsx) · `.workspace-card` di [workspace.css](../frontend/src/styles/workspace.css). · [operations.css](../frontend/src/features/workspace/operations.css) |
 | Tombol atau tautan | [Analytics.jsx](../frontend/src/features/workspace/Analytics.jsx) · `summary` di [workspace.css](../frontend/src/styles/workspace.css) |
-| Foto dan ilustrasi | [analisis-desktop.webp](../frontend/src/assets/page2/analisis-desktop.webp) · [analisis-mobile.webp](../frontend/src/assets/page2/analisis-mobile.webp) · [ikon navigasi](#aset-layout) · [aset workspace.css](#aset-workspacecss) · [aset FeatureStory](#aset-featurestory) · [aset operations.css](#aset-operationscss) |
+| Foto dan ilustrasi | [ikon navigasi](#aset-layout) · [aset workspace.css](#aset-workspacecss) · [aset operations.css](#aset-operationscss) |
 | Desktop | [workspace.css](../frontend/src/styles/workspace.css) · ResponsiveContainer dan grid indikator · [operations.css](../frontend/src/features/workspace/operations.css) |
 | Mobile | [workspace.css](../frontend/src/styles/workspace.css) · Tinggi grafik dan lebar YAxis · [operations.css](../frontend/src/features/workspace/operations.css) |
 | Animasi dan interaksi | [Analytics.jsx](../frontend/src/features/workspace/Analytics.jsx) → `Analytics` · [workspace.css](../frontend/src/styles/workspace.css) untuk transisi bersama |
@@ -2017,11 +2060,13 @@ Dua tanggal membatasi financialSummary. Diagram batang arus kas memakai skala be
 
 **Ada** · `/usaha/notifikasi` · Semua peran, Pemilik Mandiri atau Tim, Admin dan Pekerja di Tim
 
-Cabang alerts memuat draf, stok habis dan tugas sesuai peran. mark mencatat satu atau semua. Bedakan teks Baru, Sudah dibaca dan daftar kosong.
+Lonceng, beranda dan halaman notifikasi memakai dailyActions menurut peran. Menandai pesan dibaca tidak menutup masalah.
+
+**Berkas revisi** · [Overview.jsx](../frontend/src/features/workspace/Overview.jsx) · [HomeSummary.jsx](../frontend/src/features/workspace/HomeSummary.jsx) · [dailyActions.js](../frontend/src/features/workspace/dailyActions.js) · [Layout.jsx](../frontend/src/features/workspace/Layout.jsx)
 
 | Bagian | Buka di VS Code |
 | --- | --- |
-| JSX utama | [Overview.jsx](../frontend/src/features/workspace/Overview.jsx) → `Overview` (baris 20) · [router](../frontend/src/app/main.jsx) |
+| JSX utama | [Overview.jsx](../frontend/src/features/workspace/Overview.jsx) → `Overview` · [router](../frontend/src/app/main.jsx) |
 | Perubahan Page 2 | Daftar bersekat, pengantar ungu dan tombol tandai dibaca. Aksi baca tetap memakai ID notifikasi. |
 | Berkas terkait | [operations.css](../frontend/src/features/workspace/operations.css) |
 | Cakupan file | Periksa juga [Dapur dan pintasan operasional](#dapur-dan-pintasan-operasional) bila mengubah bagian bersama di berkas ini. |
@@ -2049,7 +2094,7 @@ Cabang alerts memuat draf, stok habis dan tugas sesuai peran. mark mencatat satu
 
 **Ada** · `/usaha` · Semua peran, Pemilik Mandiri atau Tim, Admin dan Pekerja di Tim
 
-Buka lonceng atau profil di halaman usaha. alerts.slice membatasi pratinjau. Ubah header-identity, label dan tautan sesuai aktor.
+Tombol Notifikasi dan Buka profil memakai summary dengan area 44 × 44 px. Escape menutup panel dan mengembalikan fokus ke tombolnya. Nama peran muncul di header-identity.
 
 | Bagian | Buka di VS Code |
 | --- | --- |
@@ -2068,7 +2113,7 @@ Buka lonceng atau profil di halaman usaha. alerts.slice membatasi pratinjau. Uba
 | Ukuran dan jarak | [workspace.css](../frontend/src/styles/workspace.css) · `.header-panel` dan `.alert-preview` untuk padding, gap atau ukuran · [operations.css](../frontend/src/features/workspace/operations.css) |
 | Kartu atau blok konten | [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) · `.alert-preview` di [workspace.css](../frontend/src/styles/workspace.css). · [operations.css](../frontend/src/features/workspace/operations.css) |
 | Tombol atau tautan | [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) · `.panel-logout` di [workspace.css](../frontend/src/styles/workspace.css) |
-| Foto dan ilustrasi | [header-alert.svg](../frontend/src/assets/header-alert.svg), [header-profile.svg](../frontend/src/assets/header-profile.svg), [header-profile.svg](../frontend/src/assets/header-profile.svg), [panel-Frame.svg](../frontend/src/assets/panel-Frame.svg) · [aset workspace.css](#aset-workspacecss) · [aset Layout](#aset-layout) · [aset PublicControls](#aset-publiccontrols) · [aset operations.css](#aset-operationscss) |
+| Foto dan ilustrasi | Bell, Store, ShieldCheck dan ChefHat dari Lucide di [Layout.jsx](../frontend/src/features/workspace/Layout.jsx). Avatar di dalam panel tetap memakai [RoleAvatar.jsx](../frontend/src/components/ui/RoleAvatar.jsx). |
 | Desktop | [workspace.css](../frontend/src/styles/workspace.css) · Lebar .alert-panel dan profil · [operations.css](../frontend/src/features/workspace/operations.css) |
 | Mobile | [workspace.css](../frontend/src/styles/workspace.css) · Letak panel di header · [operations.css](../frontend/src/features/workspace/operations.css) |
 | Animasi dan interaksi | [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) → `WorkspaceLayout` · [workspace.css](../frontend/src/styles/workspace.css) untuk transisi bersama |
@@ -2078,19 +2123,19 @@ Buka lonceng atau profil di halaman usaha. alerts.slice membatasi pratinjau. Uba
 
 ## Pengaturan
 
-[Menu usaha dan pintasan](#menu-usaha-dan-pintasan) · [Pengaturan utama dan data demo](#pengaturan-utama-dan-data-demo) · [Profil usaha dan keamanan](#profil-usaha-dan-keamanan) · [Profil pekerja dan cabang admin](#profil-pekerja-dan-cabang-admin) · [Panduan PAWON dan tanya jawab](#panduan-pawon-dan-tanya-jawab) · [Tampilan dan ukuran tulisan](#tampilan-dan-ukuran-tulisan)
+[Menu usaha dan pintasan](#menu-usaha-dan-pintasan) · [Pengaturan utama dan akses akun](#pengaturan-utama-dan-akses-akun) · [Profil usaha dan keamanan](#profil-usaha-dan-keamanan) · [Profil pekerja dan cabang admin](#profil-pekerja-dan-cabang-admin) · [Panduan PAWON dan tanya jawab](#panduan-pawon-dan-tanya-jawab) · [Tampilan dan ukuran tulisan](#tampilan-dan-ukuran-tulisan)
 
 ### Menu usaha dan pintasan
 
 **Ada** · `/usaha/lainnya` · Semua peran, Pemilik Mandiri atau Tim, Admin dan Pekerja di Tim
 
-Ubah array routes, links dan routes.slice. Catat pesanan menuju ?baru=1. Ringkasan pada sidebar Mandiri menuju halaman ini.
+BusinessMenu mengatur Operasional, Laporan, Akun dan bantuan. Catat pesanan menuju ?baru=1 bila ada izin orders. Pintasan lain memakai details dengan tanda plus dan minus.
 
 | Bagian | Buka di VS Code |
 | --- | --- |
-| JSX utama | [BusinessSettings.jsx](../frontend/src/features/workspace/BusinessSettings.jsx) → `BusinessMenu` (baris 19) · [router](../frontend/src/app/main.jsx) |
-| Perubahan Page 2 | Bingkai desktop baru. Latar mobile identik berdasarkan isi file. Tautan Tim dan tugas untuk Admin membuka tugas produksi. Pengelolaan anggota tetap sesuai izin team. |
-| Berkas terkait | [operations.css](../frontend/src/features/workspace/operations.css) |
+| JSX utama | [BusinessSettings.jsx](../frontend/src/features/workspace/BusinessSettings.jsx) → `BusinessMenu` · [router](../frontend/src/app/main.jsx) |
+| Perubahan Page 2 | Warna menurut kelompok tugas. Tautan yang tampil mengikuti profil, mode usaha dan jenis katalog. |
+| Berkas terkait | [Shortcuts.jsx](../frontend/src/features/workspace/Shortcuts.jsx) dan [shortcuts.css](../frontend/src/features/workspace/shortcuts.css) dipakai Dapur dan Menu usaha. |
 | Cakupan file | Periksa juga [Aktifkan Mode Tim](#aktifkan-mode-tim), [Mode Mandiri dan pengambilalihan](#mode-mandiri-dan-pengambilalihan), [Profil usaha dan keamanan](#profil-usaha-dan-keamanan) bila mengubah bagian bersama di berkas ini. |
 | Komponen dan cakupan | [Kerangka usaha](#komponen-bersama) [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) + [workspace.css](../frontend/src/styles/workspace.css) |
 | Logika dan data | [session.js](../frontend/src/stores/session.js), [useWorkspace.js](../frontend/src/features/workspace/useWorkspace.js), [businessApi.js](../frontend/src/services/businessApi.js), [workspace.js](../frontend/src/services/workspace.js) · [alur usaha dan demo](#sumber-data) |
@@ -2098,16 +2143,16 @@ Ubah array routes, links dan routes.slice. Catat pesanan menuju ?baru=1. Ringkas
 
 | Yang ingin diubah | File dan bagian yang dicari |
 | --- | --- |
-| Layout lokal | [BusinessSettings.jsx](../frontend/src/features/workspace/BusinessSettings.jsx) → `BusinessMenu` · `.more-columns` |
-| Warna dan latar | [business.css](../frontend/src/features/workspace/business.css) · `.more-columns` · token bersama di [global.css](../frontend/src/styles/global.css) · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Tipografi | [business.css](../frontend/src/features/workspace/business.css) → `.manage h1` · teks di [BusinessSettings.jsx](../frontend/src/features/workspace/BusinessSettings.jsx) · font dasar di [global.css](../frontend/src/styles/global.css) · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Ukuran dan jarak | [business.css](../frontend/src/features/workspace/business.css) · `.more-columns` dan `.more-menu` untuk padding, gap atau ukuran · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Kartu atau blok konten | [BusinessSettings.jsx](../frontend/src/features/workspace/BusinessSettings.jsx) · `.more-menu` di [business.css](../frontend/src/features/workspace/business.css). · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Tombol atau tautan | [BusinessSettings.jsx](../frontend/src/features/workspace/BusinessSettings.jsx) · `.manage-button` di [business.css](../frontend/src/features/workspace/business.css) |
-| Foto dan ilustrasi | [ikon navigasi](#aset-layout) · [aset business.css](#aset-businesscss) · [aset operations.css](#aset-operationscss) |
-| Desktop | [business.css](../frontend/src/features/workspace/business.css) · .more-columns dan .manage · [workspace.css](../frontend/src/styles/workspace.css) · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Mobile | [business.css](../frontend/src/features/workspace/business.css) · Urutan section · [workspace.css](../frontend/src/styles/workspace.css) · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Animasi dan interaksi | [BusinessSettings.jsx](../frontend/src/features/workspace/BusinessSettings.jsx) → `BusinessMenu` · [workspace.css](../frontend/src/styles/workspace.css) untuk transisi bersama |
+| Layout lokal | [BusinessSettings.jsx](../frontend/src/features/workspace/BusinessSettings.jsx) · .quick-columns dan .quick-stack |
+| Warna dan latar | [shortcuts.css](../frontend/src/features/workspace/shortcuts.css) · data-tone dan [token global](../frontend/src/styles/global.css) |
+| Tipografi | [shortcuts.css](../frontend/src/features/workspace/shortcuts.css) · .quick-link serta label di [Shortcuts.jsx](../frontend/src/features/workspace/Shortcuts.jsx) |
+| Ukuran dan jarak | [shortcuts.css](../frontend/src/features/workspace/shortcuts.css) · padding dan gap di .quick-links |
+| Kartu atau blok konten | [Shortcuts.jsx](../frontend/src/features/workspace/Shortcuts.jsx) · QuickLink dan ShortcutGroup |
+| Tombol atau tautan | [BusinessSettings.jsx](../frontend/src/features/workspace/BusinessSettings.jsx) · Catat pesanan dan Pintasan lain |
+| Foto dan ilustrasi | Ikon Lucide di [Shortcuts.jsx](../frontend/src/features/workspace/Shortcuts.jsx) dan [BusinessSettings.jsx](../frontend/src/features/workspace/BusinessSettings.jsx). Latar di [operations.css](../frontend/src/features/workspace/operations.css). |
+| Desktop | [shortcuts.css](../frontend/src/features/workspace/shortcuts.css) · .quick-columns memakai dua kolom mulai 768 px. |
+| Mobile | [shortcuts.css](../frontend/src/features/workspace/shortcuts.css) · Satu kolom. Label bisa membungkus. |
+| Animasi dan interaksi | [shortcuts.css](../frontend/src/features/workspace/shortcuts.css) · focus-visible, active dan prefers-reduced-motion |
 | Modal dan dropdown | [BusinessSettings.jsx](../frontend/src/features/workspace/BusinessSettings.jsx) · details Pintasan lain terbuka awal bagi selain Pemilik. |
 
 [Kembali ke Pengaturan](#pengaturan) · [Kembali ke daftar isi](#daftar-isi)
@@ -2116,11 +2161,11 @@ Ubah array routes, links dan routes.slice. Catat pesanan menuju ?baru=1. Ringkas
 
 **Ada** · `/usaha/pengaturan` · Pemilik, Mandiri atau Tim
 
-Ubah akses dan mode usaha melalui SettingsGroup. Akun asli bisa ganti usaha atau sandi. Pengaturan pada mode demo tidak menampilkan panel cadangan atau pemulihan data demo.
+SettingsGroup menyusun Usaha, Tim dan akses, Preferensi, dan Akun. Setting mengatur setiap tautan. Ganti ruang dan kata sandi hanya tersedia pada akun usaha asli. Keluar tetap menuju konfirmasi.
 
 | Bagian | Buka di VS Code |
 | --- | --- |
-| JSX utama | [Settings.jsx](../frontend/src/features/workspace/Settings.jsx) → `Settings` (baris 28) · [router](../frontend/src/app/main.jsx) |
+| JSX utama | [Settings.jsx](../frontend/src/features/workspace/Settings.jsx) → `Settings` · [router](../frontend/src/app/main.jsx) |
 | Perubahan Page 2 | Bingkai latar mobile dan desktop Page 2. |
 | Berkas terkait | [operations.css](../frontend/src/features/workspace/operations.css) |
 | Komponen dan cakupan | [Kerangka usaha](#komponen-bersama) [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) + [workspace.css](../frontend/src/styles/workspace.css) |
@@ -2135,11 +2180,11 @@ Ubah akses dan mode usaha melalui SettingsGroup. Akun asli bisa ganti usaha atau
 | Ukuran dan jarak | [settings.css](../frontend/src/features/workspace/settings.css) · `.settings-columns` dan `.settings-card` untuk padding, gap atau ukuran · [operations.css](../frontend/src/features/workspace/operations.css) |
 | Kartu atau blok konten | [Settings.jsx](../frontend/src/features/workspace/Settings.jsx) · `.settings-card` di [settings.css](../frontend/src/features/workspace/settings.css). · [operations.css](../frontend/src/features/workspace/operations.css) |
 | Tombol atau tautan | [Settings.jsx](../frontend/src/features/workspace/Settings.jsx) · `.settings-logout` di [settings.css](../frontend/src/features/workspace/settings.css) |
-| Foto dan ilustrasi | [header-profile.svg](../frontend/src/assets/header-profile.svg), [home-d-IconOrders.svg](../frontend/src/assets/home-d-IconOrders.svg), [settings-m-IconMore.svg](../frontend/src/assets/settings-m-IconMore.svg) · [ikon navigasi](#aset-layout) · [aset settings.css](#aset-settingscss) · [aset Settings](#aset-settings) · [aset operations.css](#aset-operationscss) |
-| Desktop | [settings.css](../frontend/src/features/workspace/settings.css) · Grid .settings-columns · [workspace.css](../frontend/src/styles/workspace.css) · [operations.css](../frontend/src/features/workspace/operations.css) |
-| Mobile | [settings.css](../frontend/src/features/workspace/settings.css) · .settings-modes dan kartu · [workspace.css](../frontend/src/styles/workspace.css) · [operations.css](../frontend/src/features/workspace/operations.css) |
+| Foto dan ilustrasi | Ikon Lucide di [Settings.jsx](../frontend/src/features/workspace/Settings.jsx) dan [bingkai latar](#aset-settingscss). |
+| Desktop | [settings.css](../frontend/src/features/workspace/settings.css) · .settings-card meletakkan kategori di kiri dan .settings-links di kanan mulai 1024 px. |
+| Mobile | [settings.css](../frontend/src/features/workspace/settings.css) · .settings-columns dan .settings-card tersusun vertikal. |
 | Animasi dan interaksi | [Settings.jsx](../frontend/src/features/workspace/Settings.jsx) → `Settings` · [workspace.css](../frontend/src/styles/workspace.css) untuk transisi bersama |
-| Modal dan dropdown | [Settings.jsx](../frontend/src/features/workspace/Settings.jsx) · .settings-extra hanya tampil untuk akun usaha asli. |
+| Modal dan dropdown | [Settings.jsx](../frontend/src/features/workspace/Settings.jsx) · Keluar dari akun membuka [konfirmasi](#konfirmasi-keluar). |
 
 [Kembali ke Pengaturan](#pengaturan) · [Kembali ke daftar isi](#daftar-isi)
 
@@ -2243,7 +2288,7 @@ Ubah array judul dan isi untuk pesanan, pemeriksaan, stok dan data. Kartu pertam
 
 **Ada** · `/usaha/aksesibilitas` · Semua peran, Pemilik Mandiri atau Tim, Admin dan Pekerja di Tim
 
-Ubah kecil, normal, besar dan kartu contoh. WorkspaceLayout memasang data-text-size. Tiap pilihan memberi ukuran heading, teks dan jarak kartu yang berbeda.
+Ubah pilihan dan contoh di Accessibility. WorkspaceLayout memasang `data-text-size`. Untuk teks isi, [workspace.css](../frontend/src/styles/workspace.css) memakai 0,875 rem untuk Kecil dan 1,25 rem untuk Besar. Normal mengikuti ukuran bawaan. Subjudul pengantar dan aksen garis di bawah judul ruang usaha sudah dilepas.
 
 | Bagian | Buka di VS Code |
 | --- | --- |
@@ -2554,7 +2599,7 @@ Setiap kelompok menautkan berkas **pemanggil** dan gambar yang benar-benar diruj
 | `profileGlyph` | [header-profile.svg](../frontend/src/assets/header-profile.svg) |
 | `exitGlyph` | [panel-Frame.svg](../frontend/src/assets/panel-Frame.svg) |
 | `backIcon` | [arrow-back.svg](../frontend/src/assets/arrow-back.svg) |
-| `alertIcon` | [header-alert.svg](../frontend/src/assets/header-alert.svg) |
+| roleIcons dan Bell | Ikon Lucide di [Layout.jsx](../frontend/src/features/workspace/Layout.jsx) |
 | `navWeave` | [nav-weave.svg](../frontend/src/assets/nav-weave.svg) |
 | `navMark` | [nav-mark.svg](../frontend/src/assets/nav-mark.svg) |
 | `navWord` | [nav-word.svg](../frontend/src/assets/nav-word.svg) |
@@ -2606,9 +2651,7 @@ Setiap kelompok menautkan berkas **pemanggil** dan gambar yang benar-benar diruj
 | --- | --- |
 | `.workspace-main:has(.menu-bank,.menu-editor)` | [fbd81c3e1ee05744.svg](../frontend/src/assets/fbd81c3e1ee05744.svg), [menu-bingkai-mobile.svg](../frontend/src/assets/page2/menu-bingkai-mobile.svg), [10152a196318e9b3.svg](../frontend/src/assets/10152a196318e9b3.svg), [menu-bingkai-desktop.svg](../frontend/src/assets/page2/menu-bingkai-desktop.svg) |
 | `.workspace-main:has(.menu-editor)` | [e54ddff907cd80fb.svg](../frontend/src/assets/e54ddff907cd80fb.svg), [de0efafa28ada9ce.svg](../frontend/src/assets/de0efafa28ada9ce.svg), [10152a196318e9b3.svg](../frontend/src/assets/10152a196318e9b3.svg), [205ec70a04da89eb.svg](../frontend/src/assets/205ec70a04da89eb.svg) |
-| `.menu-bank > p::after` | [settings-m-HeritageAksenJudul.svg](../frontend/src/assets/settings-m-HeritageAksenJudul.svg) |
 | `.bank-search` | [order-search.svg](../frontend/src/assets/order-search.svg) |
-| `.menu-bank>p::after` | [settings-d-HeritageAksenJudul.svg](../frontend/src/assets/settings-d-HeritageAksenJudul.svg) |
 
 ### Aset MenuBank
 
@@ -2664,7 +2707,6 @@ Setiap kelompok menautkan berkas **pemanggil** dan gambar yang benar-benar diruj
 | --- | --- |
 | `.workspace-main:has(.role-home)` | [worker-PawonLatarOrganik.svg](../frontend/src/assets/worker-PawonLatarOrganik.svg), [worker-d-PawonLatarOrganik.svg](../frontend/src/assets/worker-d-PawonLatarOrganik.svg) |
 | `.workspace-main:has(.admin-home)` | [admin-PawonLatarOrganik.svg](../frontend/src/assets/admin-PawonLatarOrganik.svg), [admin-d-PawonLatarOrganik.svg](../frontend/src/assets/admin-d-PawonLatarOrganik.svg) |
-| `.role-title p:after` | [settings-m-HeritageAksenJudul.svg](../frontend/src/assets/settings-m-HeritageAksenJudul.svg) |
 | `.role-hero` | [admin-ProduksiHariIni.svg](../frontend/src/assets/admin-ProduksiHariIni.svg) |
 | `.worker-home .role-hero` | [worker-TugasBerikutnya.svg](../frontend/src/assets/worker-TugasBerikutnya.svg) |
 | `.role-hero:before` | [home-d-Group.svg](../frontend/src/assets/home-d-Group.svg), [home-d-Group1.svg](../frontend/src/assets/home-d-Group1.svg), [home-d-Group2.svg](../frontend/src/assets/home-d-Group2.svg), [home-d-Group4.svg](../frontend/src/assets/home-d-Group4.svg), [home-d-Group5.svg](../frontend/src/assets/home-d-Group5.svg) |
@@ -2694,7 +2736,6 @@ Setiap kelompok menautkan berkas **pemanggil** dan gambar yang benar-benar diruj
 | Variabel atau selector | Berkas |
 | --- | --- |
 | `.workspace-main:has(.settings-page)` | [pengaturan-bingkai-mobile.svg](../frontend/src/assets/page2/pengaturan-bingkai-mobile.svg), [pengaturan-bingkai-desktop.svg](../frontend/src/assets/page2/pengaturan-bingkai-desktop.svg) |
-| `.settings-page > p:after` | [settings-m-HeritageAksenJudul.svg](../frontend/src/assets/settings-m-HeritageAksenJudul.svg), [settings-d-HeritageAksenJudul.svg](../frontend/src/assets/settings-d-HeritageAksenJudul.svg) |
 
 ### Aset Settings
 
@@ -2702,9 +2743,7 @@ Setiap kelompok menautkan berkas **pemanggil** dan gambar yang benar-benar diruj
 
 | Variabel atau selector | Berkas |
 | --- | --- |
-| `user` | [header-profile.svg](../frontend/src/assets/header-profile.svg) |
-| `orders` | [home-d-IconOrders.svg](../frontend/src/assets/home-d-IconOrders.svg) |
-| `more` | [settings-m-IconMore.svg](../frontend/src/assets/settings-m-IconMore.svg) |
+| SettingsGroup dan Setting | Ikon Lucide di [Settings.jsx](../frontend/src/features/workspace/Settings.jsx) |
 
 ### Aset Setup
 
@@ -2810,7 +2849,6 @@ Setiap kelompok menautkan berkas **pemanggil** dan gambar yang benar-benar diruj
 | `.workspace-main[data-page="bantuan"]` | [bantuan-latar-mobile.svg](../frontend/src/assets/page2/bantuan-latar-mobile.svg), [bantuan-latar-desktop.svg](../frontend/src/assets/page2/bantuan-latar-desktop.svg) |
 | `.workspace-main[data-page="belanja"]` | [belanja-latar-mobile.svg](../frontend/src/assets/page2/belanja-latar-mobile.svg), [belanja-latar-desktop.svg](../frontend/src/assets/page2/belanja-latar-desktop.svg) |
 | `.workspace-main[data-page="menu-harian"]` | [harian-latar-mobile.svg](../frontend/src/assets/page2/harian-latar-mobile.svg), [harian-latar-desktop.svg](../frontend/src/assets/page2/harian-latar-desktop.svg) |
-| `.workspace-main[data-page] > .feature-subtitle` | [settings-m-HeritageAksenJudul.svg](../frontend/src/assets/settings-m-HeritageAksenJudul.svg), [settings-d-HeritageAksenJudul.svg](../frontend/src/assets/settings-d-HeritageAksenJudul.svg) |
 
 ### Aset splash.css
 

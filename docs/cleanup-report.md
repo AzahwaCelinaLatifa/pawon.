@@ -1,5 +1,13 @@
 # Pembersihan frontend PAWON
 
+## Revisi 15 Desember 2026
+
+Pemeriksaan dan simulasi di [KitchenTool.jsx](../frontend/src/features/workspace/KitchenTool.jsx) sekarang diarahkan ke [CheckPanel.jsx](../frontend/src/features/workspace/CheckPanel.jsx). Harga memakai [Pricing.jsx](../frontend/src/features/workspace/Pricing.jsx). Fungsi recommendPrice lama dihapus dan pengujian pembulatan memakai priceAdvice yang juga digunakan aplikasi. Kebutuhan bahan dan kapasitas tetap memakai ToolForm.
+
+Tidak ada penghapusan aset atau dependensi pada revisi ini. Foto, ornamen dan ikon yang masih dirujuk oleh komponen, CSS dan pemuatan dinamis dipertahankan. Tidak ada aset pihak ketiga pengganti atau perubahan pada Storage. Inventaris dan status lisensi di bawah berasal dari audit sebelumnya.
+
+## Arsip inventaris awal
+
 14 Desember 2026 · [Peta halaman](page-map.md) · [Audit visual](frontend-audit.md)
 
 ## Ukuran aset lokal

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { quantityInStockUnit, calculateIngredients, capacityForDay, recommendPrice } from './calculations.js';
+import { quantityInStockUnit, calculateIngredients, capacityForDay } from './calculations.js';
+import { priceAdvice } from './economics.js';
 
 describe('Perhitungan dapur', () => {
   it('menggabungkan bahan identik sebelum membandingkan stok', () => {
@@ -14,8 +15,8 @@ describe('Perhitungan dapur', () => {
   });
 
   it('menghitung saran harga dari margin harga jual', () => {
-    expect(recommendPrice(10000, 20)).toBe(12500);
-    expect(recommendPrice(10000, 100)).toBeNull();
+    expect(priceAdvice(10000, 20).suggested).toBe(12500);
+    expect(priceAdvice(10000, 100)).toBeNull();
   });
 
   it('mengurangi kapasitas dari pesanan terkonfirmasi pada hari yang sama', () => {
@@ -41,7 +42,7 @@ it('mengonversi satuan yang kompatibel dan menghitung yield, buffer serta batch 
 });
 
 it('membulatkan HPP Rp18.500 dan target 25 persen sesuai contoh v2.2', () => {
-  expect(recommendPrice(18500, 25)).toBe(25000);
+  expect(priceAdvice(18500, 25).suggested).toBe(25000);
 });
 
 it('mengalokasikan cadangan harian sekali dan melepasnya setelah cutoff WIB', () => {

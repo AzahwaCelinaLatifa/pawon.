@@ -46,8 +46,15 @@ export function CollectivePayments({ workspace }) {
             { value:'Transfer', label:'Transfer' },
             { value:'QRIS', label:'QRIS' },
           ]} required />
-          <label className="form-field">Nominal pembayaran kolektif (Rp)<input name="amount" type="number" min="1" max={balance} required
-            value={amounts[payerId] ?? ''} onChange={(event) => setAmounts((current) => ({ ...current, [payerId]: event.target.value }))} /></label>
+          <label className="form-field">Nominal pembayaran kolektif (Rp)<input name="amount" type="number" min="1" max={balance} placeholder={'Maksimal ' + balance} required
+            value={amounts[payerId] ?? ''} onChange={(event) => setAmounts((current) => ({ ...current, [payerId]: event.target.value }))} />
+            <span className="form-hint">Total tagihan tersisa: {rupiah(balance)}</span>
+          </label>
+          <div className="quick-chips">
+            <button type="button" className="quick-chip" onClick={() => setAmounts((current) => ({ ...current, [payerId]: String(balance) }))}>
+              Lunasi semua ({rupiah(balance)})
+            </button>
+          </div>
           {canPreview && <section className="workspace-card" aria-label="Pratinjau pembagian pembayaran">
             <h3>Bagikan pembayaran</h3>
             {allocations.map(({ order, amount: allocated }) => <p key={order.id}>

@@ -1,61 +1,6 @@
-import { minutesBetween, productionWindow } from './productionWindow.js';
-import { orderRecipe } from './orderRecipe.js';
-import { balanceDue, netPaid } from './invoices.js';
-import { calculateIngredients, capacityForDay } from './calculations.js';
-
-export function evaluateOrder(workspace, order, plan) {
-  const reasons = [];
-  const menu = workspace.menus.find((item) => item.id === order.menuId);
-  const ingredients = menu && calculateIngredients(orderRecipe(menu, order), workspace.ingredients, order.portions);
-  if (ingredients?.total == null) reasons.push('Lengkapi resep dan biaya bahan.');
-  for (const row of ingredients?.rows ?? []) {
-    if (row.missing > 0) reasons.push(row.name + ' kurang ' + row.missing + ' ' + row.unit + '.');
-  }
-  const { remaining } = capacityForDay(workspace, plan.start?.slice(0, 10) || order.due, order);
-  if (remaining == null || remaining < order.portions) reasons.push('Kapasitas porsi pada tanggal ini belum mencukupi.');
-  const cost = ingredients?.total == null ? null : ingredients.total + plan.extra;
-  const committed = workspace.orders.filter((item) => item.status === 'Dikonfirmasi');
-  const reserved = committed.reduce((total, item) => total + (item.reservation?.cashRequired ?? item.reservation?.cost ?? 0), 0);
-  const cashMovement = (workspace.payments ?? []).reduce((sum, row) => sum + (row.type === 'Pemasukan' ? row.amount : -row.amount), 0);
-  const cashRequired = plan.extra + (ingredients?.rows ?? []).reduce((sum, row) => sum + (row.missing ?? 0) * (row.price ?? 0), 0);
-  if (!Number.isFinite(plan.extra) || plan.extra < 0) reasons.push('Lengkapi biaya tenaga, kemasan, overhead dan pengiriman.');
-  if (workspace.setup.cash == null || cashRequired > workspace.setup.cash + cashMovement - reserved) reasons.push('Modal bebas belum mencukupi.');
-  const revenue = menu?.price * order.portions;
-  if (netPaid(workspace, order) > revenue) reasons.push('DP melebihi harga baru. Periksa refund terlebih dahulu.');
-  if (!Number.isFinite(revenue) || revenue <= 0 || cost >= revenue) reasons.push('Periksa kembali harga jual dan biaya produksi.');
-  if (!plan.start || !plan.end || !plan.deadline || plan.end <= plan.start || plan.deadline < plan.end || plan.deadline.slice(0, 10) !== order.due) reasons.push('Jadwal produksi dan tenggat pengiriman belum sesuai.');
-  const startTime = plan.start?.slice(11, 16);
-  const endTime = plan.end?.slice(11, 16);
-  if (workspace.setup.opens && workspace.setup.closes && workspace.setup.opens < workspace.setup.closes &&
-      (startTime < workspace.setup.opens || endTime > workspace.setup.closes || plan.start?.slice(0, 10) !== plan.end?.slice(0, 10))) {
-    reasons.push('Jadwal produksi berada di luar jam kerja dapur.');
-  }
-  const expiry = plan.expires ? Date.parse(plan.expires + ':00+07:00') : null;
-  if (expiry !== null && (!Number.isFinite(expiry) || expiry <= Date.now())) reasons.push('Masa berlaku penawaran sudah berakhir.');
-  if (plan.expires && plan.start && plan.expires > plan.start) reasons.push('Masa berlaku harus berakhir sebelum produksi dimulai.');
-  if (!plan.assignee || !plan.equipment?.trim()) reasons.push('Pilih tenaga dan isi unit alat yang akan dipakai.');
-  const equipment = (value) => (value ?? '').split(',').map((unit) => unit.trim().toLocaleLowerCase('id-ID')).filter(Boolean);
-  const units = new Set(equipment(plan.equipment));
-  let window = null;
-  if (plan.schedule) {
-    const { units: count, minutesPerBatch, portionsPerBatch, packing, transit, buffer } = plan.schedule;
-    const valid = [count, minutesPerBatch, portionsPerBatch].every((value) => Number.isInteger(value) && value > 0)
-      && [packing, transit, buffer].every((value) => Number.isInteger(value) && value >= 0);
-    if (!valid || units.size !== count) reasons.push('Masukkan durasi dan nama tiap alat paralel, dipisahkan koma.');
-    else {
-      window = productionWindow(order.portions, plan.schedule);
-      if (minutesBetween(plan.start, plan.end) < window.cooking + packing) reasons.push('Slot produksi terlalu pendek untuk memasak dan mengemas.');
-      if (minutesBetween(plan.end, plan.deadline) < transit + buffer) reasons.push('Waktu perjalanan dan buffer melewati tenggat.');
-    }
-  }
-  for (const item of committed) {
-    const other = item.reservation;
-    if (other && other.start < plan.end && other.end > plan.start && (other.assignee === plan.assignee || equipment(other.equipment).some((unit) => units.has(unit)))) {
-      reasons.push('Tenaga atau unit alat sudah terjadwal untuk ' + item.name + '.');
-    }
-  }
-  return { reasons, ingredients, cost, revenue, cashRequired, window };
-}
+import { evaluateOrder } from './decision.js';
+import { balanceDue } from './invoices.js';
+export { evaluateOrder };
 
 export function recordOffer(workspace, orderId, plan, confirm) {
   const order = workspace.orders.find((item) => item.id === orderId);
@@ -63,11 +8,12 @@ export function recordOffer(workspace, orderId, plan, confirm) {
   const checkedPlan = confirm ? order.offer.plan : plan;
   const result = evaluateOrder(workspace, order, checkedPlan);
   if (result.reasons.length) throw new Error(result.reasons.join(' '));
-  const materials = result.ingredients.rows.map(({ id, required }) => ({ id, required })).sort((a, b) => a.id.localeCompare(b.id));
-  const changedRecipe = order.offer?.materials && JSON.stringify(order.offer.materials) !== JSON.stringify(materials);
+  const menu = workspace.menus.find(item=>item.id===order.menuId);
+  const materials = result.ingredients.rows.map(({ id, required, name, unit, price }) => ({ id, required, name, unit, price })).sort((a, b) => a.id.localeCompare(b.id));
+  const changedRecipe = order.offer?.materials && (order.offer.recipeVersion !== (menu.recipeVersion??1) || order.offer.materials.length !== materials.length || materials.some((m,i)=>m.id!==order.offer.materials[i].id || m.required!==order.offer.materials[i].required || m.price!==order.offer.materials[i].price));
   if (confirm && (order.offer.revenue !== result.revenue || order.offer.cost !== result.cost || changedRecipe)) throw new Error('Harga atau biaya berubah. Buat penawaran baru.');
-  const offer = { plan: checkedPlan, revenue: result.revenue, cost: result.cost, materials };
-  const changes = confirm ? { status: 'Dikonfirmasi', reservation: { ...checkedPlan, cost: result.cost, cashRequired: result.cashRequired, materials }, invoice: result.revenue } : { status: 'Ditawarkan', offer };
+  const offer = { recipeVersion:menu.recipeVersion??1, plan: checkedPlan, revenue: result.revenue, cost: result.cost, materials };
+  const changes = confirm ? { status: 'Dikonfirmasi', unit:result.capacity.unit, reservation: { ...checkedPlan, produced:result.produced, cost: result.cost, cashRequired: result.cashRequired, materials }, invoice: result.revenue } : { status: 'Ditawarkan', offer };
   const next = { ...workspace, orders: workspace.orders.map((item) => item.id === orderId ? { ...item, ...changes } : item) };
   if (!confirm) return next;
   const requirements = new Map(result.ingredients.rows.map((row) => [row.id, row.required]));
@@ -121,7 +67,7 @@ export function reopenConfirmedOrder(workspace, orderId, reason, revisionId) {
     menuId: original.menuId,
     portions: original.portions,
     due: original.due,
-    kind: original.kind,
+    kind: original.kind, handover: original.handover,
     payerId: original.payerId,
     notes: original.notes,
     variations: original.variations,

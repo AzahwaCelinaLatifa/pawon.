@@ -22,7 +22,7 @@ test('hak SQL minimum, sinyal per usaha dan dua bucket privat di skema lokal',as
     GRANT USAGE ON SCHEMA storage TO authenticated;
     GRANT SELECT ON storage.objects TO authenticated;
   `);
-  for(const name of ['202612120001_pawon','202612120002_signals','202612120003_operational','202612120004_prisma_metadata','202612130005_security','202612130005_security',schemaVersion])
+  for(const name of ['202612120001_pawon','202612120002_signals','202612120003_operational','202612120004_prisma_metadata','202612130005_security','202612130005_security','202612140001_member_text_size',schemaVersion,schemaVersion])
     await pg.exec(await readFile(new URL('../prisma/migrations/'+name+'/migration.sql',import.meta.url),'utf8'));
   const rows=async sql=>(await pg.query(sql)).rows;
   const db={run:fn=>fn(rows)};

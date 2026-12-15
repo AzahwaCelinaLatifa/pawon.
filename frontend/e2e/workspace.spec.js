@@ -30,7 +30,7 @@ test('pilihan tetap pada demo tampil sebagai radio dengan peran yang tersimpan',
   await page.getByRole('button', { name: /Bu Rina · Pemilik/ }).click();
   await expect(page).toHaveURL('/usaha');
   await page.goto('/usaha/anggota');
-  await page.getByRole('radio', { name: 'Admin', exact: true }).check();
+  await page.getByRole('group',{name:'Peran undangan'}).getByRole('radio', { name: 'Admin', exact: true }).check();
   await page.getByRole('button', { name: 'Buat tautan demo' }).click();
   await expect(page.getByText('Admin · Aktif')).toBeVisible();
 });
@@ -61,6 +61,12 @@ test('tombol sidebar tetap terlihat saat diciutkan dan hover lama dibersihkan sa
   await expect(expand).toBeVisible();
   await expect(expand.locator('img')).toBeVisible();
   expect((await expand.boundingBox()).width).toBeGreaterThanOrEqual(36);
+  await page.locator('.workspace-main').evaluate((main) => { main.style.minHeight = '180vh'; });
+  await page.evaluate(() => window.scrollTo(0, 600));
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  const scrolledBounds = await expand.boundingBox();
+  expect(scrolledBounds.y).toBeGreaterThanOrEqual(0);
+  expect(scrolledBounds.y + scrolledBounds.height).toBeLessThanOrEqual(768);
   await expand.click();
 
   const home = nav.getByRole('link', { name:'Beranda' });
@@ -70,7 +76,7 @@ test('tombol sidebar tetap terlihat saat diciutkan dan hover lama dibersihkan sa
   await expect(page).toHaveURL('/usaha/pesanan');
   await expect(nav).toHaveAttribute('data-route-changed', 'true');
   await expect.poll(() => home.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
-  const kitchen = nav.getByRole('link', { name:'Menu harian' });
+  const kitchen = nav.getByRole('link', { name:'Dapur' });
   await kitchen.hover();
   await expect(nav).not.toHaveAttribute('data-route-changed');
   await expect.poll(() => kitchen.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
@@ -81,12 +87,53 @@ test('ukuran tulisan kecil tersimpan pada tampilan usaha', async ({ page }) => {
   await page.getByRole('button', { name:/Bu Rina · Pemilik/ }).click();
   await page.goto('/usaha/aksesibilitas');
   const small = page.getByRole('radio', { name:'Kecil', exact:true });
+  const example=page.getByText('Pesanan hari ini',{exact:true});
+  const size=()=>example.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+  const normal=await size();
+  await page.getByRole('radio',{name:'Besar',exact:true}).click();
+  await expect.poll(size).toBeGreaterThanOrEqual(normal*1.2);
+  await page.getByRole('radio',{name:'Normal',exact:true}).click();
+  await expect.poll(size).toBe(normal);
   await small.click();
   await expect(small).toBeChecked();
+  await expect.poll(size).toBeLessThanOrEqual(normal*0.9);
   await expect(page.locator('.workspace-shell')).toHaveAttribute('data-text-size', 'small');
   await page.reload();
   await expect(page.locator('.workspace-shell')).toHaveAttribute('data-text-size', 'small');
   await expect(small).toBeChecked();
+});
+
+test('label kapasitas dan kas memakai kalimat normal dan font Nunito', async ({ page }) => {
+  await page.goto('/demo');
+  await page.getByRole('button', { name:/Bu Rina · Pemilik/ }).click();
+
+  const capacityLabel = page.locator('.daily-hero > div > span');
+  await expect(capacityLabel).toHaveText('Kapasitas hari ini');
+  await expect(capacityLabel).toHaveCSS('text-transform', 'none');
+  await expect.poll(() => capacityLabel.evaluate(element => getComputedStyle(element).fontFamily)).toContain('Nunito');
+
+  await page.goto('/usaha/keuangan');
+  const cashLabel = page.locator('.cash-total > span');
+  await expect(cashLabel).toHaveText('Kas operasional');
+  await expect(cashLabel).toHaveCSS('text-transform', 'none');
+  await expect.poll(() => cashLabel.evaluate(element => getComputedStyle(element).fontFamily)).toContain('Nunito');
+});
+
+test('dashboard cards and order shortcut match the requested styling', async ({ page }) => {
+  await page.goto('/demo');
+  await page.getByRole('button', { name:/Bu Rina · Pemilik/ }).click();
+
+  await expect(page.locator('.attention')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  for (const link of await page.locator('.check-tabs a').all()) {
+    await expect(link).toHaveCSS('background-color', 'rgb(38, 66, 43)');
+    await expect(link).toHaveCSS('color', 'rgb(255, 255, 255)');
+  }
+  const dailyMenu = page.locator('.daily-menu-cta');
+  await dailyMenu.hover();
+  await expect(dailyMenu).toHaveCSS('text-decoration-line', 'none');
+
+  await page.goto('/usaha/lainnya');
+  await expect(page.locator('.quick-create svg')).toHaveClass(/lucide-plus/);
 });
 
 test('pengaturan demo tidak menampilkan panel data demo', async ({ page }) => {
@@ -227,7 +274,7 @@ test('pesan WhatsApp ditinjau sebelum disimpan sebagai draf', async ({ page }) =
   await page.getByRole('navigation').getByRole('link', { name: 'Pesanan', exact: true }).click();
   await page.getByRole('link', { name: /Dari WhatsApp/ }).click();
   await page.getByLabel('Pesan pesanan').fill('Pesanan: Acara keluarga\n24 kotak\n2026-12-16');
-  await page.getByRole('button', { name: 'Tinjau isian' }).click();
+  await page.getByRole('button', { name: 'Periksa data' }).click();
   await expect(page.getByLabel('Porsi', { exact: true })).toHaveValue('24');
   await page.locator('[name=customerId]').selectOption({ label: 'Ibu Ratih' });
   await page.locator('[name=menuId]').selectOption({ label: 'Nasi ayam kecap' });
@@ -334,7 +381,7 @@ test('stok bertambah sesudah bahan diterima', async ({ page }) => {
   await page.getByText('Catat pembelian', { exact: true }).click();
   await page.getByLabel(/Bahan dan satuan/).selectOption('rice');
   await page.getByLabel('Jumlah pembelian').fill('200');
-  await page.getByLabel('Harga beli per satuan (Rp)').fill('20');
+  await page.getByLabel('Harga per satuan (Rp)').fill('20');
   await page.getByRole('button', { name: 'Simpan pembelian' }).click();
   await expect(page.getByText(/Menunggu penerimaan/)).toBeVisible();
   await page.getByRole('button', { name: 'Terima bahan' }).click();
@@ -346,12 +393,49 @@ test('stok bertambah sesudah bahan diterima', async ({ page }) => {
   await expect(page.locator('.record-row')).toHaveCount(1);
   await expect(rice).toBeVisible();
   await page.getByText('Riwayat stok Beras', { exact: true }).click();
-  await page.getByText('Koreksi stok fisik', { exact: true }).first().click();
-  await page.getByLabel('Stok aktual (g)').first().fill('4600');
+  await page.getByText('Perbarui jumlah stok', { exact: true }).first().click();
+  await page.getByLabel('Jumlah stok saat ini (g)').first().fill('4600');
   await page.getByLabel('Alasan', { exact: true }).first().fill('Penimbangan ulang');
   await page.getByRole('button', { name: 'Simpan koreksi' }).click();
   await expect(rice.locator('span')).toHaveText(['Beras', '4600 g', '0 g']);
   await expect(rice.locator('b')).toHaveText('4600 g');
+});
+
+test('pemilik bisa mencabut hak sunting menu tanpa membuka laporan',async({page})=>{
+  async function choose(name) {
+    await page.goto('/demo');
+    await page.getByRole('button',{name}).click();
+    await expect(page).toHaveURL('/usaha');
+  }
+  const grant = page.getByLabel('Kelola menu dan resep');
+  const edit = page.getByRole('link',{name:'Buat versi resep'});
+  await choose(/Bu Rina · Pemilik/);
+  await page.goto('/usaha/anggota');
+  await expect(grant).not.toBeChecked();
+  await grant.click();
+  await expect(grant).toBeChecked();
+
+  await choose(/Dewi · Admin/);
+  await page.goto('/usaha/menu/resep');
+  await edit.click();
+  await page.getByLabel('Cara membuat').fill('Masak sesuai resep uji');
+  await page.getByRole('button',{name:'Simpan sebagai versi baru'}).click();
+  await expect(page.getByText('Masak sesuai resep uji')).toBeVisible();
+  await page.goto('/usaha/analisis');
+  await expect(page).toHaveURL('/usaha');
+
+  await choose(/Bu Rina · Pemilik/);
+  await page.goto('/usaha/anggota');
+  await expect(grant).toBeChecked();
+  await grant.click();
+  await expect(grant).not.toBeChecked();
+  await choose(/Dewi · Admin/);
+  await page.goto('/usaha/menu/resep/ayam/baru');
+  await expect(page).toHaveURL('/usaha/menu/resep');
+  await expect(edit).toHaveCount(0);
+  await page.getByRole('link',{name:'Lihat riwayat versi'}).click();
+  await expect(page.getByText('Masak sesuai resep uji')).toBeVisible();
+  await expect(page.getByText('Susun versi baru')).toHaveCount(0);
 });
 
 test('pemilik memberi dan mencabut akses keuangan admin dalam ruang demo', async ({ page }) => {
@@ -397,7 +481,7 @@ test('revisi draf meneruskan variasi bahan ke penawaran', async ({ page }) => {
   await page.getByLabel('Unit alat').fill('Kompor 1');
   await page.getByLabel('Total biaya selain bahan (Rp)').fill('0');
   await page.getByRole('button', { name: 'Periksa kelayakan' }).click();
-  await expect(page.getByText(/Biaya Rp\s?88\.000/)).toBeVisible();
+  await expect(page.locator('.check-money').getByText(/Biaya Rp\s?88\.000/)).toBeVisible();
 });
 
 test('proyeksi kas memisahkan saldo tercatat dan kategori pengeluaran tersimpan di riwayat', async ({ page }) => {

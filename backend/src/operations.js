@@ -8,6 +8,9 @@ import { recordRecipeVersion } from '../../frontend/src/features/workspace/recip
 import { recordProduction } from '../../frontend/src/features/workspace/production.js';
 import { advanceFulfillment } from '../../frontend/src/features/workspace/fulfillment.js';
 
+import {applySetup,finishRecipe,units,handovers,businessTypes} from '../../frontend/src/features/workspace/product.js';
+import {costNames,closeCosts} from '../../frontend/src/features/workspace/economics.js';
+
 const name = z.string().trim().min(1).max(240);
 const id = z.string().regex(/^[a-z0-9-]{1,100}$/i);
 const due = z.iso.date();
@@ -16,24 +19,26 @@ const money = z.int().nonnegative();
 const empty = z.literal('');
 const time = z.iso.time({ precision: -1 });
 const dateTime = z.iso.datetime({ local: true, precision: -1 }).refine(value => value.length === 16);
+const costs=z.object(Object.fromEntries(Object.keys(costNames).map(key=>[key,money])));
+const schedule=z.object({ units:positive, portionsPerBatch:positive, minutesPerBatch:positive,
+  packing:money, transit:money, buffer:money });
 const plan = z.object({
   start: dateTime, end: dateTime, deadline: dateTime, expires: dateTime.or(empty).optional(),
   equipment: name, assignee: name, extra: money,
-  schedule: z.object({ units: positive, portionsPerBatch: positive, minutesPerBatch: positive,
-    packing: money, transit: money, buffer: money }).nullish(),
+  schedule, costs:costs.optional(),
 });
 const recipe = { batchSize: positive, wholeBatch: z.boolean(), bufferPercent: z.number().min(0).max(100) };
 const payment = z.object({ id, amount: positive, due, method: z.enum(['Tunai','Transfer','QRIS']) });
-const permission = z.enum(['finance','tools','confirm']);
+const permission = z.enum(['finance','tools','confirm','menu']);
 const recordTypes = {
   customers: z.object({ id, name, subscription: z.enum(['Ya','Tidak']) }),
-  orders: z.object({ id, name, customerId: id, menuId: id, due, portions: positive, kind: z.enum(['Khusus','Harian']).default('Khusus') }),
+  orders: z.object({ id, name, customerId: id, menuId: id, handover:z.enum(handovers).optional(), due, portions: positive, kind: z.enum(['Khusus','Harian']).default('Khusus') }),
   ingredients: z.object({ id, name, stock: z.number().nonnegative(), price: z.number().nonnegative(), unit: z.enum(['g','ml','buah']) }),
   tasks: z.object({ id, name, due, assignee: name }),
   issues: z.object({ id, name }),
-  payments: z.object({ id, name, due, amount: positive, type: z.enum(['Pemasukan','Pengeluaran']) }),
+  payments: z.object({ id, name, due, expenseFor:id.optional(), amount: positive, type: z.enum(['Pemasukan','Pengeluaran']) }),
   purchases: z.object({ id, ingredientId: id, quantity: z.number().positive(), price: z.number().nonnegative(), terms: z.enum(['credit','cash']) }),
-  menus: z.object({ id, name, price: money, ...recipe,
+  menus: z.object({ id, name, price: money, ...recipe, unit:z.enum(units).optional(), dayLimit:positive.optional(),
     kind: z.enum(['package','single']).optional(),
     variation: z.string().trim().max(300).optional(),
     components: z.array(z.object({ category:z.string().trim().min(1).max(60), name:z.string().trim().min(1).max(100) })).max(30).optional(),
@@ -69,6 +74,10 @@ function createRecord(data, actor, table, input) {
     find(data.menus,row.menuId);
     row.status = 'Draf';
   }
+  if (table === 'payments' && row.expenseFor) {
+    const order=find(data.orders,row.expenseFor);
+    if (row.type!=='Pengeluaran'||order.status!=='Dikonfirmasi') throw new ApiError(422,'Pilih pesanan terkonfirmasi untuk biaya ini.');
+  }
   if (table === 'tasks') {
     requireAssignee(data,row.assignee);
     row.status = 'Belum dimulai';
@@ -90,7 +99,11 @@ export function simulate(data, actor, payload) {
 }
 
 export function execute(data, actor, action, input) {
-  if (action === 'create') return createRecord(data, actor, input.table, input.row);
+  if (action === 'create') {
+    const next=createRecord(data,actor,input.table,input.row);
+    if(input.table==='purchases'&&input.receiveNow===true)return receivePurchase(next,input.row.id);
+    return next;
+  }
   if (action === 'profile') {
     requirePermission(actor,'settings');
     const fields = z.object({ name:name.max(120),owner:name.max(100),opens:time,closes:time }).parse(input);
@@ -101,14 +114,26 @@ export function execute(data, actor, action, input) {
     requirePermission(actor,'settings');
     const setup = z.object({ name, owner:name.max(100).optional(), mode: z.enum(['team','solo']), dashboardMode:z.enum(['simple','full']),
       orderType:name, firstMenu:name.or(empty).optional(), opens:time, closes:time, workers:positive, equipment:z.string().max(500),
-      portions:positive, cash:money, dailyReserve:money, dailyCutoff:time.or(empty) }).parse(input);
+      businessType:z.enum(businessTypes).optional(),unit:z.enum(units).optional(),handover:z.enum(handovers).optional(),
+      catalog:z.enum(['fixed','daily']).optional(),margin:z.number().min(0).lt(100).nullish(),
+      starter:z.object({id:z.uuid(),price:positive,cost:money}).optional(),
+      portions:positive, cash:money.nullable(), dailyReserve:money, dailyCutoff:time.or(empty) }).parse(input);
     if (setup.dailyReserve > setup.portions || setup.opens === setup.closes) throw new ApiError(422,'Periksa kapasitas dan jam kerja.');
     if (setup.mode === 'solo' && data.team.length > 1) throw new ApiError(409,'Nonaktifkan anggota tim sebelum beralih ke mode Mandiri.');
-    return { ...data, setup:{...setup,owner:data.setup.owner} };
+    return applySetup(data,{...setup,owner:data.setup.owner});
+  }
+  if (action==='completeMenu') {
+    requirePermission(actor,'kitchen');
+    requirePermission(actor,'finance');
+    const row=recordTypes.menus.parse(input.row);
+    if (row.photo?.startsWith('data:')) throw new ApiError(422,'Unggah foto melalui layanan berkas.');
+    if(row.kind==='single'&&row.components?.length>1) throw new ApiError(422,'Periksa komponen menu satuan.');
+    for (const line of row.ingredients) find(data.ingredients,line.id);
+    return finishRecipe(data,row);
   }
   if (action === 'permissions') {
     requirePermission(actor,'team');
-    return { ...data, adminPermissions:[...new Set(z.array(permission).max(3).parse(input.permissions))] };
+    return { ...data, adminPermissions:[...new Set(z.array(permission).max(permission.options.length).parse(input.permissions))] };
   }
   if (action === 'read') {
     const ids = z.array(id).parse(input.ids);
@@ -152,10 +177,10 @@ export function execute(data, actor, action, input) {
     return { ...data, tasks:data.tasks.map(item => item.id === key ? { ...item,status:allowed } : item) };
   }
   if (action === 'production') return recordProduction(data,key,actor,z.object({sequence:money,portions:money,reason:z.string(),
-    used:z.record(id,z.number().nonnegative())}).parse(input.result));
+    checklist:z.array(z.enum(['Jumlah sesuai','Kemasan utuh','Label sesuai'])).max(3).optional(), used:z.record(id,z.number().nonnegative())}).parse(input.result));
   if (action === 'fulfillment') return advanceFulfillment(data,key,actor,z.object({
-    action:z.enum(['pack','issue','resolve','receive','depart']), packed:positive.optional(), destination:name.optional(),
-    method:z.enum(['Antar','Ambil sendiri']).optional(), recipient:name.optional(), detail:name.optional(), followUp:name.optional(),
+    action:z.enum(['pack','issue','resolve','receive','depart']), packed:positive.optional(), destination:name.or(empty).optional(),
+    method:z.enum(handovers).optional(), recipient:name.optional(), detail:name.optional(), followUp:name.optional(),
     resolution:name.optional(), entries:z.array(z.object({ id,name,quantity:positive,checked:z.boolean(),notes:z.string() })).optional(),
   }).parse(input.change));
   if (['recipe','stock','receive'].includes(action)) requirePermission(actor,'kitchen');
@@ -172,9 +197,16 @@ export function execute(data, actor, action, input) {
       return receivePurchase(data,key);
     }
     case 'settle': return settlePurchase(data,key);
+    case 'actual': return closeCosts(data,key,costs.parse(input.costs));
+    case 'routine': {
+      find(data.menus,key);
+      const routine=z.object({schedule,assignee:name,equipment:name,extra:money,costs:costs.optional(),quantity:positive,start:time,end:time,deadline:time}).parse(input.routine);
+      requireAssignee(data,routine.assignee);
+      return {...data,menus:data.menus.map(m=>m.id===key?{...m,routine,updatedAt:new Date().toISOString()}:m)};
+    }
     case 'price': {
       find(data.menus,key);
-      return { ...data, menus:data.menus.map(menu => menu.id === key ? { ...menu,price:positive.parse(input.price) } : menu) };
+      return { ...data, menus:data.menus.map(menu => menu.id === key ? { ...menu,price:positive.parse(input.price), ...(input.pricing?{pricing:z.object({costs,target:z.number().min(0).lt(100),rounding:positive}).parse(input.pricing)}:{}),updatedAt:new Date().toISOString() } : menu) };
     }
     case 'offer': {
       const checked = plan.parse(input.plan);

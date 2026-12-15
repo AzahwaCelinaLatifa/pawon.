@@ -1,3 +1,4 @@
+import { unitOf } from './product.js';
 const currency = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
 export const rupiah = (amount) => currency.format(amount);
 
@@ -31,22 +32,26 @@ export function calculateIngredients(menu, ingredients, portions) {
   return { rows, total, unitCost: total == null ? null : total / portions };
 }
 
-export function recommendPrice(cost, percent) {
-  if (!Number.isFinite(cost) || cost < 0 || !Number.isFinite(percent) || percent < 0 || percent >= 100) return null;
-  return Math.ceil(cost / (1 - percent / 100) / 500) * 500;
-}
-
 export function capacityForDay(workspace, date, candidate = null, now = new Date()) {
-  const capacity = workspace.setup.portions;
-  const orders = workspace.orders.filter((order) => (order.reservation?.start?.slice(0, 10) ?? order.due) === date && order.status === 'Dikonfirmasi');
-  const committed = orders.reduce((sum, order) => sum + order.portions, 0);
-  const daily = orders.filter((order) => order.kind === 'Harian').reduce((sum, order) => sum + order.portions, 0);
+  const {setup,menus=[]}=workspace;
+  const menuFor = order=>menus.find(menu=>menu.id===order?.menuId);
+  const unit=unitOf(menuFor(candidate),setup);
+  const dayLimit=menu=>menu?.dayLimit || (unitOf(menu,setup)===unitOf(null,setup) ? setup.portions : null);
+  const capacity=dayLimit(menuFor(candidate));
+  const orders = workspace.orders.filter(order=>(order.reservation?.start?.slice(0,10)??order.due)===date && order.status==='Dikonfirmasi');
+  // Satu hari kerja dibagi menurut kapasitas masing-masing produk.
+  const load = order=>(order.reservation?.produced??order.portions)/(dayLimit(menuFor(order))||0);
+  const used = orders.reduce((sum,order)=>sum+load(order),0);
+  const daily = orders.filter(order=>order.kind==='Harian').reduce((sum,order)=>sum+load(order),0);
   const localDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' }).format(now);
   const localTime = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(now);
   const cutoff = workspace.setup.dailyCutoff;
   const beforeCutoff = date > localDate || (date === localDate && (!cutoff || localTime < cutoff));
-  const target = workspace.setup.dailyReserve ?? 0;
-  const reserved = beforeCutoff ? Math.max(target - daily - (candidate?.kind === 'Harian' ? candidate.portions : 0), 0) : 0;
-  return { capacity, committed, reserved, remaining: capacity == null ? null : Math.max(capacity - committed - reserved, 0) };
+  const target=(setup.dailyReserve||0)/(setup.portions||1);
+  const held=beforeCutoff?Math.max(0,target-daily-(candidate?.kind==='Harian'?load(candidate):0)):0;
+  const valid=capacity>0 && Number.isFinite(used);
+  const committed=valid?Math.ceil(used*capacity-1e-9):0;
+  const reserved=valid?Math.max(0,Math.ceil((used+held)*capacity-1e-9)-committed):0;
+  const mixed=menus.some(menu=>unitOf(menu,setup)!==unit || dayLimit(menu)!==capacity);
+  return {capacity:valid?capacity:null,unit,committed,reserved,mixed,remaining:valid?Math.max(0,capacity-committed-reserved):null};
 }
-

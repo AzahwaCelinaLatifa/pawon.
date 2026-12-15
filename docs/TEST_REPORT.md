@@ -1,4 +1,8 @@
-# Hasil pengujian PAWON · 14 Desember 2026
+# Hasil pengujian PAWON
+
+Lihat [hasil revisi produk 15 Desember 2026](testing.md) dan [migrasi ketujuh](database.md). Bukti staging di bawah berasal dari versi sebelumnya. Alur yang berubah perlu diuji kembali dengan aplikasi staging versi baru sebelum rilis.
+
+## Arsip 14 Desember 2026
 
 ## Transaksi dan sinkronisasi di Supabase staging
 

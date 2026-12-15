@@ -20,7 +20,8 @@ export function recordProduction(data, taskId, actor, result) {
     return { ...item, stock: item.stock + allocated - used };
   });
   if (movements.length !== materials.length) throw new Error('Bahan produksi belum tersedia.');
-  const batch = { portions: result.portions, reason: result.reason.trim(), used: result.used, actor: actor.name, at };
+  const prices=Object.fromEntries(data.ingredients.filter(i=>materials.some(m=>m.id===i.id)).map(i=>[i.id,i.price]));
+  const batch = { prices, checklist:result.checklist, portions: result.portions, reason: result.reason.trim(), used: result.used, actor: actor.name, at };
   return { ...data, ingredients, movements: [...data.movements, ...movements],
     orders: data.orders.map((row) => row.id === order.id ? { ...row, production: { portions, batches: [...previous.batches, batch] } } : row),
     tasks: data.tasks.map((row) => row.id === task.id && portions >= order.portions ? { ...row, status: 'Selesai' } : row) };

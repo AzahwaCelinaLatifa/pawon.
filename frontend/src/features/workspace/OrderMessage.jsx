@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { z } from 'zod';
+import { dateInJakarta } from '../../services/workspace.js';
 import { useWorkspace, useWorkspaceUpdate } from './useWorkspace.js';
 import { parseOrderMessage } from './orderMessage.js';
 
@@ -18,7 +19,7 @@ export function OrderMessage() {
   const update = useWorkspaceUpdate();
   const [message, setMessage] = useState('');
   const [suggestion, setSuggestion] = useState(null);
-  if (isError) return <p role="alert">Data usaha gagal dimuat.</p>;
+  if (isError) return <p role="alert">Data usaha belum dimuat. Muat ulang halaman untuk mencoba lagi.</p>;
   if (!data) return <p role="status">Memuat data usaha…</p>;
 
   function preview(event) {
@@ -38,10 +39,12 @@ export function OrderMessage() {
 
   return <>
     <h1>Tempel pesan WhatsApp</h1>
-    <p className="feature-subtitle">Tempel pesan WhatsApp, lalu periksa hasilnya.</p>
     <form className="workspace-card workspace-form" onSubmit={preview}>
-      <label className="form-field">Pesan pesanan<textarea className="message-input" rows={3} value={message} onChange={(event) => setMessage(event.target.value)} required /></label>
-      <button type="submit" className="action action--primary">Tinjau isian</button>
+      <label className="form-field">Pesan pesanan
+        <textarea className="message-input" rows={4} placeholder={'Contoh:\nPesanan: Nasi box rapat Ibu Ratih\n30 kotak\n' + dateInJakarta()} value={message} onChange={(event) => setMessage(event.target.value)} required />
+        <span className="form-hint">Cantumkan nama pesanan, jumlah, dan tanggal penyerahan.</span>
+      </label>
+      <button type="submit" className="action action--primary">Periksa data</button>
     </form>
     {suggestion && <form className="workspace-card workspace-form" key={JSON.stringify(suggestion)} onSubmit={save}>
       <h2>Periksa data pesanan</h2>
@@ -49,10 +52,10 @@ export function OrderMessage() {
       <label className="form-field">Nama pesanan<input name="name" defaultValue={suggestion.name} required /></label>
       <label className="form-field">Pelanggan<select name="customerId" required><option value="">Pilih pelanggan</option>{data.customers.map(({ id, name }) => <option value={id} key={id}>{name}</option>)}</select></label>
       <label className="form-field">Menu<select name="menuId" required><option value="">Pilih menu</option>{data.menus.map(({ id, name }) => <option value={id} key={id}>{name}</option>)}</select></label>
-      <label className="form-field">Porsi<input name="portions" type="number" min="1" defaultValue={suggestion.portions} required /></label>
+      <label className="form-field">{data.setup.unit&&data.setup.unit!=='porsi'?'Jumlah ('+data.setup.unit+')':'Porsi'}<input name="portions" type="number" min="1" defaultValue={suggestion.portions} required /></label>
       <label className="form-field">Tanggal pengiriman<input name="due" type="date" defaultValue={suggestion.date} required /></label>
       <button type="submit" className="action action--primary" disabled={update.isPending}>Buat draf</button>
-      {update.isError && <p role="alert">Draf belum tersimpan.</p>}
+      {update.isError && <p role="alert">Draf belum tersimpan. Periksa koneksi, lalu coba lagi.</p>}
     </form>}
   </>;
 }

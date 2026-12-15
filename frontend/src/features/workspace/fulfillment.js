@@ -31,16 +31,16 @@ export function advanceFulfillment(workspace, orderId, actor, change) {
   } else if (change.action === 'pack' && previous.stage === 'Persiapan') {
     const task = workspace.tasks?.find((row) => row.id === 'production-' + order.id);
     if (task && task.status !== 'Selesai') throw new Error('Lengkapi hasil memasak sebelum mengemas pesanan.');
-    if (change.packed !== order.portions || !change.destination.trim() || !['Antar', 'Ambil sendiri'].includes(change.method)) throw new Error('Periksa jumlah kemasan dan lokasi serah terima.');
+    if (change.packed !== order.portions || (!change.destination?.trim() && change.method==='Antar') || !['Antar', 'Ambil sendiri','Sajikan'].includes(change.method)) throw new Error('Periksa jumlah kemasan dan lokasi serah terima.');
     const entries = change.entries ?? [];
     if (entries.length && (entries.some(({ quantity, name, checked }) => !Number.isSafeInteger(quantity) || quantity <= 0 || !name.trim() || !checked)
         || entries.reduce((sum, line) => sum + line.quantity, 0) !== order.portions)) {
       throw new Error('Pastikan setiap kemasan tercentang dan jumlahnya sama dengan porsi pesanan.');
     }
-    Object.assign(next, { stage: 'Dikemas', packed: change.packed, destination: change.destination.trim(), method: change.method, entries });
+    Object.assign(next, { stage: 'Dikemas', packed: change.packed, destination: change.destination?.trim() || workspace.setup?.name || 'Di tempat', method: change.method, entries });
   } else if (change.action === 'depart' && previous.stage === 'Dikemas' && previous.method === 'Antar') {
     next.stage = 'Dikirim';
-  } else if (change.action === 'receive' && (previous.stage === 'Dikirim' || (previous.stage === 'Dikemas' && previous.method === 'Ambil sendiri'))) {
+  } else if (change.action === 'receive' && (previous.stage === 'Dikirim' || (previous.stage === 'Dikemas' && previous.method !== 'Antar'))) {
     if (previous.openIssue) throw new Error('Selesaikan masalah pengiriman sebelum serah terima.');
     if (!change.recipient.trim()) throw new Error('Isi nama penerima.');
     Object.assign(next, { stage: 'Diserahkan', recipient: change.recipient.trim() });

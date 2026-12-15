@@ -11,11 +11,11 @@ import analytics from '../../assets/page2/analisis-mobile.webp';
 import analyticsWide from '../../assets/page2/analisis-desktop.webp';
 
 const stories = {
-  ingredients: { mobile: ingredients, desktop: ingredientsWide, title: 'Persediaan siap pakai', detail: 'Pantau stok fisik, alokasi, dan stok bebas.' },
+  ingredients: { mobile: ingredients, desktop: ingredientsWide, title: 'Persediaan siap pakai', detail: 'Pantau jumlah stok, bahan untuk pesanan, dan sisa bahan.' },
   tasks: { mobile: tasks, desktop: tasksWide, title: 'Alur dapur terarah', detail: 'Ikuti jadwal dan progres produksi.' },
   payments: { mobile: payments, desktop: paymentsWide, title: 'Catatan usaha rapi', detail: 'Pantau kas, tagihan, dan pembayaran.' },
   packing: { mobile: packing, desktop: packingWide, title: 'Siapkan setiap kotak', detail: 'Periksa jumlah dan variasi sebelum diserahkan.' },
-  analytics: { mobile: analytics, desktop: analyticsWide, title: 'Pahami hasil usaha', detail: 'Tinjau perkembangan dan margin.' },
+  analytics: { mobile: analytics, desktop: analyticsWide, title: 'Pahami hasil usaha', detail: 'Tinjau perkembangan dan laba.' },
 };
 
 export function FeatureStory({ topic }) {

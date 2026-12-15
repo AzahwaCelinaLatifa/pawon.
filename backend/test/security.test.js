@@ -75,6 +75,11 @@ test('dua usaha dan enam identitas, izin admin, tugas, foto, bukti serta pencabu
   await a.write('adminA',worker.revision,'confirm',{ids:['t'],approved:true}).expect(403);
   await a.media('adminA','get','proof','p').expect(403);
   const menuId=randomUUID();
+  await a.media('adminA','post','menu',menuId).type('png').send(png).expect(403);
+  await a.write('adminA',worker.revision,'create',{table:'menus',row:{...meal,id:menuId}}).expect(403);
+  await a.write('adminA',worker.revision,'permissions',{permissions:['menu']}).expect(403);
+  await a.commit('permissions',{permissions:['menu']});
+  await report().expect(403);
   const photo=(await a.media('adminA','post','menu',menuId).type('png').send(png).expect(201)).body.path;
   assert.equal((await sharp(files.get('pawon-menu/'+photo)).metadata()).format,'webp');
   await a.create('menus',{...meal,id:menuId,photo},'adminA');
@@ -83,7 +88,24 @@ test('dua usaha dan enam identitas, izin admin, tugas, foto, bukti serta pencabu
   await a.media('adminB','get','menu',menuId).expect(403);
   await b.media('adminB','get','menu',menuId).expect(404);
   await b.write('ownerB',(await b.get('ownerB')).revision,'create',{table:'menus',row:{...meal,id:menuId,photo}}).expect(422);
+  const recipe={id:menuId,version:1,changes:{batchSize:1,wholeBatch:false,bufferPercent:0,quantities:[120]}};
+  const edited=await a.commit('recipe',recipe,'adminA');
+  await a.write('adminA',edited.revision,'price',{id:menuId,price:1000}).expect(403);
   await a.commit('permissions',{permissions:['finance']});
+  // Sesi tetap aktif. Periksa izin sebelum memeriksa nomor revisi.
+  await a.write('adminA',edited.revision,'recipe',{...recipe,version:2}).expect(403);
+  const revoked=await a.get('adminA');
+  for (const [operation,payload] of [
+    ['recipe',{...recipe,version:2}],['daily',{date,items:[]}],
+    ['create',{table:'menus',row:{...meal,id:'new'}}],['price',{id:menuId,price:1000}],
+    ['completeMenu',{}],['routine',{}],
+  ]) await a.write('adminA',revoked.revision,operation,payload).expect(403);
+  await a.media('adminA','post','menu',randomUUID()).type('png').send(png).expect(403);
+  await a.media('adminA','get','menu',menuId).expect(200);
+  const afterRevoke=await a.get('ownerA');
+  assert.equal(afterRevoke.revision,revoked.revision);
+  assert.equal(afterRevoke.data.menus.length,1);
+  assert.equal(afterRevoke.data.menus[0].ingredients[0].quantity,120);
   await report().expect(200);
   assert.ok(!(await a.get('adminA')).profile.permissions.includes('confirm'));
   await a.media('adminA','post','proof','p').type('png').send(png).expect(201);
@@ -113,7 +135,7 @@ test('DP penawaran mengikuti izin finance aktif dan refund melepas pembatalan dr
   await a.create('ingredients',rice);
   await a.create('menus',{...meal,id:'m',price:5000});
   await a.create('orders',{id:'o',name:'Draf Uji',customerId:'c',menuId:'m',portions:10,due:date});
-  const plan={start:date+'T07:00',end:date+'T08:00',deadline:date+'T12:00',assignee:'crewqa',equipment:'Kukusan',extra:0};
+  const plan={schedule:{units:1,portionsPerBatch:40,minutesPerBatch:30,packing:5,transit:5,buffer:0},start:date+'T07:00',end:date+'T08:00',deadline:date+'T12:00',assignee:'crewqa',equipment:'Kukusan',extra:0};
   const offer=await a.commit('offer',{id:'o',plan});
   const due='2026-01-01';
   const dp={id:'o',payment:{id:'dp',amount:25000,kind:'DP',due,method:'Transfer'}};
@@ -160,7 +182,7 @@ test('kapasitas 60, dua pesanan 40 serentak, stok dan jurnal tetap tunggal',asyn
   await a.create('menus',{...meal,id:'m',price:5000});
   for(const [id,hour] of [['a','07'],['b','09']]) {
     await a.create('orders',{id,name:id,customerId:'customer',menuId:'m',portions:40,due:date});
-    const plan={start:date+'T'+hour+':00',end:date+'T'+hour+':50',deadline:date+'T12:00',assignee:'cook',equipment:'Kukusan',extra:0};
+    const plan={schedule:{units:1,portionsPerBatch:40,minutesPerBatch:30,packing:5,transit:5,buffer:0},start:date+'T'+hour+':00',end:date+'T'+hour+':50',deadline:date+'T12:00',assignee:'cook',equipment:'Kukusan',extra:0};
     await a.commit('offer',{id,plan});
   }
   const payload=id=>({ids:[id],approved:true});

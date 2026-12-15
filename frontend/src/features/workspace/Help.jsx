@@ -10,7 +10,7 @@ import { useSession } from '../../stores/session.js';
 import { useWorkspace, useWorkspaceUpdate } from './useWorkspace.js';
 
 export function Help() {
-  return <><h1>Panduan PAWON</h1><p className="feature-subtitle">Pilih hal yang ingin kamu pelajari.</p>
+  return <><h1>Panduan PAWON</h1>
     <div className="guide-layout">
       <section className="workspace-card guide-card">
         <FeaturePhoto mobile={guidePhoto} desktop={guidePhotoWide} />
@@ -19,12 +19,12 @@ export function Help() {
       </section>
       <div className="guide-topics">
         {[
-          [orderIcon, 'Mencatat pesanan', 'Pilih pesanan harian atau khusus.', 'Buka Pesanan, pilih Pesanan baru, lalu isi pelanggan, menu, jumlah porsi dan tanggal. Periksa draf sebelum mencatat penawaran.'],
-          [kitchenIcon, 'Memahami hasil pemeriksaan', 'Kenali tiga kemungkinan keputusan dapur.', 'Periksa alasan pada hasil kelayakan. Lengkapi data yang kurang atau coba jadwal dan porsi lain sebelum menawarkan pesanan.'],
-          [stockIcon, 'Membaca stok bebas', 'Bedakan stok fisik dan stok yang bisa digunakan.', 'Di Persediaan bahan, buka riwayat bahan untuk melihat jumlah fisik, alokasi bagi pesanan terkonfirmasi dan sisa yang tersedia.'],
-          [alertIcon, 'Data belum muncul', 'Lihat langkah penanganan kendala.', 'Pastikan kamu berada di ruang usaha dan tanggal yang sesuai. Periksa peran melalui menu Profil.'],
-        ].map(([icon, title, hint, body]) => <details key={title}>
-          <summary><img src={icon} alt="" /><span><b>{title}</b>{hint}</span></summary>
+          [orderIcon, 'Mencatat pesanan', 'Buka Pesanan, lalu pilih Pesanan baru. Isi pelanggan, produk, jumlah, dan tanggal. Periksa draf sebelum menawarkan.'],
+          [kitchenIcon, 'Cek kemampuan dapur', 'Lengkapi resep, alat, waktu, biaya, dan kas. Jika belum cukup, coba jumlah atau jadwal lain. Minta persetujuan pelanggan sebelum konfirmasi.'],
+          [stockIcon, 'Melihat bahan yang tersedia', 'Buka riwayat bahan. Jumlah tersedia adalah stok yang belum disiapkan untuk pesanan.'],
+          [alertIcon, 'Data belum muncul', 'Cek usaha dan tanggal yang dipilih. Lihat peranmu di Profil.'],
+        ].map(([icon, title, body]) => <details key={title}>
+          <summary><img src={icon} alt="" /><span><b>{title}</b></span></summary>
           <p>{body}</p>
         </details>)}
       </div>
@@ -35,9 +35,9 @@ export function Accessibility() {
   const profile = useSession((state) => state.profile);
   const { data, isError } = useWorkspace();
   const update = useWorkspaceUpdate();
-  if (!data) return <p role="status">{isError ? 'Pengaturan gagal dimuat.' : 'Memuat pengaturan…'}</p>;
+  if (!data) return <p role="status">{isError ? 'Pengaturan belum dimuat. Muat ulang halaman untuk mencoba lagi.' : 'Memuat pengaturan…'}</p>;
   const size = data.textSize?.[profile.role] ?? 'normal';
-  return <><h1>Tampilan yang nyaman</h1><p className="feature-subtitle">Pilih ukuran tulisan dan lihat contohnya sebelum kembali ke pengaturan.</p>
+  return <><h1>Tampilan yang nyaman</h1>
     <fieldset className="workspace-card"><legend>Ukuran tulisan</legend>
       {[['small', 'Kecil'], ['normal', 'Normal'], ['large', 'Besar']].map(([value, label]) => <label key={value}><input type="radio" name="ukuran" checked={size === value} disabled={update.isPending}
         onChange={() => update.command('textSize', { size:value }, (current) => ({ ...current, textSize: { ...current.textSize, [profile.role]: value } }))} /> {label} </label>)}

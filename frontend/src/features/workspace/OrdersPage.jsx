@@ -1,3 +1,5 @@
+import {orderUnit} from './product.js';
+import {QuickCheck} from './CheckPanel.jsx';
 import { FeaturePhoto } from './FeaturePhoto.jsx';
 import editorial from '../../assets/page2/pesanan-mobile.webp';
 import editorialWide from '../../assets/page2/pesanan-desktop.webp';
@@ -13,7 +15,7 @@ import { OrderRevision } from './OrderRevision.jsx';
 import { OrderReview } from './OrderReview.jsx';
 import { rupiah } from './calculations.js';
 
-export function OrdersPage({ data, profile, createForm, cancel, error }) {
+export function OrdersPage({ data, draftId, profile, createForm, cancel, error }) {
   const [search,setSearch] = useState('');
   const [kind,setKind] = useState('Semua');
   const [params] = useSearchParams();
@@ -32,10 +34,10 @@ export function OrdersPage({ data, profile, createForm, cancel, error }) {
     (customer(row) + ' ' + row.name).toLocaleLowerCase('id').includes(search.trim().toLocaleLowerCase('id')));
   return <div className="orders-page">
     <div className="orders-header">
-      <div><h1>Pesanan</h1><p>Pesanan harian dan acara di {data.setup.name}.</p></div>
+      <div><h1>Pesanan</h1></div>
       <Link className="orders-calendar" to="/usaha/jadwal">Kalender pesanan</Link>
     </div>
-    <div className="orders-columns"><section className="orders-index">
+    <div className={'orders-columns'+(params.has('baru')?' order-quick':'')}><section className="orders-index">
       <label className="orders-search">
         <input type="search" aria-label="Cari pesanan berdasarkan pelanggan" placeholder=" " value={search} onChange={(e) => setSearch(e.target.value)} />
         <span aria-hidden="true">Cari pesanan berdasarkan pelanggan</span>
@@ -45,14 +47,18 @@ export function OrdersPage({ data, profile, createForm, cancel, error }) {
         const menu = data.menus.find((row) => row.id === order.menuId);
         return <li key={order.id}><button className="order-line" aria-expanded={selected === order.id} onClick={() => setSelected(selected === order.id ? null : order.id)}>
           {menu?.photo ? <MenuPhoto menu={menu} /> : <FeaturePhoto mobile={order.kind === 'Harian' ? meal : eventMeal} desktop={order.kind === 'Harian' ? mealWide : eventMealWide} />}
-          <span><b>{customer(order)}</b><span>{order.portions} porsi · {menu?.name || order.name}</span><small>{order.due}</small><strong>{order.status}</strong></span>
-          {Number.isFinite(order.invoice ?? menu?.price) && <b>{rupiah(order.invoice ?? menu.price * order.portions)}</b>}
+          <span><b>{customer(order)}</b><span>{order.portions} {orderUnit(data,order)} · {menu?.name || order.name}</span><small>{order.due}</small><strong>{order.status}</strong></span>
+          {profile.permissions.includes('finance')&&Number.isFinite(order.invoice ?? menu?.price) && <b>{rupiah(order.invoice ?? menu.price * order.portions)}</b>}
         </button>
-        {selected === order.id && <div className="workspace-card"><h2>{order.name}</h2><span>{order.portions} porsi</span>
+        {selected === order.id && <div className="workspace-card"><h2>{order.name}</h2><span>{order.portions} {orderUnit(data,order)}</span>
+          <p>{order.handover||data.setup.handover||'Antar'}</p>
+          {order.status==='Draf'&&<QuickCheck data={data} order={order} finance={profile.permissions.includes('finance')}/>}
+          {['Draf','Ditawarkan'].includes(order.status)&&profile.permissions.includes('tools')&&<Link className="action action--soft" to={'/usaha/kelayakan?pesanan='+order.id}>Lihat hasil pemeriksaan</Link>}
+          <Link className="action action--outline" onClick={()=>{setInitialKind(order.kind||'Khusus');editor.current.open=true;requestAnimationFrame(()=>editor.current?.scrollIntoView());}} to={'/usaha/pesanan?baru=1&salin='+order.id}>Salin ke pesanan baru</Link>
           <OrderRevision workspace={data} order={order} />
           {profile.permissions.includes('finance') && <OrderReview data={data} order={order} />}
           {!profile.permissions.includes('finance') && profile.permissions.includes('confirm') && order.status==='Ditawarkan' &&
-            <BulkOffers orders={[order]} single />}
+            <BulkOffers data={data} orders={[order]} single />}
           {order.status === 'Draf' && <button className="action action--outline" onClick={() => cancel(order)}>Batalkan pesanan</button>}
         </div>}</li>;
       })}</ul>{!rows.length && <p>Belum ada pesanan yang sesuai.</p>}
@@ -69,17 +75,22 @@ export function OrdersPage({ data, profile, createForm, cancel, error }) {
         onClick={event => { if (event.target === typeDialog.current) typeDialog.current.close(); }}>
         <div>
           <h2 id="order-kind-title">Catat pesanan</h2>
-          <p>Pilih jenis pesanan yang akan dicatat.</p>
+          <p>Pilih jenis pesanan.</p>
           <button type="button" className="action action--primary" onClick={() => chooseKind('Harian')}>Pesanan harian</button>
           <button type="button" className="action" onClick={() => chooseKind('Khusus')}>Pesanan khusus</button>
           <button type="button" aria-label="Tutup pilihan" className="order-kind-close" onClick={() => typeDialog.current.close()}>×</button>
         </div>
       </dialog>
-      <Link to="/usaha/pesan-whatsapp">Dari WhatsApp<small>Tempel pesan pelanggan.</small></Link>
+      {draftId&&<div className="check-note" role="status">Pesanan tersimpan sebagai draf.
+        {profile.permissions.includes('finance')&&profile.permissions.includes('tools')?
+          <Link to={'/usaha/kelayakan?pesanan='+draftId}>Periksa dan buat penawaran</Link>:
+          <button className="action action--soft" onClick={()=>{setSelected(draftId);setKind('Semua');setSearch('');editor.current.open=false;}}>Buka draf</button>}
+      </div>}
+      <Link to="/usaha/pesan-whatsapp">Dari WhatsApp<small>Tempel pesan untuk membuat draf.</small></Link>
       <Link to="/usaha/pelanggan">Pelanggan</Link>
-      {profile.permissions.includes('confirm') && <BulkOffers orders={data.orders} />}
+      {profile.permissions.includes('confirm') && <BulkOffers data={data} orders={data.orders} />}
     </section>
-    <section className="order-editorial"><span><b>Pesanan lebih tertata</b><small>Catat dan periksa kebutuhan pelanggan.</small></span><FeaturePhoto mobile={editorial} desktop={editorialWide} /></section></aside></div>
-    {error && <p role="alert">Perubahan belum tersimpan.</p>}
+    <section className="order-editorial"><span><b>Pesanan lebih tertata</b><small>Catat pesanan dan periksa kesiapan dapur.</small></span><FeaturePhoto mobile={editorial} desktop={editorialWide} /></section></aside></div>
+    {error && <p role="alert">Perubahan belum tersimpan. Periksa koneksi, lalu coba lagi.</p>}
   </div>;
 }
