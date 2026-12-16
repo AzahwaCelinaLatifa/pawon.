@@ -1,5 +1,15 @@
 # Peluncuran pertama PAWON
 
+## Satu proyek Vercel · staging 16 Desember 2026
+
+Gunakan root repositori, Node 24, preset Other, dan [konfigurasi root](../vercel.json). Instruksi proxy terpisah di bawah hanya berlaku untuk model lama. Jangan jalankan prepare-hosting.mjs pada model satu proyek. [Fungsi Express](../api/index.js) memakai Supabase melalui pooler transaksi port 6543 dengan pgbouncer=true dan connection_limit=2. Tidak ada proses server atau node-cron yang harus dibiarkan hidup di Vercel.
+
+- Atur DATABASE_URL, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY dan SUPABASE_SECRET_KEY di lingkungan server proyek staging. Gunakan tipe Sensitive. Jangan berikan akses ke build dari cabang yang tidak dipercaya.
+- Tujuh variabel publik memakai origin Vercel yang tepat, API /api, URL dan publishable key Supabase, Storage dan Realtime true, serta site key Turnstile. Build memakai npm run install:vercel dan npm run build:vercel. Output ada di frontend/dist. Konfigurasi CSP di root harus cocok dengan proyek Supabase.
+- Supabase Cron menjalankan [pembersihan undangan](../scripts/expired-invites.sql) pada menit ke-15 setiap jam. Pasang sekali per database. Jangan jalankan server lokal terus-menerus untuk menjadwalkan tugas ini.
+- Saat ganti domain, sesuaikan VITE_APP_ORIGIN, hostname Turnstile, Site URL Supabase dan ketiga redirect di bawah. Deploy ulang. Alihkan alias ke origin utama agar callback PKCE tetap satu origin. Pastikan secret Turnstile sudah terpasang di Auth sebelum mengandalkan CAPTCHA.
+- Pembatasan Express masih dihitung per instance. Siapkan pembatasan terpusat sebelum rilis umum. Pertahankan pemisahan data staging dari akun produksi.
+
 **Status 15 Desember 2026 · produksi ditahan.** Tujuh migrasi sudah terpasang di Supabase staging. Baca [catatan migrasi](database.md) dan [bukti uji revisi](testing.md). Lihat [hasil uji koneksi](TEST_REPORT.md#koneksi-supabase-staging) dan [status kontrol](SECURITY.md). Belum ada perubahan pada Supabase atau Vercel produksi.
 
 ## Mulai dari keadaan kosong

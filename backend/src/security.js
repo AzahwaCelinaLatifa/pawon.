@@ -17,7 +17,7 @@ export function countEvent(category,limit) {
 
 export function transport(app) {
   if (process.env.NODE_ENV!=='production') return;
-  const proxy = process.env.TRUSTED_PROXY_IP;
+  const proxy = process.env.VERCEL === '1' ? 1 : process.env.TRUSTED_PROXY_IP;
   if (proxy) app.set('trust proxy',proxy);
   app.use((req,res,next)=>{
     if (!req.secure) return next(new ApiError(400,'Gunakan HTTPS.'));

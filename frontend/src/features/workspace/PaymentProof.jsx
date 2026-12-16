@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { businessApi } from '../../services/businessApi.js';
+import { prepareProof } from './prepareProof.js';
 
 export function PaymentProof({profile,paymentId}) {
   const [url,setUrl] = useState('');
@@ -18,7 +19,7 @@ export function PaymentProof({profile,paymentId}) {
     setMessage('');
     setUrl('');
     try {
-      const result = await businessApi(path,file,method);
+      const result = await businessApi(path,file ? await prepareProof(file) : undefined,method);
       if (method==='GET') setUrl(result.url);
       else setMessage(method==='DELETE'?'Bukti dihapus.':'Bukti tersimpan.');
     } catch (error) {setMessage(error.message);}

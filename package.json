@@ -1,8 +1,11 @@
 {
   "name":"pawon",
+  "type":"module",
   "private":true,
   "scripts":{
     "dev":"node dev.mjs",
+    "install:vercel":"npm ci --prefix backend --include=dev --ignore-scripts && npm run generate --prefix backend && npm ci --prefix frontend --include=dev",
+    "build:vercel":"node scripts/build-vercel.mjs",
     "dev:local":"node dev.mjs --local",
     "db:deploy":"npm run db:deploy --prefix backend",
     "db:check":"npm run db:check --prefix backend",

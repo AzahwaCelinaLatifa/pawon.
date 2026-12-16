@@ -28,11 +28,14 @@ export function releaseConfig(env,config,apiOrigin) {
   if (!env.VITE_APP_ORIGIN || !env.VITE_SUPABASE_URL || !env.VITE_SUPABASE_PUBLISHABLE_KEY ||
       !env.VITE_TURNSTILE_SITE_KEY || env.VITE_SUPABASE_STORAGE!=='true' || env.VITE_API_URL!=='/api')
     throw new Error('Lengkapi konfigurasi akun, CAPTCHA, Storage dan API sebelum rilis.');
-  const url = new URL(apiOrigin);
-  if (url.origin!==apiOrigin || url.protocol!=='https:' || [env.VITE_APP_ORIGIN,env.VITE_SUPABASE_URL].includes(apiOrigin))
-    throw new Error('Tentukan origin HTTPS layanan API PAWON yang terpisah.');
+  if (apiOrigin !== '/api') {
+    const url = new URL(apiOrigin);
+    if (url.origin!==apiOrigin || url.protocol!=='https:' || [env.VITE_APP_ORIGIN,env.VITE_SUPABASE_URL].includes(apiOrigin))
+      throw new Error('Tentukan origin HTTPS layanan API PAWON yang terpisah.');
+  }
   const route=config.rewrites?.[0];
-  if (route?.source!=='/api/:path*' || route.destination!==apiOrigin+'/api/:path*')
+  const destination = apiOrigin === '/api' ? '/api' : apiOrigin+'/api/:path*';
+  if (route?.source!=='/api/:path*' || route.destination!==destination)
     throw new Error('Atur rewrite /api ke origin layanan yang disetujui sebelum fallback SPA.');
   const headers=config.headers?.find(rule=>rule.source==='/(.*)')?.headers ?? [];
   const csp=headers.find(h=>/^Content-Security-Policy(-Report-Only)?$/i.test(h.key))?.value || '';

@@ -1,5 +1,12 @@
 # Peta halaman PAWON
 
+## Hosting Vercel · 16 Desember 2026
+
+- [Verifikasi akun](../frontend/src/features/auth/Challenge.jsx) menampilkan bantuan dan tombol ulang saat Turnstile tidak termuat pada halaman masuk, daftar, dan pemulihan kata sandi.
+
+- [Bukti pembayaran](../frontend/src/features/workspace/PaymentProof.jsx) memakai [penyiapan berkas](../frontend/src/features/workspace/prepareProof.js) untuk mengecilkan gambar di atas 4 MB sebelum dikirim ke [API media](../backend/src/media.js). Kontrol dan tampilan tetap sama.
+- [Rute hosting](../vercel.json) meneruskan `/api/*` ke [fungsi Node](../api/index.js). Alamat halaman dan [rute React](../frontend/src/app/main.jsx) tetap sama.
+
 ## Perubahan hasil QA · 15 Desember 2026
 
 - [Hak akses](../frontend/src/features/workspace/AccessSettings.jsx) dan [sesi demo](../frontend/src/stores/session.js) memakai pilihan Kelola menu dan resep. [Rute](../frontend/src/app/main.jsx) memeriksa izin menu untuk editor. [Kebijakan API](../backend/src/policy.js) dan [unggahan](../backend/src/media.js) mengecek hak terkini setiap permintaan. Izin tambahan berlaku bagi semua Admin dalam usaha yang sama.

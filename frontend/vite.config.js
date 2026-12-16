@@ -10,9 +10,10 @@ const proxy = process.env.PAWON_TEST_PORT ? {} : { '/api': 'http://127.0.0.1:431
 export default defineConfig(({mode,command})=>{
   const env = loadEnv(mode,process.cwd(),'VITE_');
   publicConfig(env,command==='build');
-  const config = JSON.parse(readFileSync(new URL('./vercel.json',import.meta.url),'utf8'));
+  const sameOrigin = process.env.PAWON_DEPLOY_TARGET === 'vercel';
+  const config = JSON.parse(readFileSync(new URL(sameOrigin ? '../vercel.json' : './vercel.json',import.meta.url),'utf8'));
   if (command==='build' && (process.env.VERCEL==='1' || mode==='release')) {
-    releaseConfig(env,config,process.env.PAWON_API_ORIGIN);
+    releaseConfig(env,config,sameOrigin ? '/api' : process.env.PAWON_API_ORIGIN);
   }
   const headers = Object.fromEntries(config.headers[0].headers.map(({key,value})=>[key,value]));
   const origin = env.VITE_SUPABASE_URL || 'http://127.0.0.1:4199';
