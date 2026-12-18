@@ -653,10 +653,20 @@ Pengguna yang ingin mengelola usaha pribadi dapat membuat akun, melakukan verifi
       <br/>
       UI/UX Designer & Full-Stack Developer
     </td>
+    <td align="center">
+      <a href="https://github.com/cynn-project">
+        <img src="https://github.com/cynn-project.png" width="100px" alt="cynn-project"/>
+        <br/>
+        <b>cynn-project</b>
+      </a>
+      <br/>
+      Frontend Developer
+    </td>
   </tr>
 </table>
 
 [![GitHub](https://img.shields.io/badge/GitHub-AzahwaCelinaLatifa-181717?style=for-the-badge&logo=github)](https://github.com/AzahwaCelinaLatifa)
+[![GitHub](https://img.shields.io/badge/GitHub-cynn--project-181717?style=for-the-badge&logo=github)](https://github.com/cynn-project)
 
 ---
 
