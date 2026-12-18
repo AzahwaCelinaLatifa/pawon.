@@ -138,3 +138,123 @@
   .records-customers .workspace-list .record-row { padding: 12px 14px; border: 1px solid var(--edge); border-radius: 14px; }
   .records-customers .record-search { background-color: #f7f9f4; }
 }
+
+.cash-total .cash-main-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; width: 100%; }
+.cash-total .cash-main-actions .action { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 44px; padding: 8px 10px; border-radius: 10px; background: #fffdf8; color: #29472f; }
+
+.cash-dialog { position: fixed; inset: 0; margin: auto; width: min(calc(100% - 32px), 400px); height: fit-content; max-height: calc(100svh - 32px); padding: 0; border: 1px solid #dfe5d8; border-radius: 16px; background: white; color: #202b23; }
+.cash-dialog::backdrop { background: #1c362666; }
+.cash-dialog > div { display: grid; gap: 12px; padding: 20px; }
+.cash-dialog :is(h2, p) { margin: 0; color: #202b23; }
+
+.cash-total .cash-main-actions,
+.cash-total .cash-total-actions {
+  display: grid;
+  grid-auto-flow: row;
+  grid-template-columns: repeat(2, minmax(0, 200px));
+  gap: 10px;
+  width: 100%;
+}
+.cash-total .cash-total-actions { margin-top: 10px; }
+.cash-total :is(.cash-main-actions, .cash-total-actions) .action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.finance-summary, .finance-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.finance-summary .finance-tile { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid #dfe5d8; border-radius: 14px; background: white; color: #5c6957; font-size: 14px; text-decoration: none; overflow-wrap: anywhere; }
+.finance-summary .finance-tile:hover { border-color: #3b5c3d; background: #f7f9f3; }
+.finance-tile strong { font-size: 20px; color: #202822; }
+.finance-buttons .action { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 46px; text-decoration: none; }
+
+.task-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.task-header h1 { margin: 0; }
+.task-header .task-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.records-tasks .record-row { gap: 8px; }
+.records-tasks .record-row > .action { justify-self: start; }
+
+@media (min-width: 1024px) {
+  .records-tasks > .record-column + .record-column { margin-top: 65px; }
+}
+
+.task-links-top { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; width: fit-content; margin: 0 0 12px auto; }
+
+@media (min-width: 768px) {
+  .task-links-top { margin-top: -56px; margin-bottom: 20px; }
+}
+
+.schedule-full-root,
+.schedule-full-root .workspace-card {
+  max-width: none !important;
+  width: 100% !important;
+}
+
+.schedule-full-root { display: grid; gap: 16px; }
+
+.schedule-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 420px);
+  gap: 22px;
+  align-items: start;
+}
+
+.schedule-two-col th,
+.schedule-two-col td {
+  white-space: nowrap;
+  padding: 6px 4px;
+}
+
+.schedule-task-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+}
+
+@media (max-width: 1023px) {
+  .schedule-two-col { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 1. Lepas batas lebar pembungkus, hanya di halaman jadwal */
+.workspace-main:has(.schedule-full-root),
+.workspace-main :has(.schedule-full-root) {
+  max-width: none !important;
+  width: 100% !important;
+}
+
+/* 2. Beri kalender ruang lebih besar */
+@media (min-width: 1024px) {
+  .schedule-two-col {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) !important;
+  }
+}
+
+/* 3. Paksa kalender mengikuti lebar kartu */
+.schedule-two-col > * { min-width: 0; }
+.schedule-two-col .fc,
+.schedule-two-col .fc table { min-width: 0 !important; }
+.schedule-two-col .fc-event-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.workspace-main[data-page="jadwal"] {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.schedule-full-root :is(h1, h2) {
+  font-family: Nunito, sans-serif;
+  font-weight: 800;
+}

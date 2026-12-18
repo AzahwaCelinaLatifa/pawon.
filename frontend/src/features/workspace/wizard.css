@@ -46,7 +46,7 @@
   .wizard aside button:hover { background: #ffffff24; }
   .wizard aside .brand { width: 132px; }
   .wizard aside .brand-wordmark { filter: brightness(0) invert(1); }
-  .wizard section { margin: 24px auto 40px; width: min(920px, calc(100% - 64px)); }
+  .wizard section { margin: 24px 32px 40px; width: auto; }
   .wizard header { height: 58px; background: white; border-radius: 14px; border: 1px solid var(--edge); box-shadow: var(--card-shadow); }
   .wizard h1 { font-size: 28px; line-height: 1.25; }
   .wizard form { margin-top: 16px; padding: 24px 28px; background: white url('../../assets/picker-1-HeritageKonturTepi.svg') top right / 240px auto no-repeat; border: 1px solid var(--edge); border-radius: 18px; box-shadow: var(--card-shadow); }
@@ -67,3 +67,33 @@
 .wizard .wizard-field input {font-size:16px}
 .wizard form button {min-height:48px}
 .wizard form [role=alert] {color:var(--danger);font-size:14px}
+
+/* Dua tombol berdampingan, ukuran sama, teks di tengah */
+.wizard .wizard-mode-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.wizard form .wizard-mode-buttons > button {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  justify-self: stretch;
+  text-align: center;
+}
+
+/* Jam: mulai dari kiri, ikon di kiri angka */
+.wizard .wizard-time {
+  justify-content: flex-start;
+  gap: 10px;
+}
+.wizard .wizard-time input {
+  flex: none;
+  width: auto;
+  padding-inline: 0;
+}
+.wizard .wizard-time input::-webkit-calendar-picker-indicator {
+  order: -1;
+  margin: 0 8px 0 0;
+  padding: 0;
+}

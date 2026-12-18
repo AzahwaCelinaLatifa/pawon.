@@ -166,7 +166,7 @@ export function AuthPage({ mode }) {
         <nav className="auth-links" aria-label="Pilihan akses akun">
           {!isRegistration && <ActionLink variant="outline" to="/undangan">{'Gabung dengan undangan'}</ActionLink>}
           <ActionLink variant="outline" to={(isRegistration ? '/masuk' : '/daftar') + (joining ? '?undangan=1' : '')}>{isRegistration ? 'Sudah punya akun?  Masuk' : joining ? 'Belum punya akun?  Buat akun' : 'Pemilik baru?  Daftar usaha'}</ActionLink>
-          {!isRegistration && <Link className="action action--soft demo-entry" to="/demo">Jelajahi mode demo</Link>}
+          <Link className="action action--soft demo-entry" to="/demo">Jelajahi mode demo</Link>
         </nav>
       </section>
     </main>

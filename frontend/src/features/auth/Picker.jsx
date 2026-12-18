@@ -10,12 +10,16 @@ export function Picker({ children, description, demo = false }) {
   return <main className={demo ? "picker picker-demo" : "picker"}>
     <div className="picker-art"><img src={demo ? demoKitchen : kitchen} alt="" /></div>
     <section className="picker-body">
-      <BrandLink />
-      <Link className="picker-back" aria-label="Kembali" to="/masuk"><img src={backIcon} alt="" /></Link>
-      <h1>{demo ? 'Coba peran di PAWON' : 'Pilih ruang usahamu.'}</h1>
-      <p>{description}</p>
-      {children}
-    </section>
+  <BrandLink />
+  <div className="picker-header">
+    <Link className="picker-back" aria-label="Kembali" to="/masuk">
+      <img src={backIcon} alt="" />
+    </Link>
+    <h1>{demo ? 'Coba peran di PAWON' : 'Pilih ruang usahamu.'}</h1>
+  </div>
+  <p>{description}</p>
+  {children}
+</section>
   </main>;
 }
 

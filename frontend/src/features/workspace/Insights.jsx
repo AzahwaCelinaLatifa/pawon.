@@ -44,6 +44,8 @@ export function Insights({data,from,to,today}) {
   const delivered=results.filter(r=>r.order.fulfillment?.stage==='Diserahkan');
   const closed=delivered.filter(r=>r.report?.final);
   return <div className="check-layout">
+    {/* Arus kas (elemen setelah bagian ini) memakai dua baris, agar kartu di bawah bisa naik */}
+    <style>{'@media (min-width: 960px) { .check-layout:has(.cost-review) + * { grid-row: span 2; align-self: start; } }'}</style>
     <section className="workspace-card cost-review"><h2>Keuntungan per pesanan</h2>
       <p>Pendapatan dihitung saat diserahkan, termasuk piutang.</p>
       <strong>Pendapatan {rupiah(delivered.reduce((s,r)=>s+r.order.invoice,0))}</strong>

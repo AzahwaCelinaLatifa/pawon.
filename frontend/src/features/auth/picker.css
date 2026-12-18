@@ -50,3 +50,7 @@
   .picker .picker-label { font-size: 12px; }
   .picker.picker-demo { background-image: url('../../assets/picker-1-HeritageKonturTepi.svg'), url('../../assets/demo-d-PawonLatarOrganik.svg'); }
 }
+
+.picker-header { display: flex; align-items: center; gap: 12px; width: 100%; }
+.picker-header .picker-back { flex: none; }
+.picker-header h1 { margin: 0; min-width: 0; }

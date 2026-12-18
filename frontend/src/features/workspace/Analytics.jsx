@@ -8,7 +8,20 @@ import { rupiah } from './calculations.js';
 import { financialSummary } from './financialSummary.js';
 import { downloadFinancialSpreadsheet } from './exportSpreadsheet.js';
 import { useWorkspace } from './useWorkspace.js';
-import { FeatureStory } from './FeatureStory.jsx';
+
+// Dua kolom yang tingginya tidak saling mengikuti, sehingga tidak ada celah di tengah
+const layoutStyles = `
+.analytics-board { grid-column: 1 / -1; width: 100%; min-width: 0; container-type: inline-size; }
+.analytics-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.analytics-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.analytics-col > * { width: 100%; min-width: 0; margin: 0; }
+.analytics-col .check-layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; align-items: stretch; margin: 0; }
+.analytics-col .check-results { position: static; display: grid; gap: 16px; }
+.analytics-col .check-layout .workspace-card { margin: 0; }
+@container (min-width: 900px) {
+  .analytics-columns { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+}
+`;
 
 function formatCompactRupiah(value) {
   if (value === 0) return 'Rp0';
@@ -74,81 +87,87 @@ export default function Analytics() {
         {exportNotice && <p className="form-hint" role="status">{exportNotice}</p>}
       </div>
     </div>
-    {!valid ? <p role="alert">Periksa rentang tanggal.</p> : <>
-      <Insights data={data} from={from} to={to} today={today}/>
-      <section className="workspace-card cash-chart" data-cash-view={cashView}>
-        <header><h2>Arus kas</h2>
-          <label className="cash-chart-filter">Tampilan
-            <select aria-label="Tampilan arus kas" value={cashView} onChange={(event) => setCashView(event.target.value)}>
-              <option value="summary">Ringkasan</option><option value="daily">Per tanggal</option>
-            </select>
-          </label>
-        </header>
-        <p>Semua batang menggunakan skala yang sama.</p>
-        {hasCashValues && <div className="cash-chart-pills">
-          <span className="cash-chart-pill"><i style={{ background: '#3b5c3d' }} />Masuk<strong>{rupiah(totals.income)}</strong></span>
-          <span className="cash-chart-pill"><i style={{ background: '#a55734' }} />Keluar<strong>{rupiah(totals.expense)}</strong></span>
-          <span className="cash-chart-pill"><i style={{ background: totals.net < 0 ? '#a55734' : '#b08a40' }} />Bersih<strong>{rupiah(totals.net)}</strong></span>
-        </div>}
-        {cashView === 'summary' && hasCashValues ? (
-          <div className="cash-chart-canvas" style={{ height: 264 }}>
-            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-              <BarChart data={cashBars} layout="vertical" margin={{ top: 8, right: 20, left: 4, bottom: 8 }} barCategoryGap="24%">
-                <CartesianGrid stroke="#e5dfd1" strokeDasharray="3 3" horizontal={false} />
-                <XAxis type="number" domain={summaryDomain} ticks={summaryTicks} tickFormatter={formatCompactRupiah} tick={{ fill: '#566253', fontSize: 12 }} axisLine={{ stroke: '#d6d1c2' }} tickLine={false} />
-                <YAxis type="category" dataKey="label" width={118} tick={{ fill: '#203b30', fontSize: 13, fontWeight: 600 }} axisLine={false} tickLine={false} />
-                <ReferenceLine x={0} stroke="#b6bfa9" strokeWidth={1.5} />
-                <Tooltip cursor={{ fill: '#f4f6ef' }} formatter={(value) => [rupiah(Number(value)), 'Nominal']} />
-                <Bar dataKey="amount" barSize={20} radius={6} isAnimationActive={false}>
-                  {cashBars.map((item) => <Cell key={item.label} fill={item.fill} />)}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        ) : cashView === 'daily' && totals.timeline.length && hasCashValues ? (
-          <div className="cash-chart-canvas" style={{ height: dailyChartHeight }}>
-            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-              <BarChart data={totals.timeline} layout="vertical" barGap={4} margin={{ top: 8, right: 20, left: 4, bottom: 8 }}>
-                <CartesianGrid stroke="#e5dfd1" strokeDasharray="3 3" horizontal={false} />
-                <XAxis type="number" domain={[0, dailyLimit]} tickFormatter={formatCompactRupiah} tick={{ fill: '#566253', fontSize: 12 }} axisLine={{ stroke: '#d6d1c2' }} tickLine={false} />
-                <YAxis type="category" dataKey="date" width={68} tickFormatter={(date) => date.slice(8) + '/' + date.slice(5, 7)} tick={{ fill: '#203b30', fontSize: 13, fontWeight: 600 }} axisLine={false} tickLine={false} />
-                <ReferenceLine x={0} stroke="#b6bfa9" strokeWidth={1.5} />
-                <Tooltip cursor={{ fill: '#f4f6ef' }} formatter={(value) => rupiah(Number(value))} />
-                <Legend verticalAlign="bottom" />
-                <Bar name="Kas masuk" dataKey="masuk" barSize={dailyBarSize} radius={[0, 6, 6, 0]} fill="#3b5c3d" isAnimationActive={false} />
-                <Bar name="Kas keluar" dataKey="keluar" barSize={dailyBarSize} radius={[0, 6, 6, 0]} fill="#a55734" isAnimationActive={false} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        ) : (
-          <div className="cash-chart-empty">
-            <svg width="44" height="36" viewBox="0 0 44 36" fill="none" aria-hidden="true">
-              <rect x="2" y="20" width="8" height="14" rx="3" fill="#d8e2d0" />
-              <rect x="14" y="10" width="8" height="24" rx="3" fill="#b7cab0" />
-              <rect x="26" y="4" width="8" height="30" rx="3" fill="#3b5c3d" fillOpacity="0.45" />
-            </svg>
-            <p>Belum ada arus kas pada periode ini.</p>
-            <small>Catat transaksi di Keuangan untuk melihat grafik.</small>
-          </div>
-        )}
-      </section>
-      <section className="workspace-card cash-summary"><h2>Dari omzet ke laba</h2><p>Perkiraan memakai biaya saat konfirmasi.</p>
-        {[
-          ['Omzet', totals.invoiceTotal],
-          ['Perkiraan biaya', totals.estimatedOrderCount === totals.orderCount ? totals.estimatedCost : null],
-          ['Perkiraan laba', totals.estimatedProfit],
-          ['Laba dari harga jual (%)', totals.estimatedMargin == null ? null : totals.estimatedMargin.toFixed(1) + '%'],
-        ].map(([label, amount]) => (
-          <div key={label}>
-            <span>{label}</span><strong>{amount == null ? 'Belum tersedia' : label === 'Laba dari harga jual (%)' ? amount : rupiah(amount)}</strong>
-            {typeof amount === 'number' && <progress aria-label={label} value={Math.abs(amount)} max={Math.max(1, totals.invoiceTotal)} />}
-          </div>
-        ))}
-        {totals.estimatedOrderCount < totals.orderCount && <p>Biaya belum lengkap. Laba dan persentase laba belum bisa dihitung.</p>}
-        <p>Belum termasuk biaya aktual produksi. Arus kas dicatat terpisah dari laba.</p>
-      </section>
-      <section className="workspace-card"><h2>Menu terlaris</h2>{totals.menus.length ? totals.menus.map((menu) => <p key={menu.id}>{menu.name} · {menu.portions} {data.menus.find(m=>m.id===menu.id)?.unit||'porsi'}</p>) : <p>Belum ada pesanan terkonfirmasi pada periode ini.</p>}</section>
-    </>}
-    <FeatureStory topic="analytics" />
+    {!valid ? <p role="alert">Periksa rentang tanggal.</p> : <div className="analytics-board">
+      <style>{layoutStyles}</style>
+      <div className="analytics-columns">
+        <div className="analytics-col">
+          <div><Insights data={data} from={from} to={to} today={today}/></div>
+          <section className="workspace-card cash-summary"><h2>Dari omzet ke laba</h2><p>Perkiraan memakai biaya saat konfirmasi.</p>
+            {[
+              ['Omzet', totals.invoiceTotal],
+              ['Perkiraan biaya', totals.estimatedOrderCount === totals.orderCount ? totals.estimatedCost : null],
+              ['Perkiraan laba', totals.estimatedProfit],
+              ['Laba dari harga jual (%)', totals.estimatedMargin == null ? null : totals.estimatedMargin.toFixed(1) + '%'],
+            ].map(([label, amount]) => (
+              <div key={label}>
+                <span>{label}</span><strong>{amount == null ? 'Belum tersedia' : label === 'Laba dari harga jual (%)' ? amount : rupiah(amount)}</strong>
+                {typeof amount === 'number' && <progress aria-label={label} value={Math.abs(amount)} max={Math.max(1, totals.invoiceTotal)} />}
+              </div>
+            ))}
+            {totals.estimatedOrderCount < totals.orderCount && <p>Biaya belum lengkap. Laba dan persentase laba belum bisa dihitung.</p>}
+            <p>Belum termasuk biaya aktual produksi. Arus kas dicatat terpisah dari laba.</p>
+          </section>
+        </div>
+        <div className="analytics-col">
+          <section className="workspace-card cash-chart" data-cash-view={cashView}>
+            <header><h2>Arus kas</h2>
+              <label className="cash-chart-filter">Tampilan
+                <select aria-label="Tampilan arus kas" value={cashView} onChange={(event) => setCashView(event.target.value)}>
+                  <option value="summary">Ringkasan</option><option value="daily">Per tanggal</option>
+                </select>
+              </label>
+            </header>
+            <p>Semua batang menggunakan skala yang sama.</p>
+            {hasCashValues && <div className="cash-chart-pills">
+              <span className="cash-chart-pill"><i style={{ background: '#3b5c3d' }} />Masuk<strong>{rupiah(totals.income)}</strong></span>
+              <span className="cash-chart-pill"><i style={{ background: '#a55734' }} />Keluar<strong>{rupiah(totals.expense)}</strong></span>
+              <span className="cash-chart-pill"><i style={{ background: totals.net < 0 ? '#a55734' : '#b08a40' }} />Bersih<strong>{rupiah(totals.net)}</strong></span>
+            </div>}
+            {cashView === 'summary' && hasCashValues ? (
+              <div className="cash-chart-canvas" style={{ height: 264 }}>
+                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                  <BarChart data={cashBars} layout="vertical" margin={{ top: 8, right: 20, left: 4, bottom: 8 }} barCategoryGap="24%">
+                    <CartesianGrid stroke="#e5dfd1" strokeDasharray="3 3" horizontal={false} />
+                    <XAxis type="number" domain={summaryDomain} ticks={summaryTicks} tickFormatter={formatCompactRupiah} tick={{ fill: '#566253', fontSize: 12 }} axisLine={{ stroke: '#d6d1c2' }} tickLine={false} />
+                    <YAxis type="category" dataKey="label" width={118} tick={{ fill: '#203b30', fontSize: 13, fontWeight: 600 }} axisLine={false} tickLine={false} />
+                    <ReferenceLine x={0} stroke="#b6bfa9" strokeWidth={1.5} />
+                    <Tooltip cursor={{ fill: '#f4f6ef' }} formatter={(value) => [rupiah(Number(value)), 'Nominal']} />
+                    <Bar dataKey="amount" barSize={20} radius={6} isAnimationActive={false}>
+                      {cashBars.map((item) => <Cell key={item.label} fill={item.fill} />)}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            ) : cashView === 'daily' && totals.timeline.length && hasCashValues ? (
+              <div className="cash-chart-canvas" style={{ height: dailyChartHeight }}>
+                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                  <BarChart data={totals.timeline} layout="vertical" barGap={4} margin={{ top: 8, right: 20, left: 4, bottom: 8 }}>
+                    <CartesianGrid stroke="#e5dfd1" strokeDasharray="3 3" horizontal={false} />
+                    <XAxis type="number" domain={[0, dailyLimit]} tickFormatter={formatCompactRupiah} tick={{ fill: '#566253', fontSize: 12 }} axisLine={{ stroke: '#d6d1c2' }} tickLine={false} />
+                    <YAxis type="category" dataKey="date" width={68} tickFormatter={(date) => date.slice(8) + '/' + date.slice(5, 7)} tick={{ fill: '#203b30', fontSize: 13, fontWeight: 600 }} axisLine={false} tickLine={false} />
+                    <ReferenceLine x={0} stroke="#b6bfa9" strokeWidth={1.5} />
+                    <Tooltip cursor={{ fill: '#f4f6ef' }} formatter={(value) => rupiah(Number(value))} />
+                    <Legend verticalAlign="bottom" />
+                    <Bar name="Kas masuk" dataKey="masuk" barSize={dailyBarSize} radius={[0, 6, 6, 0]} fill="#3b5c3d" isAnimationActive={false} />
+                    <Bar name="Kas keluar" dataKey="keluar" barSize={dailyBarSize} radius={[0, 6, 6, 0]} fill="#a55734" isAnimationActive={false} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            ) : (
+              <div className="cash-chart-empty">
+                <svg width="44" height="36" viewBox="0 0 44 36" fill="none" aria-hidden="true">
+                  <rect x="2" y="20" width="8" height="14" rx="3" fill="#d8e2d0" />
+                  <rect x="14" y="10" width="8" height="24" rx="3" fill="#b7cab0" />
+                  <rect x="26" y="4" width="8" height="30" rx="3" fill="#3b5c3d" fillOpacity="0.45" />
+                </svg>
+                <p>Belum ada arus kas pada periode ini.</p>
+                <small>Catat transaksi di Keuangan untuk melihat grafik.</small>
+              </div>
+            )}
+          </section>
+          <section className="workspace-card"><h2>Menu terlaris</h2>{totals.menus.length ? totals.menus.map((menu) => <p key={menu.id}>{menu.name} · {menu.portions} {data.menus.find(m=>m.id===menu.id)?.unit||'porsi'}</p>) : <p>Belum ada pesanan terkonfirmasi pada periode ini.</p>}</section>
+        </div>
+      </div>
+    </div>}
   </>;
 }

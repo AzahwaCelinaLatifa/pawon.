@@ -9,6 +9,14 @@ import {
 import { QuickLink, ShortcutGroup } from './Shortcuts.jsx';
 import './business.css';
 
+// Konten mulai dari kiri dan memakai lebar penuh, seperti halaman lain
+const alignLeft = `
+h1:has(+ .quick-menu) { justify-self: start; margin-inline: 0 !important; text-align: left; }
+div.quick-menu, div.manage { grid-column: 1 / -1; justify-self: stretch; width: 100%; max-width: none !important; margin-inline: 0 !important; }
+div.manage > * { margin-inline: 0 !important; }
+div.manage h1, div.manage h2 { text-align: left; }
+`;
+
 export function BusinessMenu() {
   const profile = useSession(state => state.profile);
   const {data} = useWorkspace();
@@ -20,6 +28,7 @@ export function BusinessMenu() {
   if (canOrder && profile.role === 'admin') operations.push('tugas');
 
   return <>
+    <style>{alignLeft}</style>
     <h1>Menu usaha</h1>
     <div className="quick-menu">
       {canOrder && <Link className="action action--primary quick-create" to="/usaha/pesanan?baru=1">
@@ -64,21 +73,31 @@ export function OwnerProfile() {
     });
   }
   return <div className="manage owner-profile">
+    <style>{alignLeft}</style>
     <h1>Profil dan keamanan</h1>
-    <form onSubmit={save} className="more-columns"><section>
-      <label className="wizard-field">Nama usaha<input name="name" required maxLength={120} defaultValue={data.setup.name} /></label>
-      <label className="wizard-field">Nama pemilik<input name="owner" required maxLength={100} defaultValue={data.setup.owner || profile.name} /></label>
-      <div className="wizard-field">Jam kerja<div className="wizard-time">
-        <input aria-label="Jam mulai" name="opens" type="time" required defaultValue={data.setup.opens} />–
-        <input aria-label="Jam selesai" name="closes" type="time" required defaultValue={data.setup.closes} />
-      </div></div>
-      </section><section>
-      {profile.businessId ? <Link to="/akun/sandi">Ubah kata sandi&ensp; ›</Link>
-        : <Link to="/demo">Ganti peran demo&ensp; ›</Link>}
-      <button className="manage-button" disabled={update.isPending}>Simpan profil</button>
-      {update.error && <p role="alert">{update.error.message}</p>}
-    </section></form>
-    <details><summary>Pengaturan lanjutan</summary><Link to="/usaha/onboarding">Kapasitas, alat, menu, dan modal awal</Link></details>
+    <form onSubmit={save} className="more-columns">
+      <section>
+        <label className="wizard-field">Nama usaha<input name="name" required maxLength={120} defaultValue={data.setup.name} /></label>
+        <label className="wizard-field">Nama pemilik<input name="owner" required maxLength={100} defaultValue={data.setup.owner || profile.name} /></label>
+        <div className="wizard-field">Jam kerja<div className="wizard-time">
+          <input aria-label="Jam mulai" name="opens" type="time" required defaultValue={data.setup.opens} />
+          <span aria-hidden="true">–</span>
+          <input aria-label="Jam selesai" name="closes" type="time" required defaultValue={data.setup.closes} />
+        </div></div>
+      </section>
+      <div className="profile-side">
+        <section>
+          {profile.businessId ? <Link to="/akun/sandi">Ubah kata sandi&ensp; ›</Link>
+            : <Link to="/demo">Ganti peran demo&ensp; ›</Link>}
+          <button className="manage-button" disabled={update.isPending}>Simpan profil</button>
+          {update.error && <p role="alert">{update.error.message}</p>}
+        </section>
+        <details>
+          <summary>Pengaturan lanjutan</summary>
+          <Link to="/usaha/onboarding">Kapasitas, alat, menu, dan modal awal</Link>
+        </details>
+      </div>
+    </form>
   </div>;
 }
 
@@ -99,6 +118,7 @@ export function Mode({solo}) {
     }), {onSuccess:() => navigate('/usaha')});
   }
   return <div className="manage mode-page">
+    <style>{alignLeft}</style>
     {solo ? <>
       <h1>Beralih ke Mode Mandiri</h1>
       <section><h2>{active.length ? 'Masih ada tugas aktif' : 'Tidak ada tugas aktif anggota'}</h2>

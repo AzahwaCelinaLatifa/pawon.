@@ -10,6 +10,12 @@ import { quantityInStockUnit } from './calculations.js';
 const categories = ['Makanan pokok','Lauk','Sayur','Pelengkap','Sambal','Buah','Kerupuk','Minuman','Lainnya'];
 const newPart = category => ({key:crypto.randomUUID(),category,name:''});
 
+// Konten mulai dari kiri dan memakai lebar penuh, seperti halaman lain
+const alignLeft = `
+article.menu-editor { grid-column: 1 / -1; justify-self: stretch; width: 100%; max-width: none !important; margin-inline: 0 !important; }
+article.menu-editor > h1, article.menu-editor > form { margin-inline: 0 !important; max-width: none !important; text-align: left; }
+`;
+
 export function MenuEditor() {
   const navigate = useNavigate();
   const [params]=useSearchParams();
@@ -81,6 +87,7 @@ export function MenuEditor() {
   }
 
   return <article className="menu-editor">
+    <style>{alignLeft}</style>
     <h1>Susun menu</h1>
     <form onSubmit={save}>
       <section className="menu-entry">

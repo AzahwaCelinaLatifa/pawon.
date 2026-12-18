@@ -36,7 +36,7 @@ export function Overview({ type }) {
         [profile.role]: [...new Set([...(current.readAlerts?.[profile.role] ?? []), ...ids])] } }));
     }
     return <><h1>Notifikasi</h1>{alerts.length ? <section className="notification-center"><div className="alert-intro"><h2>{unread.length ? 'Yang perlu diperhatikan' : 'Semua sudah dibaca'}</h2>
-      <p role="status">{unread.length ? unread.length + ' pemberitahuan baru.' : 'Tidak ada pemberitahuan baru.'}</p></div>
+      <p role="status">{unread.length ? unread.length + ' .' : 'Tidak ada .'}</p></div>
       <div className="alert-list">{alerts.map(({ id, title, detail, url, urgent, due }) => <Link key={id} to={url} onClick={() => mark([id])}><strong>{read.includes(id) ? 'Sudah dibaca' : 'Baru'} · {title}<small>{urgent} {due} · {detail}</small></strong></Link>)}</div>
       {unread.length > 0 && <button className="action mark-read" disabled={update.isPending} onClick={() => mark(unread.map((item) => item.id))}>Tandai semua sudah dibaca</button>}
       {update.isError && <p role="alert">Status baca belum tersimpan. Coba tandai lagi.</p>}</section> : <p>Belum ada notifikasi.</p>}</>;

@@ -171,8 +171,10 @@ function SetupForm({ setup, firstMenu, hasMenu }) {
             { value:'Acara', label:'Acara' },
           ]} registration={register('orderType')} defaultValue={values.orderType} error={errors.orderType?.message} />
           <div className="wizard-hint"><b>Siapa yang mengelola dapur?</b>Pilihan ini bisa diubah nanti.</div>
-          <button onClick={() => choose('solo')} type="button">Saya bekerja sendiri</button>
-          <button onClick={() => choose('team')} type="button" className="secondary">Saya dibantu tim</button>
+          <div className="wizard-mode-buttons">
+            <button onClick={() => choose('solo')} type="button">Saya bekerja sendiri</button>
+            <button onClick={() => choose('team')} type="button" className="secondary">Saya dibantu tim</button>
+          </div>
         </>}
         {current === 1 && <>
           <div className="wizard-field">{solo ? 'Jam yang tersedia' : 'Jam kerja'}
@@ -207,8 +209,10 @@ function SetupForm({ setup, firstMenu, hasMenu }) {
           {!solo && <div className="wizard-value"><b>Menu</b>{values.firstMenu || '—'}</div>}
           <div className="wizard-value"><b>Kas awal</b>{values.cash==null||values.cash===''?'Belum diisi':rupiah(Number(values.cash)).replace(/\s/g,'')}</div>
           {update.error && <p role="alert">{update.error.message}</p>}
-          <button type="button" disabled={update.isPending} onClick={() => finish(false)}>{solo ? 'Mulai dengan tampilan sederhana' : 'Mulai kelola usaha'}</button>
-          <button type="button" disabled={update.isPending} className="secondary" onClick={() => finish(true)}>{solo ? 'Gunakan tampilan lengkap' : 'Undang anggota'}</button>
+          <div className="wizard-mode-buttons">
+            <button type="button" disabled={update.isPending} onClick={() => finish(false)}>{solo ? 'Mulai dengan tampilan sederhana' : 'Mulai kelola usaha'}</button>
+            <button type="button" disabled={update.isPending} className="secondary" onClick={() => finish(true)}>{solo ? 'Gunakan tampilan lengkap' : 'Undang anggota'}</button>
+          </div>
         </>}
         </>}
       </form>

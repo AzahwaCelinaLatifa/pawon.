@@ -1,6 +1,6 @@
 import { useRef,useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
-import { AlertTriangle, CheckCircle2, CircleHelp, CalendarClock } from 'lucide-react';
+import { Link, NavLink, useSearchParams } from 'react-router';
+import { AlertTriangle, CheckCircle2, CircleHelp, CalendarClock, ClipboardCheck, FlaskConical, CalendarRange } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
 import { businessApi } from '../../services/businessApi.js';
 import { useSession } from '../../stores/session.js';
@@ -213,7 +213,7 @@ export function Planner({data,original,menu,standalone=false}) {
             const costs={...plan.costs,[k]:v};
             patch({costs,extra:Object.keys(costNames).every(key=>Number.isFinite(costs[key]))?totalCosts(costs):null});
           }}/>:field('extra','Total biaya selain bahan (Rp)','number')}
-          <small>Isi total biaya selain bahan untuk seluruh pesanan. Biaya ini perlu dibayar tunai.</small>
+          <small>Total untuk {order.portions} {unit}, bukan per {unit}. Periksa lagi kalau jumlah diubah. Biaya ini perlu dibayar tunai.</small>
           {!standalone&&field('expires','Penawaran berlaku sampai (WIB)')}
         </>}
         </details>
@@ -254,23 +254,52 @@ export function Planner({data,original,menu,standalone=false}) {
   </div>;
 }
 
+const tabs=[
+  ['/usaha/kelayakan','Cek pesanan',ClipboardCheck],
+  ['/usaha/simulasi','Simulasi',FlaskConical],
+  ['/usaha/kapasitas','Kapasitas harian',CalendarRange],
+];
+
 export function DecisionTool({data,type}) {
   const [params,setParams]=useSearchParams();
   const finance=useSession(s=>s.profile.permissions.includes('finance'));
   const canEditMenu=useSession(s=>s.profile.permissions.includes('menu'));
-  const original=data.orders.find(o=>o.id===params.get('pesanan')&&['Draf','Ditawarkan'].includes(o.status));
+  const openOrders=data.orders.filter(o=>['Draf','Ditawarkan'].includes(o.status));
+  const original=openOrders.find(o=>o.id===params.get('pesanan'));
   const menu=data.menus.find(m=>m.id===(original?.menuId||params.get('menu')))||data.menus[0];
   const order=original||{menuId:menu?.id,due:params.get('tanggal')||dateInJakarta(),portions:Number(params.get('jumlah'))||1,handover:data.setup.handover};
-  return <>
-    <h1 className="tool-heading">{type==='scenarios'?'Simulasi alternatif':'Cek kemampuan dapur'}</h1>
-    <nav className="check-tabs"><Link to="/usaha/kelayakan">Cek pesanan</Link><Link to="/usaha/simulasi">Simulasi baru</Link><Link to="/usaha/kapasitas">Kapasitas harian</Link></nav>
-    <div className="check-fields workspace-form product-choice">
-      <label className="form-field">Pesanan untuk diperiksa<select value={original?.id||''} onChange={e=>setParams({pesanan:e.target.value})}>
-        <option value="">Simulasi mandiri</option>{data.orders.filter(o=>['Draf','Ditawarkan'].includes(o.status)).map(o=><option key={o.id} value={o.id}>{o.name} · {o.due}</option>)}
-      </select></label>
-      {!original&&<label className="form-field">Produk<select value={menu?.id||''} onChange={e=>setParams({menu:e.target.value})}>{data.menus.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>}
+  const scenario=type==='scenarios';
+
+  return <div className="dt">
+    <header className="dt-header">
+      <div>
+        <h1 className="tool-heading">{scenario?'Simulasi alternatif':'Cek kemampuan dapur'}</h1>
+        <p>{scenario?'Coba jumlah dan jadwal lain sebelum membuat pesanan.':'Periksa jadwal dan kapasitas sebelum menyanggupi pesanan.'}</p>
+      </div>
+      <nav className="dt-tabs" aria-label="Alat pemeriksaan">
+        {tabs.map(([to,label,Icon])=><NavLink key={to} to={to}><Icon size={18} aria-hidden="true"/>{label}</NavLink>)}
+      </nav>
+    </header>
+
+    <div className="dt-toolbar workspace-form">
+      <label className="form-field">Pesanan untuk diperiksa
+        <select value={original?.id||''} onChange={e=>setParams(e.target.value?{pesanan:e.target.value}:{})}>
+          <option value="">Simulasi mandiri (tanpa pesanan)</option>
+          {openOrders.map(o=><option key={o.id} value={o.id}>{o.name} · {o.due} · {o.status}</option>)}
+        </select>
+      </label>
+      {!original&&data.menus.length>0&&<label className="form-field">Produk
+        <select value={menu?.id||''} onChange={e=>setParams({menu:e.target.value})}>
+          {data.menus.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}
+        </select>
+      </label>}
     </div>
-    {!menu && !canEditMenu && <p>Belum ada produk. Minta pengelola menambahkan menu.</p>}
-    {menu?<Planner key={[order.id,order.status,menu.id,JSON.stringify(order.variations||{}),JSON.stringify(order.offer),original?'':params.toString()].join('-')} data={data} original={order} menu={menu} standalone={!original||!finance}/>:canEditMenu && <Link className="action action--primary" to="/usaha/menu/baru">Susun produk pertama</Link>}
-  </>;
+
+    {menu
+      ?<Planner key={[order.id,order.status,menu.id,JSON.stringify(order.variations||{}),JSON.stringify(order.offer),original?'':params.toString()].join('-')} data={data} original={order} menu={menu} standalone={!original||!finance}/>
+      :<div className="dt-empty">
+        <p>{canEditMenu?'Belum ada produk. Susun satu produk untuk mulai memeriksa.':'Belum ada produk. Minta pengelola menambahkan menu.'}</p>
+        {canEditMenu&&<Link className="action action--primary" to="/usaha/menu/baru">Susun produk pertama</Link>}
+      </div>}
+  </div>;
 }

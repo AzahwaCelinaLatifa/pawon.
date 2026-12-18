@@ -59,7 +59,6 @@ export function MenuBank({ view }) {
           {finance && <Link to="/usaha/harga">Hitung harga jual</Link>}
           {data.setup.catalog!=='fixed'&&<Link to="/usaha/menu-harian">{canEdit ? 'Atur menu hari ini' : 'Lihat menu hari ini'}</Link>}
           <Link to="/usaha/stok">Bahan dan stok</Link>
-          {canEdit && menus.some(m=>!m.estimated)&&<details><summary>Salin menu</summary>{menus.filter(m=>!m.estimated).map(m=><Link key={m.id} to={'/usaha/menu/baru?salin='+m.id}>{m.name}</Link>)}</details>}
           <Link to="/usaha/menu/resep">Buka kumpulan resep</Link>
         </section>
         <div className="bank-story"><div><h2>Dari resep ke menu</h2><p>Kelola bahan, resep, serta pilihan menu.</p></div><FeaturePhoto mobile={cookPhoto} desktop={cookPhotoWide} /></div>

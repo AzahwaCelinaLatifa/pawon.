@@ -8,9 +8,11 @@ import alertIcon from '../../assets/home-d-IconAlert.svg';
 import { Link } from 'react-router';
 import { useSession } from '../../stores/session.js';
 import { useWorkspace, useWorkspaceUpdate } from './useWorkspace.js';
+import './business.css';
 
 export function Help() {
-  return <><h1>Panduan PAWON</h1>
+  return <div className="comfort-page">
+    <h1>Panduan PAWON</h1>
     <div className="guide-layout">
       <section className="workspace-card guide-card">
         <FeaturePhoto mobile={guidePhoto} desktop={guidePhotoWide} />
@@ -28,7 +30,8 @@ export function Help() {
           <p>{body}</p>
         </details>)}
       </div>
-    </div></>;
+    </div>
+  </div>;
 }
 
 export function Accessibility() {
@@ -37,13 +40,27 @@ export function Accessibility() {
   const update = useWorkspaceUpdate();
   if (!data) return <p role="status">{isError ? 'Pengaturan belum dimuat. Muat ulang halaman untuk mencoba lagi.' : 'Memuat pengaturan…'}</p>;
   const size = data.textSize?.[profile.role] ?? 'normal';
-  return <><h1>Tampilan yang nyaman</h1>
-    <fieldset className="workspace-card"><legend>Ukuran tulisan</legend>
-      {[['small', 'Kecil'], ['normal', 'Normal'], ['large', 'Besar']].map(([value, label]) => <label key={value}><input type="radio" name="ukuran" checked={size === value} disabled={update.isPending}
-        onChange={() => update.command('textSize', { size:value }, (current) => ({ ...current, textSize: { ...current.textSize, [profile.role]: value } }))} /> {label} </label>)}
-    </fieldset>
-    <section className="workspace-card"><h2>Contoh tampilan</h2><p>Pesanan hari ini</p></section>
-    {profile.permissions.includes('settings') && <Link className="workspace-card" to="/usaha/pengaturan">Pilih tampilan beranda</Link>}
-    <Link className="workspace-card" to="/panduan/1">Lihat panduan awal</Link>
-    {update.isError && <p role="alert">Ukuran tulisan belum tersimpan.</p>}</>;
+  return <div className="comfort-page">
+    <h1>Tampilan yang nyaman</h1>
+
+    <section className="workspace-card">
+      <h2 id="judul-ukuran">Ukuran tulisan</h2>
+      <div className="size-options" role="radiogroup" aria-labelledby="judul-ukuran">
+        {[['small', 'Kecil'], ['normal', 'Normal'], ['large', 'Besar']].map(([value, label]) => <label key={value}>
+          <input type="radio" name="ukuran" checked={size === value} disabled={update.isPending}
+            onChange={() => update.command('textSize', { size:value }, (current) => ({ ...current, textSize: { ...current.textSize, [profile.role]: value } }))} />
+          {label}
+        </label>)}
+      </div>
+    </section>
+
+    <section className="workspace-card">
+      <h2>Contoh tampilan</h2>
+      <p>Pesanan hari ini</p>
+    </section>
+
+    {profile.permissions.includes('settings') && <Link className="workspace-card comfort-link" to="/usaha/pengaturan">Pilih tampilan beranda</Link>}
+    <Link className="workspace-card comfort-link" to="/panduan/1">Lihat panduan awal</Link>
+    {update.isError && <p role="alert">Ukuran tulisan belum tersimpan.</p>}
+  </div>;
 }

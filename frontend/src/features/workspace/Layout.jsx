@@ -10,8 +10,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { LogoutDesktopArt } from './LogoutDesktopArt.jsx';
 import { LogoutMobileArt } from './LogoutMobileArt.jsx';
 import { useEffect, useState } from 'react';
-import { Bell, ShieldCheck, Store, CalendarDays, ChefHat, ClipboardList, House, LogOut, Menu, Wallet } from 'lucide-react';
-import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
+import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
+import { Bell, ChevronRight, ShieldCheck, Store, CalendarDays, ChefHat, ClipboardList, House, LogOut, Menu, Wallet, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { BrandLink } from '../../components/ui/PublicControls.jsx';
 import { Heritage } from '../auth/Heritage.jsx';
 import navWeave from '../../assets/nav-weave.svg';
@@ -32,6 +32,8 @@ import issueGlyph from '../../assets/home-d-IconAlert.svg';
 import { dailyActions } from './dailyActions.js';
 import { HomeSummary, Attention } from './HomeSummary.jsx';
 import { capacityForDay } from './calculations.js';
+import { issueAlerts } from './issueAlerts.js';
+import { ProductTour } from './ProductTour.jsx';
 
 const menus = [
   { url: '/usaha', label: 'Beranda', Icon: House },
@@ -154,16 +156,20 @@ export function WorkspaceLayout() {
   const data = workspace.data;
   const RoleIcon = roleIcons[profile.role] ?? ChefHat;
   const simpleSolo = profile.role === 'owner' && data?.setup.mode === 'solo' && data?.setup.dashboardMode !== 'full';
-  const homeTitle = profile.role === 'admin' ? 'Beranda admin' : profile.role === 'worker' ? 'Beranda pekerja' : simpleSolo ? 'Beranda mandiri' : 'Beranda';
+  const homeTitle = profile.role === 'admin' ? 'Beranda Admin' : profile.role === 'worker' ? 'Beranda pekerja' : simpleSolo ? 'Beranda mandiri' : 'Beranda';
   const read = data?.readAlerts?.[profile.role] ?? [];
-  const alerts = data ? dailyActions(data,profile,dateInJakarta()).filter(item=>!read.includes(item.id)) : [];
+  const alerts = data ? [...issueAlerts(data), ...dailyActions(data,profile,dateInJakarta())].filter(item=>!read.includes(item.id)) : [];
 
   return (
     <div data-text-size={workspace.data?.textSize?.[profile.role]} className={'workspace-shell' + (collapsed ? ' workspace-shell--collapsed' : '')}>
       <a className="workspace-skip" href="#konten-utama">Lewati ke konten utama</a>
       <aside className="workspace-sidebar">
         <Link className="sidebar-brand" to="/usaha" aria-label="Beranda usaha"><img src={sidebarAsset('Mark')} alt="" /><img src={sidebarAsset('Brand')} alt="" /></Link>
-        <button type="button" className="sidebar-toggle" aria-expanded={!collapsed} aria-label={collapsed ? 'Perluas navigasi' : 'Ringkas navigasi'} onClick={() => setCollapsed(!collapsed)}><img src={backIcon} alt="" style={{transform:collapsed ? 'rotate(180deg)' : undefined}} /></button>
+        <button type="button" className="sidebar-toggle" aria-expanded={!collapsed} aria-label={collapsed ? 'Perluas navigasi' : 'Ringkas navigasi'} onClick={() => setCollapsed(!collapsed)}>
+          {collapsed
+            ? <PanelLeftOpen size={20} aria-hidden="true" />
+            : <PanelLeftClose size={20} aria-hidden="true" />}
+        </button>
         <AppNav profile={profile} />
         <DesktopNav profile={profile} />
         <Link className="sidebar-exit" to="/keluar" viewTransition><LogOut size={18} /><span>Keluar</span></Link>
@@ -181,11 +187,18 @@ export function WorkspaceLayout() {
           const detail = event.target.closest('details');
           if (detail && !detail.contains(event.relatedTarget)) detail.open = false;
         }}>
+          <ProductTour role={profile.role} />
           <details name="header-panel"><summary aria-label="Notifikasi"><Bell size={21} strokeWidth={1.9} aria-hidden="true" /></summary><div className={'header-panel alert-panel' + (alerts.length ? ' has-alerts' : '')}>
             <b>Notifikasi</b>
-            {alerts.length ? <><span>{alerts.length} pemberitahuan baru</span>
+            {alerts.length ? <><span>{alerts.length} </span>
               {alerts.slice(0, 2).map((item) => <Link className="alert-preview" key={item.id} to="/usaha/notifikasi"><b>{item.title}</b><span>{item.detail}</span></Link>)}
-              <Link to="/usaha/notifikasi">Lihat semua notifikasi</Link></> :
+              <Link to="/usaha/notifikasi" style={{
+  display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8,
+  padding: '12px 14px', borderRadius: 12, background: '#29472f', color: '#fff', fontWeight: 600,
+}}>
+  Lihat semua notifikasi
+  <ChevronRight size={18} aria-hidden="true" />
+</Link></> :
               <><strong>Belum ada notifikasi baru</strong><span>Pembaruan {profile.role === 'worker' ? 'tugas Anda' : profile.role === 'admin' ? 'pekerjaan tim' : 'usaha Anda'} akan muncul di sini.</span></>}
             <button type="button" onClick={closePanel}>Tutup</button>
           </div></details>
@@ -218,8 +231,10 @@ export function WorkspaceProfile() {
     <section className="workspace-card profile-hero-card">
       <RoleAvatar role={profile.role} size={56} />
       <div className="profile-hero-meta">
-        <span className="profile-role-pill">{profile.label}</span>
-        <h2>{profile.name}</h2>
+          <div className="profile-name-row">
+          <h2>{profile.name}</h2>
+          <span className="profile-role-pill">{profile.label}</span>
+        </div>
         <p>{setup?.name} · Jam kerja {setup?.opens}–{setup?.closes} WIB</p>
         <p>{activeTasks} tugas aktif hari ini</p>
       </div>
