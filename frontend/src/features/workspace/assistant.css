@@ -111,7 +111,7 @@
 }
 
 .dt{--ink:#1f2e24;--green:#26432c;--muted:#5d6b60;--line:#e1e5da;--soft:#eef1e8;
-  grid-column:1/-1;width:100%;max-width:1180px;margin-inline:auto;display:grid;gap:20px;color:var(--ink)}
+  grid-column:1/-1;width:100%;min-width:0;max-width:1180px;margin-inline:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:20px;color:var(--ink)}
 .dt *{box-sizing:border-box}
 
 .dt-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
@@ -170,6 +170,9 @@
 @media (max-width:860px){
   .dt .check-layout{grid-template-columns:1fr}
   .dt .check-input{position:static;max-height:none}
-  .dt-tabs{width:100%}
+  .dt .check-layout,.dt .check-results,.dt .check-input .check-fields{grid-template-columns:minmax(0,1fr)}
+  .dt-header,.dt-header>div,.dt-tabs,.dt .check-input,.dt .check-results>*{min-width:0}
+  .dt-tabs{width:100%;flex-wrap:wrap}
+  .dt-toolbar.workspace-form{grid-template-columns:minmax(0,1fr)}
   .dt-tabs a{flex:1;justify-content:center}
 }
