@@ -22,6 +22,7 @@
     "@hookform/resolvers": "^5.2.0",
     "@supabase/supabase-js": "^2.120.0",
     "@tanstack/react-query": "^5.108.7",
+    "driver.js": "1.14.0",
     "lucide-react": "^1.90.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",

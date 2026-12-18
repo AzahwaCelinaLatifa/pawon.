@@ -684,7 +684,7 @@ export function Schedule() {
                             Mulai kerjakan
                           </button>
                         )}
-                        {task.status === 'Sedang dikerjakan' && (
+                        {task.status === 'Sedang dikerjakan' && !task.orderId && (
                           <button
                             type="button"
                             className="action action--primary"
@@ -695,16 +695,10 @@ export function Schedule() {
                             Tandai selesai
                           </button>
                         )}
-                        {task.status === 'Selesai' && (
-                          <button
-                            type="button"
-                            className="action action--outline"
-                            style={{ width: 'auto', minHeight: 42, paddingInline: 16 }}
-                            disabled={update.isPending}
-                            onClick={() => changeTaskStatus(task, 'Sedang dikerjakan')}
-                          >
-                            Buka kembali
-                          </button>
+                        {task.status === 'Sedang dikerjakan' && task.orderId && (
+                          <Link className="action action--outline" to="/usaha/tugas">
+                            Catat hasil produksi
+                          </Link>
                         )}
                       </div>
                     </li>
